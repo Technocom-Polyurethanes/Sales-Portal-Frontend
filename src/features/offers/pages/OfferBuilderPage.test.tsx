@@ -135,6 +135,28 @@ describe("offer builder", () => {
     expect(errors).toEqual([])
   })
 
+  it("prints the billed quantity in the document preview when the unit changes", async () => {
+    const offer = db.offers[2]
+    await open(`/offers/new?from=${offer.id}`)
+
+    // The price and unit selectors live on the materials step.
+    await act(async () => button("Next")?.click())
+    await pause(150)
+
+    const uom = container.querySelector<HTMLSelectElement>('select[id^="uom-"]')!
+    await act(async () => {
+      uom.value = "ton"
+      uom.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+    await pause(150)
+
+    const preview = container.querySelector(".doc-items")
+    expect(preview?.textContent).toContain("Qty (ton)")
+    expect(preview?.textContent).toContain("6.3")
+    expect(preview?.textContent).not.toContain("6,300")
+    expect(errors).toEqual([])
+  })
+
   it("adds a custom payment term and selects it", async () => {
     await open("/offers/new")
 
