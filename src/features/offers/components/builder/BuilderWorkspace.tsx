@@ -126,6 +126,8 @@ export default function BuilderWorkspace({
             category: line.category,
             packaging: line.packaging,
             quantityKg: calculations.lines[index]?.quantityKg ?? 0,
+            uom: calculations.lines[index]?.uom ?? "kg",
+            quantity: calculations.lines[index]?.quantity ?? 0,
             ratePerKg: line.ratePerKg,
             amount: calculations.lines[index]?.amount ?? 0,
           })),
