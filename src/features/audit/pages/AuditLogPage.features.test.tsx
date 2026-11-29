@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createAuditHarness, isoDay } from "./auditTestSetup"
+import { createAuditHarness } from "./auditTestSetup"
 
 describe("Activity log insights and interactions", () => {
   const h = createAuditHarness()
@@ -41,10 +41,9 @@ describe("Activity log insights and interactions", () => {
     await h.click(h.findButton(h.byText("7 days")))
     await h.waitUntil(() => h.query().get("preset") === "seven")
 
-    const from = new Date()
-    from.setDate(from.getDate() - 6)
-    expect(h.query().get("from")).toBe(isoDay(from))
-    expect(h.query().get("to")).toBe(isoDay(new Date()))
+    // Relative presets are recomputed from the preset, never frozen in the URL.
+    expect(h.query().has("from")).toBe(false)
+    expect(h.query().has("to")).toBe(false)
 
     await h.click(h.findButton(h.byText("Custom")))
     await h.waitUntil(() => h.query().get("preset") === "custom")

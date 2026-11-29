@@ -64,8 +64,8 @@ export function parseAuditState(
   const pageSize = Number(params.get("pageSize"))
   return {
     search: params.get("search") ?? "",
-    from: params.get("from") ?? defaultFrom,
-    to: params.get("to") ?? defaultTo,
+    from: preset === "custom" ? (params.get("from") ?? defaultFrom) : defaultFrom,
+    to: preset === "custom" ? (params.get("to") ?? defaultTo) : defaultTo,
     actorId: params.get("actorId") ?? "",
     category: params.get("category") ?? "",
     action: params.get("action") ?? "",
@@ -83,14 +83,16 @@ export function auditQueryParams(state: AuditQueryState): URLSearchParams {
   const values: Record<string, string> = {
     preset: state.preset,
     search: state.search,
-    from: state.from,
-    to: state.to,
     actorId: state.actorId,
     category: state.category,
     action: state.action,
     outcome: state.outcome,
     entityType: state.entityType,
     entityId: state.entityId,
+  }
+  if (state.preset === "custom") {
+    values.from = state.from
+    values.to = state.to
   }
   for (const [key, value] of Object.entries(values)) {
     if (value) params.set(key, value)
