@@ -29,7 +29,11 @@ export default function AuditActor({ row }: AuditActorProps) {
         <span className="wrap-anywhere text-sm font-medium text-ink">
           {anonymous ? t("audit.unknownUser") : row.actorFullName}
         </span>
-        <span className="wrap-anywhere text-xs text-muted" dir="ltr">
+        <span
+          className="truncate text-xs text-muted"
+          dir="ltr"
+          title={`@${row.actorUsername}`}
+        >
           @{row.actorUsername}
         </span>
       </span>
