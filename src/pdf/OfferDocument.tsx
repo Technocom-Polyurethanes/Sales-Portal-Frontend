@@ -9,6 +9,7 @@ import {
   formatDocumentDate,
   formatDocumentMoney,
   formatDocumentNumber,
+  formatDocumentUom,
   formatDocumentValidity,
   formatDocumentWeekday,
   translateCategory,
@@ -251,9 +252,9 @@ function OfferDocument({ data, language }: OfferDocumentProps) {
               }}
               lines={data.lines}
               currency={currency}
-              weightUnit={weightUnit}
               formatNumber={(value) => formatDocumentNumber(value ?? 0, language)}
               formatMoney={(value) => formatDocumentMoney(value ?? 0, language)}
+              formatUom={(value) => formatDocumentUom(value, language)}
               priceOnly={priceOnly}
             />
           </div>

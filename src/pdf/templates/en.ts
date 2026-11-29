@@ -12,7 +12,7 @@ export const englishTemplate: OfferTemplate = {
   validity: "Offer Validity",
   dueDate: "Due Date",
   item: "Item",
-  quantity: "Qty (kg)",
+  quantity: "Qty",
   rate: "Unit Price",
   amount: "Amount",
   packaging: "Packaging",

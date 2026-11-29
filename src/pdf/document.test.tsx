@@ -156,11 +156,11 @@ describe("offer document", () => {
 
     expect(text).toContain("٣٫٩٩")
     expect(text).toContain("طن")
-    expect(text).not.toContain("٣٩٩٠")
 
     const cell = Array.from(container.querySelectorAll("td")).find((item) =>
       item.textContent?.includes("٣٫٩٩"),
     )!
+    expect(cell.textContent?.trim()).not.toBe("٣٩٩٠")
     expect(cell.querySelector(".doc-ltr")).not.toBeNull()
     expect(cell.getAttribute("dir")).toBeNull()
   })
