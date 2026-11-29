@@ -18,7 +18,6 @@ export default function ApplicationCard({
   locale: Locale
 }) {
   const { t } = useTranslation()
-  const differs = Boolean(status.apiVersion && status.apiVersion !== appVersion)
 
   return (
     <StatusCard
@@ -60,21 +59,16 @@ export default function ApplicationCard({
           label={t("system.labels.apiVersion")}
           value={
             status.apiVersion ? (
-              <span>
-                {status.apiVersion}
-                {differs}
-              </span>
+              <span>{status.apiVersion}</span>
             ) : undefined
           }
           mono
         />
-        {differs && (
-          <DetailRow
-            label={t("system.labels.frontendVersion")}
-            value={appVersion}
-            mono
-          />
-        )}
+        <DetailRow
+          label={t("system.labels.frontendVersion")}
+          value={appVersion}
+          mono
+        />
       </dl>
     </StatusCard>
   )
