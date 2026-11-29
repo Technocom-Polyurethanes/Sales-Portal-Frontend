@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { buildOffer, packaging } from "./offerFactory"
+import type { OfferUom } from "../../lib/calculations/uom"
+import { buildOffer, packaging, type OfferSpec } from "./offerFactory"
 
-const spec = (uom: string, ratePerKg: number, productId = "prod-1") => ({
+const spec = (uom: OfferUom, ratePerKg: number, productId = "prod-1"): OfferSpec => ({
   sequence: 4001,
   customerIndex: 0,
   issueDate: "2026-11-29",
@@ -20,7 +21,7 @@ const spec = (uom: string, ratePerKg: number, productId = "prod-1") => ({
 
 describe("mock offer factory", () => {
   it("derives the billed quantity from the selected unit", () => {
-    const cases = [
+    const cases: { uom: OfferUom; rate: number; quantity: number }[] = [
       { uom: "kg", rate: 100, quantity: 3990 },
       { uom: "ton", rate: 100000, quantity: 3.99 },
       { uom: "unit", rate: 21000, quantity: 19 },

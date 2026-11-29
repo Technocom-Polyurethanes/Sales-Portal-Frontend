@@ -1,5 +1,6 @@
 import DataTable from "../../../components/ui/DataTable"
 import { useTranslation } from "../../../i18n/I18nProvider"
+import { billedQuantity, normalizeUom } from "../../../lib/calculations/uom"
 import { formatIsoDay } from "../../../lib/formatters/date"
 import { localeForLanguage } from "../../../lib/formatters/locale"
 import { formatNumber } from "../../../lib/formatters/number"
@@ -48,6 +49,11 @@ function TextSection({ title, text }: { title: string; text?: string }) {
 export default function OfferSummary({ offer }: { offer: Offer }) {
   const { t, language } = useTranslation()
   const locale = localeForLanguage(language)
+  const unitLabels = {
+    kg: t("offers.builder.packaging.uomKg"),
+    ton: t("offers.builder.packaging.uomTon"),
+    unit: t("offers.builder.packaging.uomUnits"),
+  }
 
   const materialRows = (offer.lines || []).map((line: any) => {
     const doc = (offer as any).document || (offer as any).documentDto
@@ -69,6 +75,15 @@ export default function OfferSummary({ offer }: { offer: Offer }) {
         0,
       )
     const ratePerKg = line.ratePerKg ?? docLine.ratePerKg ?? 0
+    const uom = normalizeUom(line.uom ?? docLine.uom)
+    const packages = packaging.reduce(
+      (sum: number, pkg: any) => sum + (pkg.packages ?? 0),
+      0,
+    )
+    const quantity =
+      line.quantity ??
+      docLine.quantity ??
+      billedQuantity(uom, quantityKg, packages)
 
     return {
       id: line.id || line.productId || line.materialName || "line",
@@ -84,11 +99,14 @@ export default function OfferSummary({ offer }: { offer: Offer }) {
         docLine.packagingSummary ||
         formatPackagingSummary(packaging),
       quantityKg,
+      uom,
+      unitLabel: unitLabels[uom],
+      quantity,
       ratePerKg,
       amount:
         line.amount ??
         docLine.amount ??
-        (quantityKg && ratePerKg ? quantityKg * ratePerKg : 0),
+        (quantity && ratePerKg ? quantity * ratePerKg : 0),
     }
   })
 
@@ -118,8 +136,16 @@ export default function OfferSummary({ offer }: { offer: Offer }) {
       key: "quantity",
       header: t("offers.builder.packaging.quantity"),
       align: "end" as const,
-      render: (row: (typeof materialRows)[number]) =>
-        `${formatNumber(row.quantityKg)} kg`,
+      render: (row: (typeof materialRows)[number]) => (
+        <span className="block">
+          {formatNumber(row.quantity)} {row.uom === "kg" ? "kg" : row.unitLabel}
+          {row.uom !== "kg" && (
+            <span className="block text-xs text-muted">
+              {formatNumber(row.quantityKg)} kg
+            </span>
+          )}
+        </span>
+      ),
     },
     {
       key: "rate",

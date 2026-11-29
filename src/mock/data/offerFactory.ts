@@ -1,9 +1,15 @@
 import { dueDateFrom } from "../../lib/calculations/dueDate"
 import {
+  totalPackages,
   totalQuantityKg,
   type PackagingLine,
 } from "../../lib/calculations/packaging"
 import { buildOfferReference } from "../../lib/calculations/reference"
+import {
+  billedQuantity,
+  normalizeUom,
+  type OfferUom,
+} from "../../lib/calculations/uom"
 import { calculateTotals } from "../../lib/calculations/tax"
 import type {
   DeliveryAllocation,
@@ -24,6 +30,7 @@ export type PackagingSpec = {
 
 export type LineSpec = {
   productId: string
+  uom?: OfferUom
   ratePerKg: number
   packaging: PackagingSpec[]
 }
@@ -75,6 +82,8 @@ function buildLines(specs: LineSpec[]): OfferLine[] {
       packages: row.packages,
     }))
     const quantityKg = totalQuantityKg(rows)
+    const uom = normalizeUom(spec.uom)
+    const quantity = billedQuantity(uom, quantityKg, totalPackages(rows))
 
     return {
       id: `line-${index + 1}`,
@@ -84,9 +93,11 @@ function buildLines(specs: LineSpec[]): OfferLine[] {
       category: product?.category ?? "Material",
       packaging: rows,
       quantityKg,
+      uom,
+      quantity,
       ratePerKg: spec.ratePerKg,
       discountPercent: 0,
-      amount: Math.round(quantityKg * spec.ratePerKg * 100) / 100,
+      amount: Math.round(quantity * spec.ratePerKg * 100) / 100,
       showSpecifications: false,
     }
   })
