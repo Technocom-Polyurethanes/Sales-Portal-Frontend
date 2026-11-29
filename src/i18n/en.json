@@ -657,6 +657,8 @@
     "diagnosticsCopied": "Diagnostics copied.",
     "reasons": {
       "healthy": "All systems operational. Checked {time}.",
+      "degraded": "Live updates are disabled, so this deployment is degraded.",
+      "listenerState": "A live listener is not connected, so updates may be delayed.",
       "listener": "Live updates are using the slower fallback. Changes still appear, within a few seconds.",
       "database": "The database is not reachable. Users cannot sign in.",
       "migrations": "The database has {count} pending migrations.",
@@ -664,6 +666,8 @@
     },
     "next": {
       "healthy": "Nothing to do.",
+      "degraded": "Enable the live listener in server settings.",
+      "listenerState": "Reconnect the live listener, then refresh.",
       "listener": "Check the database connection (pooler/proxy).",
       "database": "Restore database access, then retry.",
       "migrations": "Apply the pending migrations, then refresh.",

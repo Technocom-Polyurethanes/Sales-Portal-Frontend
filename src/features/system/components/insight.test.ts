@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { TranslateFunction } from "../../../i18n/I18nProvider"
+import ar from "../../../i18n/ar.json"
 import en from "../../../i18n/en.json"
 import { translate } from "../../../i18n/translate"
 import type { SystemStatus } from "../types"
@@ -49,6 +50,45 @@ describe("system status insight", () => {
       statusInsight({ ...base, live: { ...base.live, pollingFallback: true } })
         .reasonKey,
     ).toBe("system.reasons.listener")
+  })
+
+  it("explains a Degraded deployment with live updates disabled", () => {
+    const status = {
+      ...base,
+      status: "Degraded",
+      live: { ...base.live, disabled: true },
+    }
+    const insight = statusInsight(status)
+    expect(insight.reasonKey).toBe("system.reasons.degraded")
+    expect(t(insight.reasonKey)).toContain("Live updates are disabled")
+    expect(t(insight.nextKey)).toContain("Enable the live listener")
+    expect(ar.system.reasons.degraded).toContain("معطلة")
+    expect(ar.system.next.degraded).toContain("مستمع")
+  })
+
+  it("explains any listener state that is not connected", () => {
+    const reconnecting = {
+      ...base,
+      live: { ...base.live, state: "reconnecting" },
+    }
+    expect(statusInsight(reconnecting).reasonKey).toBe(
+      "system.reasons.listenerState",
+    )
+    const stalled = {
+      ...base,
+      live: { ...base.live, changes: "idle" },
+    }
+    expect(statusInsight(stalled).reasonKey).toBe(
+      "system.reasons.listenerState",
+    )
+  })
+
+  it("never sends the healthy sentence unless status is Healthy", () => {
+    const unknown = { ...base, status: "Unknown" }
+    const insight = statusInsight(unknown)
+    expect(insight.reasonKey).not.toBe("system.reasons.healthy")
+    expect(insight.reasonKey).toBe("system.reasons.degraded")
+    expect(t(insight.reasonKey)).not.toContain("All systems operational")
   })
 
   it("explains a down database, taking priority over other signals", () => {
