@@ -142,6 +142,20 @@ describe("System status screen", () => {
     expect(dataCard?.textContent).not.toContain("428")
   })
 
+  it("shows Data and Realtime details directly under their titles", async () => {
+    await render()
+    await waitFor("Healthy")
+
+    for (const title of ["Data", "Realtime"]) {
+      const card = Array.from(container.querySelectorAll("section")).find(
+        (item) => item.querySelector("h2")?.textContent === title,
+      )!
+
+      expect(card.querySelector(".text-2xl")).toBeNull()
+      expect(card.querySelector("div.mt-4")).toBeNull()
+    }
+  })
+
   it("keeps the cards on screen when refreshing", async () => {
     await render()
 
