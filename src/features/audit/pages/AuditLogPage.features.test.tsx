@@ -56,12 +56,15 @@ describe("Activity log insights and interactions", () => {
     expect(document.querySelector('input[aria-label="To date"]')).not.toBeNull()
   })
 
-  it("groups rows under sticky day headers without leaking the request path", async () => {
+  it("groups rows under plain day headers without leaking the request path", async () => {
     await h.mount("/audit-logs?preset=seven")
     await h.waitUntil(() => h.tableText().includes("Changed offer status"))
     expect(
       document.querySelectorAll('th[scope="colgroup"]').length,
     ).toBeGreaterThan(1)
+    expect(
+      document.querySelector('th[scope="colgroup"]')?.className,
+    ).not.toContain("sticky")
     expect(h.tableText()).toContain("Today")
 
     const cellText = [...document.querySelectorAll("tbody td")]
@@ -81,7 +84,7 @@ describe("Activity log insights and interactions", () => {
       (button) =>
         button
           .getAttribute("aria-label")
-          ?.startsWith("Changed offer status to issued") === true,
+          ?.startsWith("Details: Changed offer status to issued") === true,
     )
     expect(toggle.tagName).toBe("BUTTON")
     expect(toggle.getAttribute("aria-expanded")).toBe("false")
@@ -116,13 +119,40 @@ describe("Activity log insights and interactions", () => {
       "/api/offers/offer-42/status",
     )
 
-    const chevron = h.findButton(
-      (button) =>
-        button.getAttribute("aria-label") ===
-        "Details: Changed offer status to issued",
+    await h.click(toggle)
+    await h.waitUntil(() => toggle.getAttribute("aria-expanded") === "false")
+  })
+
+  it("uses real table columns and one uniquely named toggle per row", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Changed offer status"))
+
+    const headings = [...document.querySelectorAll("thead th")].map(
+      (cell) => cell.textContent,
     )
-    await h.click(chevron)
-    await h.waitUntil(() => chevron.getAttribute("aria-expanded") === "false")
+    expect(headings).toEqual([
+      "When",
+      "User",
+      "Action",
+      "Description",
+      "Outcome",
+      "Details",
+    ])
+    expect(document.querySelector("thead th[colspan]")).toBeNull()
+
+    const description = [...document.querySelectorAll("tbody td")].find(
+      (cell) => cell.textContent?.includes("Changed offer status to issued"),
+    )
+    expect(description?.className).toContain("wrap-anywhere")
+    expect(description?.className).not.toContain("line-clamp")
+
+    const toggles = [
+      ...document.querySelectorAll('table button[aria-controls^="audit-details-"]'),
+    ]
+    expect(toggles.length).toBeGreaterThan(1)
+    const names = toggles.map((item) => item.getAttribute("aria-label"))
+    expect(new Set(names).size).toBe(names.length)
+    expect(names.every((name) => name?.includes("Details:"))).toBe(true)
   })
 
   it("renders anonymous sign-in failures with an attempted username", async () => {
@@ -170,7 +200,7 @@ describe("Activity log insights and interactions", () => {
         (button) =>
           button
             .getAttribute("aria-label")
-            ?.startsWith("Changed offer status to issued") === true,
+            ?.startsWith("Details: Changed offer status to issued") === true,
       ),
     )
     await h.click(

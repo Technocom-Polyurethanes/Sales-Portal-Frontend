@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 
 import Icon from "../../../components/ui/Icon"
 import { useTranslation } from "../../../i18n/I18nProvider"
+import { formatDateTime } from "../../../lib/formatters/date"
 import type { Locale } from "../../../lib/formatters/locale"
 import { auditEntityRoute } from "../entityRoute"
 import type { AuditLog } from "../types"
@@ -36,74 +37,49 @@ export default function AuditLogRow({
   onRecord,
 }: AuditLogRowProps) {
   const { t } = useTranslation()
-  const toggle = () => onToggle(row.id)
   const failed = row.outcome === "failure"
   const entityRoute = auditEntityRoute(row.entityRoute)
+  const cell = "px-4 py-3 align-top"
 
   return (
     <>
       <tr className={isNew ? "activity-row-new" : ""}>
         <td
-          colSpan={3}
-          className={`p-0 ${failed ? "border-s-2 border-danger/40" : ""}`}
+          className={`${cell} w-32 ${failed ? "border-s-2 border-danger/40" : ""}`}
         >
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={open}
-            aria-controls={panelId}
-            className="grid w-full grid-cols-3 items-center gap-3 px-4 py-3 text-start hover:bg-page"
-          >
-            <AuditWhen row={row} now={now} locale={locale} />
-            <AuditActor row={row} />
-            <AuditAction row={row} />
-          </button>
+          <AuditWhen row={row} now={now} locale={locale} />
         </td>
-        <td className="p-0">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={open}
-            aria-controls={panelId}
-            aria-label={`${row.description} — ${t("audit.row.details")}`}
-            className="block w-full px-4 py-3 text-start hover:bg-page"
-          >
-            <span
-              className="line-clamp-2 text-sm text-ink"
-              title={row.description}
-            >
-              {row.description}
-            </span>
-          </button>
+        <td className={cell}>
+          <AuditActor row={row} />
+        </td>
+        <td className={cell}>
+          <AuditAction row={row} />
+        </td>
+        <td className={`${cell} wrap-anywhere`}>
+          <span className="block text-sm text-ink">
+            {row.description}
+          </span>
           {entityRoute && row.entityLabel && (
             <Link
               to={entityRoute}
-              className="block px-4 pb-3 text-xs text-primary hover:underline"
+              className="mt-1 block wrap-anywhere text-xs text-primary hover:underline"
               dir="ltr"
             >
               {row.entityLabel}
             </Link>
           )}
         </td>
-        <td className="p-0">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={open}
-            aria-controls={panelId}
-            className="block w-full px-4 py-3 text-start hover:bg-page"
-          >
-            <AuditOutcome row={row} />
-          </button>
+        <td className={cell}>
+          <AuditOutcome row={row} />
         </td>
-        <td className="p-0">
+        <td className="p-0 text-center align-middle">
           <button
             type="button"
-            onClick={toggle}
+            onClick={() => onToggle(row.id)}
             aria-expanded={open}
             aria-controls={panelId}
-            aria-label={`${t("audit.row.details")}: ${row.description}`}
-            className="activity-press flex size-11 items-center justify-center text-muted hover:bg-page hover:text-primary"
+            aria-label={`${t("audit.row.details")}: ${row.description} (${formatDateTime(row.occurredAt, locale)})`}
+            className="activity-press inline-flex size-11 items-center justify-center text-muted hover:bg-page hover:text-primary"
           >
             <Icon
               name="chevron"

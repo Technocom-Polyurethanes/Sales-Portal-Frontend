@@ -34,15 +34,17 @@ export default function AuditLogTable({
 
   return (
     <div className="scrollbar-slim overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full min-w-3xl border-collapse text-sm">
         <thead className="bg-surface-soft">
           <tr className="border-b border-line">
-            <th scope="col" colSpan={3} className="p-0 text-start">
-              <div className={`${HEAD} grid grid-cols-3 gap-3`}>
-                <span>{t("audit.fields.when")}</span>
-                <span>{t("audit.fields.actor")}</span>
-                <span>{t("audit.fields.action")}</span>
-              </div>
+            <th scope="col" className={`${HEAD} w-32`}>
+              {t("audit.fields.when")}
+            </th>
+            <th scope="col" className={`${HEAD} w-48`}>
+              {t("audit.fields.actor")}
+            </th>
+            <th scope="col" className={`${HEAD} w-44`}>
+              {t("audit.fields.action")}
             </th>
             <th scope="col" className={`${HEAD} text-start`}>
               {t("audit.row.description")}
@@ -50,8 +52,8 @@ export default function AuditLogTable({
             <th scope="col" className={`${HEAD} w-28 text-start`}>
               {t("audit.fields.outcome")}
             </th>
-            <th scope="col" className={`${HEAD} w-12`}>
-              <span className="sr-only">{t("audit.row.details")}</span>
+            <th scope="col" className={`${HEAD} w-14`}>
+              {t("audit.fields.details")}
             </th>
           </tr>
         </thead>
@@ -62,7 +64,7 @@ export default function AuditLogTable({
                 <th
                   scope="colgroup"
                   colSpan={6}
-                  className="sticky top-0 z-10 border-b border-line bg-surface-soft px-4 py-2 text-start text-xs font-semibold text-muted"
+                  className="border-b border-line bg-surface-soft px-4 py-2 text-start text-xs font-semibold text-muted"
                 >
                   {group.label}
                 </th>
