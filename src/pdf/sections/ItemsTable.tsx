@@ -33,6 +33,7 @@ export default function ItemsTable({
   const perLineUnits = lines.some((line) => line.uom !== "kg")
   const units = new Set(lines.map((line) => line.uom))
   const sharedUom = units.size === 1 ? lines[0]?.uom : undefined
+  const quantityUom = sharedUom ?? (perLineUnits ? undefined : "kg")
 
   return (
     <table className="doc-table doc-items">
@@ -45,7 +46,7 @@ export default function ItemsTable({
           {!priceOnly && (
             <th scope="col" className="doc-num">
               {headings.quantity}
-              {!perLineUnits && ` (${formatUom("kg")})`}
+              {quantityUom ? ` (${formatUom(quantityUom)})` : ""}
             </th>
           )}
           <th scope="col" className="doc-num">
@@ -74,7 +75,7 @@ export default function ItemsTable({
               {!priceOnly && (
                 <td className="doc-num">
                   <span className="doc-ltr">{formatNumber(line.quantity)}</span>
-                  {perLineUnits && (
+                  {perLineUnits && !sharedUom && (
                     <>
                       {" "}
                       <span>{formatUom(line.uom)}</span>
