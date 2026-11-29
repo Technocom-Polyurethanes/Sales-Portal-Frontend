@@ -31,6 +31,8 @@ export default function ItemsTable({
 }: ItemsTableProps) {
   // Old documents price everything in kilograms; keep their heading and cells unchanged.
   const perLineUnits = lines.some((line) => line.uom !== "kg")
+  const units = new Set(lines.map((line) => line.uom))
+  const sharedUom = units.size === 1 ? lines[0]?.uom : undefined
 
   return (
     <table className="doc-table doc-items">
@@ -47,7 +49,8 @@ export default function ItemsTable({
             </th>
           )}
           <th scope="col" className="doc-num">
-            {headings.rate} ({currency})
+            {headings.rate}
+            {perLineUnits && sharedUom ? ` / ${formatUom(sharedUom)}` : ""} ({currency})
           </th>
           {!priceOnly && (
             <th scope="col" className="doc-num">
@@ -81,6 +84,12 @@ export default function ItemsTable({
               )}
               <td className="doc-num">
                 <span className="doc-ltr">{formatMoney(line.ratePerKg)}</span>
+                {perLineUnits && !sharedUom && (
+                  <>
+                    {" / "}
+                    <span>{formatUom(line.uom)}</span>
+                  </>
+                )}
               </td>
               {!priceOnly && (
                 <td className="doc-num">
