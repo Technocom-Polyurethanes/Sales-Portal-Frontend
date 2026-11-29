@@ -82,6 +82,33 @@ const ACTIONS = [
   "import.committed",
 ]
 
+type Bucket = { key: string; count: number }
+
+function localDay(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0")
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** Logs are bucketed in the viewer's local day, then keyed in UTC for the API. */
+function utcHourKey(date: Date): string {
+  const hour = Math.floor(
+    ((date.getHours() * 60 + date.getTimezoneOffset()) / 60 + 24) % 24,
+  )
+  return String(hour).padStart(2, "0")
+}
+
+function countBy(
+  logs: typeof auditLogs,
+  keyOf: (log: (typeof auditLogs)[number]) => string,
+): Bucket[] {
+  const counts = new Map<string, number>()
+  for (const log of logs) {
+    const key = keyOf(log)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return [...counts].map(([key, count]) => ({ key, count }))
+}
+
 function requireAdmin() {
   if (!roleCan(sessionAccount().role, "audit.view")) {
     throw new ApiError("You do not have permission to do that.", 403)
@@ -189,33 +216,45 @@ export const auditRoutes: Route[] = [
 
       const logs = matchingLogs(query)
 
-      const byHour = Array<number>(24).fill(0)
-
-      const byDay = Array<number>(30).fill(0)
-
-      const failedSignIns = logs.filter(
-        (log) => log.category === "auth" && log.outcome === "failure",
-      )
-
+      const days = Array.from({ length: 30 }, (_, index) => {
+        const date = new Date()
+        date.setHours(0, 0, 0, 0)
+        date.setDate(date.getDate() - (29 - index))
+        return localDay(date)
+      })
+      const dayCounts = new Map(days.map((day) => [day, 0]))
+      const hourCounts = new Map<string, number>()
       for (const log of logs) {
         const date = new Date(log.occurredAt)
-
-        byHour[date.getHours()] += 1
-
-        const daysAgo = Math.floor((Date.now() - date.getTime()) / 86_400_000)
-
-        if (daysAgo >= 0 && daysAgo < 30) byDay[29 - daysAgo] += 1
+        const day = localDay(date)
+        if (dayCounts.has(day)) dayCounts.set(day, (dayCounts.get(day) ?? 0) + 1)
+        const hour = utcHourKey(date)
+        hourCounts.set(hour, (hourCounts.get(hour) ?? 0) + 1)
       }
 
+      const failedSignIns = logs.filter(
+        (log) => log.action === "auth.login_failed",
+      )
       const lastFailed = failedSignIns[0]
 
       return {
-        actions: logs.length,
+        totalCount: logs.length,
 
-        failures: logs.filter((log) => log.outcome === "failure").length,
+        byAction: countBy(logs, (log) => log.action),
+
+        byCategory: countBy(logs, (log) => log.category),
+
+        byOutcome: countBy(logs, (log) => log.outcome),
+
+        byActor: countBy(
+          logs,
+          (log) => log.actorUserId ?? log.actorUsername ?? "anonymous",
+        ),
+
+        byDay: [...dayCounts].map(([key, count]) => ({ key, count })),
 
         signIns: logs.filter(
-          (log) => log.category === "auth" && log.outcome === "success",
+          (log) => log.action === "auth.login" && log.outcome === "success",
         ).length,
 
         failedSignIns: failedSignIns.length,
@@ -227,9 +266,10 @@ export const auditRoutes: Route[] = [
 
         lastFailedSignInUsername: lastFailed?.actorUsername ?? null,
 
-        byHour,
-
-        byDay,
+        byHour: Array.from({ length: 24 }, (_, index) => {
+          const key = String(index).padStart(2, "0")
+          return { key, count: hourCounts.get(key) ?? 0 }
+        }),
       }
     },
   },

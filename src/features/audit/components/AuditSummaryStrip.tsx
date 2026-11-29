@@ -23,13 +23,15 @@ export default function AuditSummaryStrip({
   const { t, language } = useTranslation()
   const now = useNow()
   const locale = localeForLanguage(language)
-  const actions = summary?.actions ?? 0
-  const failures = summary?.failures ?? 0
-  const signIns = summary?.signIns ?? 0
-  const failedSignIns = summary?.failedSignIns ?? 0
-  const activeUsers = summary?.activeUsers ?? 0
+  const actions = summary?.actions
+  const failures = summary?.failures
+  const signIns = summary?.signIns
+  const failedSignIns = summary?.failedSignIns
+  const activeUsers = summary?.activeUsers
   const lastFailed = summary?.lastFailedSignInAt
   const lastFailedUser = summary?.lastFailedSignInUsername
+  const display = (value: number | undefined) =>
+    value === undefined ? "—" : formatNumber(value, locale)
 
   return (
     <section
@@ -39,43 +41,45 @@ export default function AuditSummaryStrip({
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         <div className={TILE}>
           <p className={CAPTION}>{t("audit.summary.actions")}</p>
-          <p className={VALUE}>{formatNumber(actions, locale)}</p>
+          <p className={VALUE}>{display(actions)}</p>
         </div>
         <button
           type="button"
           className={`${TILE} activity-press text-start hover:bg-page`}
           onClick={() => onFilter("outcome", "failure")}
-          aria-label={`${t("audit.summary.failed")}: ${formatNumber(failures, locale)}`}
+          aria-label={`${t("audit.summary.failed")}: ${display(failures)}`}
         >
           <p className={CAPTION}>{t("audit.summary.failed")}</p>
-          <p className={`${VALUE} ${failures > 0 ? "text-danger" : ""}`}>
-            {formatNumber(failures, locale)}
+          <p className={`${VALUE} ${failures !== undefined && failures > 0 ? "text-danger" : ""}`}>
+            {display(failures)}
           </p>
         </button>
         <button
           type="button"
           className={`${TILE} activity-press text-start hover:bg-page`}
           onClick={() => onFilter("category", "auth")}
-          aria-label={`${t("audit.summary.signIns")}: ${formatNumber(signIns, locale)}`}
+          aria-label={`${t("audit.summary.signIns")}: ${display(signIns)}`}
         >
           <p className={CAPTION}>{t("audit.summary.signIns")}</p>
-          <p className={VALUE}>{formatNumber(signIns, locale)}</p>
-          <p className="truncate text-xs text-muted">
-            {t("audit.summary.failedCount", {
-              count: formatNumber(failedSignIns, locale),
-            })}
-          </p>
+          <p className={VALUE}>{display(signIns)}</p>
+          {failedSignIns !== undefined && (
+            <p className="truncate text-xs text-muted">
+              {t("audit.summary.failedCount", {
+                count: formatNumber(failedSignIns, locale),
+              })}
+            </p>
+          )}
         </button>
         <div className={TILE}>
           <p className={CAPTION}>{t("audit.summary.activeUsers")}</p>
-          <p className={VALUE}>{formatNumber(activeUsers, locale)}</p>
+          <p className={VALUE}>{display(activeUsers)}</p>
         </div>
         <div className={`${TILE} min-w-0`}>
           <p className={CAPTION}>{t("audit.summary.lastFailedSignIn")}</p>
           <p className="mt-0.5 truncate text-sm font-semibold text-ink">
             {lastFailed
               ? formatRelative(lastFailed, now, locale)
-              : t("audit.summary.none")}
+              : "—"}
           </p>
           {lastFailed && lastFailedUser && (
             <p className="truncate text-xs text-muted" dir="ltr">
