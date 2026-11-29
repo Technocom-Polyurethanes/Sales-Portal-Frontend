@@ -2,7 +2,9 @@ import { Link } from "react-router-dom"
 
 import Icon from "../../../components/ui/Icon"
 import { useTranslation } from "../../../i18n/I18nProvider"
+import { formatDateTime } from "../../../lib/formatters/date"
 import type { Locale } from "../../../lib/formatters/locale"
+import { auditEntityRoute } from "../entityRoute"
 import type { AuditLog } from "../types"
 import AuditAction from "./AuditAction"
 import AuditActor from "./AuditActor"
@@ -43,12 +45,13 @@ export default function AuditLogCards({
           key={group.key}
           className="rounded-xl border border-line-soft bg-surface"
         >
-          <h3 className="sticky top-0 z-10 rounded-t-xl border-b border-line bg-surface-soft px-3 py-2 text-xs font-semibold text-muted">
+          <h3 className="rounded-t-xl border-b border-line bg-surface-soft px-3 py-2 text-xs font-semibold text-muted">
             {group.label}
           </h3>
           {group.rows.map((row) => {
             const open = openId === row.id
             const panelId = `audit-details-${row.id}`
+            const entityRoute = auditEntityRoute(row.entityRoute)
             return (
               <article
                 key={row.id}
@@ -59,29 +62,23 @@ export default function AuditLogCards({
                 } ${newIds.has(row.id) ? "activity-row-new" : ""}`}
               >
                 <div className="flex items-start gap-1 p-3">
-                  <button
-                    type="button"
-                    onClick={() => onToggle(row.id)}
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    className="min-w-0 flex-1 space-y-2 text-start"
-                  >
+                  <div className="min-w-0 flex-1 space-y-2 text-start">
                     <span className="flex items-center justify-between gap-2">
                       <AuditWhen row={row} now={now} locale={locale} />
                       <AuditOutcome row={row} />
                     </span>
                     <AuditActor row={row} />
                     <AuditAction row={row} />
-                    <span className="block text-sm text-ink">
+                    <span className="block wrap-anywhere text-sm text-ink">
                       {row.description}
                     </span>
-                  </button>
+                  </div>
                   <button
                     type="button"
                     onClick={() => onToggle(row.id)}
                     aria-expanded={open}
                     aria-controls={panelId}
-                    aria-label={`${t("audit.row.details")}: ${row.description}`}
+                    aria-label={`${t("audit.row.details")}: ${row.description} (${formatDateTime(row.occurredAt, locale)})`}
                     className="activity-press flex size-11 shrink-0 items-center justify-center text-muted hover:bg-page"
                   >
                     <Icon
@@ -93,10 +90,10 @@ export default function AuditLogCards({
                     />
                   </button>
                 </div>
-                {row.entityRoute && row.entityLabel && (
+                {entityRoute && row.entityLabel && (
                   <Link
-                    to={row.entityRoute}
-                    className="block px-3 pb-3 text-xs text-primary hover:underline"
+                    to={entityRoute}
+                    className="block wrap-anywhere px-3 pb-3 text-xs text-primary hover:underline"
                     dir="ltr"
                   >
                     {row.entityLabel}

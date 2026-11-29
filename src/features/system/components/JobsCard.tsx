@@ -38,6 +38,9 @@ export default function JobsCard({
             <thead className="text-muted">
               <tr>
                 <th scope="col" className="px-1 pb-2 font-semibold">
+                  {t("system.labels.job")}
+                </th>
+                <th scope="col" className="px-1 pb-2 font-semibold">
                   {t("system.labels.lastRun")}
                 </th>
                 <th scope="col" className="px-1 pb-2 font-semibold">
@@ -55,11 +58,11 @@ export default function JobsCard({
               {rows.map((job) => (
                 <tr key={job.name} className="align-top text-ink">
                   <th scope="row" className="px-1 py-2 text-start font-medium">
-                    <span className="block">{job.name}</span>
-                    <span className="block text-muted">
-                      {formatRelative(job.lastRunAt, now, locale) || "—"}
-                    </span>
+                    {job.name}
                   </th>
+                  <td className="px-1 py-2 text-muted">
+                    {formatRelative(job.lastRunAt, now, locale) || "—"}
+                  </td>
                   <td className="px-1 py-2" dir="ltr">
                     {msText(job.durationMs, locale, t)}
                   </td>

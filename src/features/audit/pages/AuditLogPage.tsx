@@ -8,6 +8,7 @@ import { useTranslation } from "../../../i18n/I18nProvider"
 import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 import { localeForLanguage } from "../../../lib/formatters/locale"
 import { useNow } from "../../../lib/hooks/useNow"
+import { useDebouncedValue } from "../../../lib/hooks/useDebouncedValue"
 import { auditApi } from "../api"
 import AuditEmpty from "../components/AuditEmpty"
 import AuditLivePill from "../components/AuditLivePill"
@@ -40,6 +41,26 @@ export default function AuditLogPage() {
     () => parseAuditState(new URLSearchParams(search)),
     [search],
   )
+  const debouncedSearch = useDebouncedValue(state.search)
+  const requestState = useMemo(
+    () => ({ ...state, search: debouncedSearch }),
+    [
+      state.search,
+      state.from,
+      state.to,
+      state.actorId,
+      state.category,
+      state.action,
+      state.outcome,
+      state.preset,
+      state.entityType,
+      state.entityId,
+      state.page,
+      state.pageSize,
+      debouncedSearch,
+    ],
+  )
+  const requestKey = JSON.stringify(auditRequest(requestState))
   const [openId, setOpenId] = useState<string | null>(null)
   const [newIds, setNewIds] = useState<Set<string>>(new Set())
   const [pending, setPending] = useState(0)
@@ -61,20 +82,20 @@ export default function AuditLogPage() {
 
   const filters = useAsyncData(() => auditApi.filters(), [])
   const logs = useAsyncData(
-    () => auditApi.list(auditRequest(state)),
-    [search],
+    () => auditApi.list(auditRequest(requestState)),
+    [requestKey],
     {
       live: ["audit"],
     },
   )
   const summary = useAsyncData(
-    () => auditApi.summary(auditFilterRequest(state)),
-    [search],
+    () => auditApi.summary(auditFilterRequest(requestState)),
+    [requestKey],
     { live: ["audit"] },
   )
   const allSummary = useAsyncData(() => auditApi.summary(), [])
 
-  const filterKey = JSON.stringify(auditFilterRequest(state))
+  const filterKey = JSON.stringify(auditFilterRequest(requestState))
   useEffect(() => {
     knownIds.current = null
     setPending(0)
@@ -106,7 +127,7 @@ export default function AuditLogPage() {
       knownIds.current,
       items,
       !scrolled.current,
-      state.page,
+      requestState.page,
     )
     if (result.fresh.length > 0) {
       if (result.pending > 0) {
@@ -115,7 +136,7 @@ export default function AuditLogPage() {
       setNewIds((current) => new Set([...current, ...result.fresh]))
     }
     knownIds.current = result.ids
-  }, [logs.data, state.page])
+  }, [logs.data, requestState.page])
 
   const showNewEvents = () => {
     setParams(auditQueryParams({ ...state, page: 1 }), { replace: true })
@@ -131,7 +152,7 @@ export default function AuditLogPage() {
     }
     try {
       const { blob, filename } = await auditApi.exportCsv(
-        auditFilterRequest(state),
+        auditFilterRequest(requestState),
       )
       const url = URL.createObjectURL(blob)
       const link = document.createElement("a")
@@ -143,7 +164,7 @@ export default function AuditLogPage() {
       URL.revokeObjectURL?.(url)
       notify(t("audit.exportDone"))
     } catch {
-      notify(t("audit.exportEmpty"), "error")
+      notify(t("audit.exportFailed"), "error")
     }
   }
 
@@ -200,7 +221,7 @@ export default function AuditLogPage() {
       <PageHeader title={t("audit.title")} subtitle={t("audit.subtitle")} />
       <AuditSummaryStrip
         summary={summary.data}
-        longRange={isLongRange(state)}
+        longRange={isLongRange(requestState)}
         onFilter={(key, value) =>
           key === "outcome"
             ? setQuery({ outcome: value })

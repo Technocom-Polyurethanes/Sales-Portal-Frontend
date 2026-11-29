@@ -7,7 +7,7 @@ import { auditApi } from "./api"
 const emptyPage = { items: [], page: 1, pageSize: 50, totalCount: 0 }
 
 describe("auditApi", () => {
-  it("maps date filters to inclusive UTC day boundaries", async () => {
+  it("maps local calendar days to inclusive UTC boundaries", async () => {
     const transport = vi.fn(async () => emptyPage)
 
     registerTransport(transport)
@@ -20,15 +20,18 @@ describe("auditApi", () => {
       search: " offer ",
     })
 
+    const from = new Date(2026, 10, 20, 0, 0, 0, 0).toISOString()
+    const to = new Date(2026, 10, 27, 23, 59, 59, 999).toISOString()
+
     expect(transport).toHaveBeenCalledWith("/audit-logs", {
       method: "GET",
 
       query: {
         search: "offer",
 
-        from: "2026-11-20T00:00:00.000Z",
+        from,
 
-        to: "2026-11-27T23:59:59.999Z",
+        to,
 
         actorId: undefined,
 
@@ -85,10 +88,60 @@ describe("auditApi", () => {
 
     expect(summary.actions).toBe(9)
     expect(summary.failures).toBe(2)
-    expect(summary.signIns).toBe(3)
-    expect(summary.activeUsers).toBe(1)
+    expect(summary.signIns).toBeUndefined()
+    expect(summary.activeUsers).toBeUndefined()
     expect(summary.byDay).toEqual([3, 6])
     expect(summary.byDayKeys).toEqual(["2026-11-27", "2026-11-28"])
+  })
+
+  it("keeps every field of the full summary contract", async () => {
+    registerTransport(
+      vi.fn(async () => ({
+        totalCount: 9,
+        byAction: [{ key: "auth.login", count: 4 }],
+        byCategory: [{ key: "auth", count: 4 }],
+        byOutcome: [{ key: "failure", count: 1 }],
+        byActor: [{ key: "acct-admin", count: 6 }],
+        byDay: [{ key: "2026-11-28", count: 9 }],
+        signIns: 4,
+        activeUsers: 3,
+        failedSignIns: 1,
+        lastFailedSignInAt: "2026-11-28T09:00:00.000Z",
+        lastFailedSignInUsername: "unknown@example.com",
+        byHour: [{ key: "09", count: 2 }],
+      })),
+    )
+
+    const summary = await auditApi.summary()
+
+    expect(summary).toMatchObject({
+      actions: 9,
+      signIns: 4,
+      activeUsers: 3,
+      failedSignIns: 1,
+      lastFailedSignInAt: "2026-11-28T09:00:00.000Z",
+      lastFailedSignInUsername: "unknown@example.com",
+    })
+  })
+
+  it("shifts UTC hour buckets into viewer-local hours and fills empty hours", async () => {
+    const offsetMinutes = new Date().getTimezoneOffset()
+    const utcHourAt = (localHour: number) =>
+      (((Math.floor((localHour * 60 + offsetMinutes) / 60) % 24) + 24) % 24)
+        .toString()
+        .padStart(2, "0")
+    registerTransport(
+      vi.fn(async () => ({
+        totalCount: 1,
+        byHour: [{ key: utcHourAt(0), count: 7 }],
+      })),
+    )
+
+    const summary = await auditApi.summary()
+
+    expect(summary.byHour).toHaveLength(24)
+    expect(summary.byHour?.[0]).toBe(7)
+    expect(summary.byHour?.slice(1)).toEqual(Array(23).fill(0))
   })
 
   it("keeps the mock summary shape as it is", async () => {

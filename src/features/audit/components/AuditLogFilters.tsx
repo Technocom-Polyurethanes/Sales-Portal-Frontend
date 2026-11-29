@@ -10,6 +10,7 @@ import { localeForLanguage } from "../../../lib/formatters/locale"
 import type { AuditFilterOptions } from "../types"
 import AuditFilterChips from "./AuditFilterChips"
 import AuditFilterPanel from "./AuditFilterPanel"
+import AuditQuickFilters from "./AuditQuickFilters"
 import {
   PRESETS,
   activeFilterCount,
@@ -127,9 +128,26 @@ export default function AuditLogFilters({
           onClick={onRefresh}
           aria-label={t("audit.refresh")}
           title={t("audit.refresh")}
-          icon={<Icon name="pulse" size={16} />}
+          icon={
+            <svg
+              data-icon="refresh"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" />
+            </svg>
+          }
         />
       </div>
+
+      <AuditQuickFilters state={state} onChange={onChange} />
 
       <div id="audit-filter-panel" hidden={!showFilters}>
         <AuditFilterPanel state={state} options={options} onChange={onChange} />

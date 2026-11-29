@@ -13,19 +13,24 @@ import type {
 
 export const AUDIT_PAGE_SIZE = 50
 
-function dayStart(value: string | undefined) {
-  return value ? `${value}T00:00:00.000Z` : undefined
-}
-
-function dayEnd(value: string | undefined) {
-  return value ? `${value}T23:59:59.999Z` : undefined
+function dayBoundary(
+  value: string | undefined,
+  hour: number,
+  minute: number,
+  second: number,
+  millisecond: number,
+) {
+  if (!value) return undefined
+  const [year, month, day] = value.split("-").map(Number)
+  const date = new Date(year, month - 1, day, hour, minute, second, millisecond)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
 }
 
 export function auditQuery(params: AuditLogQuery): Query {
   return {
     search: params.search?.trim() || undefined,
-    from: dayStart(params.from),
-    to: dayEnd(params.to),
+    from: dayBoundary(params.from, 0, 0, 0, 0),
+    to: dayBoundary(params.to, 23, 59, 59, 999),
     actorId: params.actorId || undefined,
     category: params.category || undefined,
     action: params.action || undefined,
@@ -39,6 +44,36 @@ export function auditQuery(params: AuditLogQuery): Query {
 type SummaryBucket = {
   key: string
   count: number
+}
+
+function bucketValue(item: SummaryBucket | number): number {
+  return typeof item === "number" ? item : (item.count ?? 0)
+}
+
+/** Backend hour keys are UTC; the chart is ordered by the viewer's local hour. */
+export function normalizeHourBuckets(
+  source: Array<SummaryBucket | number> | undefined,
+  offsetMinutes = new Date().getTimezoneOffset(),
+): number[] | undefined {
+  if (!Array.isArray(source)) return undefined
+
+  const counts = new Map<number, number>()
+  source.forEach((item, index) => {
+    if (typeof item === "number") {
+      counts.set(index, item)
+      return
+    }
+    const hour = Number(item.key)
+    if (Number.isInteger(hour) && hour >= 0 && hour < 24) {
+      counts.set(hour, item.count ?? 0)
+    }
+  })
+
+  return Array.from({ length: 24 }, (_, localHour) => {
+    const utcHour =
+      ((Math.floor((localHour * 60 + offsetMinutes) / 60) % 24) + 24) % 24
+    return counts.get(utcHour) ?? 0
+  })
 }
 
 type AuditSummaryResponse = {
@@ -55,7 +90,7 @@ type AuditSummaryResponse = {
   activeUsers?: number
   lastFailedSignInAt?: string | null
   lastFailedSignInUsername?: string | null
-  byHour?: number[]
+  byHour?: Array<SummaryBucket | number>
 }
 
 function countWhere(buckets: SummaryBucket[] | undefined, key: string) {
@@ -65,9 +100,7 @@ function countWhere(buckets: SummaryBucket[] | undefined, key: string) {
 /** The backend returns buckets; the screen needs counts and a plain timeline. */
 function normalizeSummary(raw: AuditSummaryResponse): AuditSummary {
   const byDay = Array.isArray(raw.byDay)
-    ? raw.byDay.map((item) =>
-        typeof item === "number" ? item : (item.count ?? 0),
-      )
+    ? raw.byDay.map(bucketValue)
     : undefined
   const byDayKeys = Array.isArray(raw.byDay)
     ? raw.byDay
@@ -78,12 +111,12 @@ function normalizeSummary(raw: AuditSummaryResponse): AuditSummary {
   return {
     actions: raw.actions ?? raw.totalCount,
     failures: raw.failures ?? countWhere(raw.byOutcome, "failure"),
-    signIns: raw.signIns ?? countWhere(raw.byCategory, "auth"),
+    signIns: raw.signIns,
     failedSignIns: raw.failedSignIns,
-    activeUsers: raw.activeUsers ?? raw.byActor?.length,
+    activeUsers: raw.activeUsers,
     lastFailedSignInAt: raw.lastFailedSignInAt,
     lastFailedSignInUsername: raw.lastFailedSignInUsername,
-    byHour: raw.byHour,
+    byHour: normalizeHourBuckets(raw.byHour),
     byDay,
     byDayKeys,
   }

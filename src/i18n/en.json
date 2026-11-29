@@ -52,6 +52,12 @@
     "reset": "Reset",
     "select": "Select",
     "none": "None",
+    "relativeFuture": "in {count} {unit}",
+    "relativeFutureUnits": {
+      "minute": "minute",
+      "hour": "hour",
+      "day": "day"
+    },
     "actions": "Actions",
     "created": "Created",
     "updated": "Updated",
@@ -657,6 +663,8 @@
     "diagnosticsCopied": "Diagnostics copied.",
     "reasons": {
       "healthy": "All systems operational. Checked {time}.",
+      "degraded": "Live updates are disabled, so this deployment is degraded.",
+      "listenerState": "A live listener is not connected, so updates may be delayed.",
       "listener": "Live updates are using the slower fallback. Changes still appear, within a few seconds.",
       "database": "The database is not reachable. Users cannot sign in.",
       "migrations": "The database has {count} pending migrations.",
@@ -664,6 +672,8 @@
     },
     "next": {
       "healthy": "Nothing to do.",
+      "degraded": "Enable the live listener in server settings.",
+      "listenerState": "Reconnect the live listener, then refresh.",
       "listener": "Check the database connection (pooler/proxy).",
       "database": "Restore database access, then retry.",
       "migrations": "Apply the pending migrations, then refresh.",
@@ -691,6 +701,7 @@
       "lastWrite": "Last write",
       "retention": "Retention",
       "days": "{count} days",
+      "job": "Job",
       "lastRun": "Last run",
       "duration": "Duration",
       "result": "Result",
@@ -700,7 +711,7 @@
       "activeUsers": "Active users",
       "inactiveUsers": "Inactive users",
       "viewFailed": "View failed sign-ins",
-      "commit": "Commit",
+      "commit": "Backend Commit",
       "apiVersion": "API version",
       "frontendVersion": "Frontend version",
       "startedAt": "Started at",
@@ -778,15 +789,18 @@
     "exportCsv": "Export CSV",
     "exportDone": "CSV exported.",
     "exportEmpty": "Nothing to export for these filters",
+    "exportFailed": "Could not export the activity log",
     "refresh": "Refresh",
     "chips": {
       "user": "User",
       "category": "Category",
       "action": "Action",
       "outcome": "Outcome",
-      "entity": "Record"
+      "entity": "Record",
+      "remove": "Remove {label}"
     },
     "summary": {
+      "label": "Activity summary",
       "actions": "Actions",
       "failed": "Failed",
       "signIns": "Sign-ins",
@@ -796,6 +810,7 @@
       "none": "None",
       "chartHour": "Actions per hour",
       "chartDay": "Actions per day",
+      "chartEmpty": "No activity in this range",
       "chartSummary": "{label}: {values}"
     },
     "days": {
@@ -827,6 +842,7 @@
     "tryRange": "Try {range}",
     "footer": {
       "showing": "Showing {from}–{to} of {total}",
+      "page": "Page {page} of {pages}",
       "pageSize": "Rows per page",
       "retention": "Logs are kept for 365 days and cannot be edited."
     },

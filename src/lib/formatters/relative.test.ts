@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
 
+import ar from "../../i18n/ar.json"
+import en from "../../i18n/en.json"
+
 import {
   formatNumber,
   formatRelative,
@@ -36,6 +39,23 @@ describe("status and log formatters", () => {
     )
     expect(formatRelative(null, NOW, "en-US")).toBe("")
     expect(formatRelative("not a date", NOW, "en-US")).toBe("")
+  })
+
+  it("formats future values from their absolute elapsed time", () => {
+    expect(formatRelative("2026-11-28T12:05:00Z", NOW, "en-US")).toBe(
+      "in 5 minutes",
+    )
+    expect(formatRelative("2026-11-28T13:00:00Z", NOW, "en-US")).toBe(
+      "in 1 hour",
+    )
+    expect(formatRelative("2026-11-29T12:00:00Z", NOW, "en-US")).toBe(
+      "in 1 day",
+    )
+    expect(formatRelative("2026-11-29T12:00:00Z", NOW, "ar-EG")).toContain(
+      "يوم",
+    )
+    expect(en.common.relativeFuture).toBe("in {count} {unit}")
+    expect(ar.common.relativeFuture).toContain("خلال")
   })
 
   it("localises numbers and clocks", () => {

@@ -18,32 +18,6 @@ export default function AuditFilterChips({
   onClear,
 }: AuditFilterChipsProps) {
   const { t } = useTranslation()
-  const quick = [
-    {
-      key: "failures",
-      patch: { outcome: "failure" },
-      clear: { outcome: "" },
-      active: state.outcome === "failure",
-    },
-    {
-      key: "signIns",
-      patch: { category: "auth" },
-      clear: { category: "" },
-      active: state.category === "auth",
-    },
-    {
-      key: "offerChanges",
-      patch: { category: "offers" },
-      clear: { category: "" },
-      active: state.category === "offers",
-    },
-    {
-      key: "userManagement",
-      patch: { category: "users" },
-      clear: { category: "" },
-      active: state.category === "users",
-    },
-  ] as const
 
   const chips: {
     key: string
@@ -79,36 +53,22 @@ export default function AuditFilterChips({
       clear: { outcome: "" },
     })
   }
-  if (state.entityType && state.entityId) {
+  if (state.entityType) {
     chips.push({
       key: "entityId",
-      label: `${t("audit.chips.entity")}: ${state.entityId}`,
-      clear: { entityType: "", entityId: "" },
+      label: `${t("audit.chips.entity")}: ${state.entityId || state.entityType}`,
+      clear: { entityType: "", entityId: "", search: "" },
     })
   }
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {quick.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          aria-pressed={item.active}
-          onClick={() => onChange(item.active ? item.clear : item.patch)}
-          className={`activity-press min-h-11 rounded-full border px-3 text-xs ${
-            item.active
-              ? "border-primary bg-primary-soft text-primary"
-              : "border-line-soft bg-surface text-muted"
-          }`}
-        >
-          {t(`audit.quick.${item.key}`)}
-        </button>
-      ))}
       {chips.map((chip) => (
         <button
           key={chip.key}
           type="button"
           title={t("audit.clear")}
+          aria-label={t("audit.chips.remove", { label: chip.label })}
           onClick={() => onChange(chip.clear)}
           className="activity-press min-h-11 rounded-full border border-line bg-page px-3 text-xs text-ink"
         >

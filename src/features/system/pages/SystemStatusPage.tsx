@@ -21,7 +21,6 @@ import DataCard from "../components/DataCard"
 import JobsCard from "../components/JobsCard"
 import LiveCard from "../components/LiveCard"
 import RealtimeCard from "../components/RealtimeCard"
-import SecurityCard from "../components/SecurityCard"
 import SkeletonCards from "../components/SkeletonCards"
 import StatusBanner from "../components/StatusBanner"
 
@@ -156,17 +155,14 @@ export default function SystemStatusPage() {
         <div className={FEATURE}>
           <ApplicationCard status={data} locale={locale} />
         </div>
-        <div className={`${TILE} sm:col-span-2 lg:col-span-7`}>
-          <JobsCard jobs={data.jobs} now={now} locale={locale} />
-        </div>
-        <div className={`${TILE} lg:col-span-5`}>
-          <AuditCard audit={data.audit} now={now} locale={locale} />
-        </div>
         <div className={`${TILE} lg:col-span-7`}>
           <LiveCard live={data.live} now={now} locale={locale} />
         </div>
         <div className={`${TILE} lg:col-span-5`}>
-          <SecurityCard security={data.security} now={now} locale={locale} />
+          <AuditCard audit={data.audit} now={now} locale={locale} />
+        </div>
+        <div className={`${TILE} sm:col-span-2 lg:col-span-12`}>
+          <JobsCard jobs={data.jobs} now={now} locale={locale} />
         </div>
         <div className={`${TILE} lg:col-span-5`}>
           <RealtimeCard realtime={data.realtime} locale={locale} />

@@ -37,17 +37,13 @@
 /* Toasts use Sileo's dark fill; state icons keep their tone and all text stays white. */
 html:root {
   --sileo-height: 46px;
+  --sileo-width: min(350px, calc(100vw - 2rem));
 }
 
 [data-sileo-toast] [data-sileo-header] {
   width: var(--_pw);
+  max-width: 100%;
   justify-content: center;
-}
-
-[dir="rtl"] [data-sileo-viewport][data-position$="right"] {
-  left: 0;
-  right: auto;
-  align-items: flex-start;
 }
 
 [data-sileo-toast] [data-sileo-title] {
@@ -60,10 +56,12 @@ html:root {
   color: rgb(255 255 255 / 92%);
   text-align: start;
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 [data-sileo-toast] [data-sileo-button],
 [data-sileo-toast] [data-sileo-button]:hover {
+  max-width: 100%;
   color: #ffffff;
   background-color: rgb(255 255 255 / 16%);
 }

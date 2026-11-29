@@ -18,14 +18,13 @@ export default function ApplicationCard({
   locale: Locale
 }) {
   const { t } = useTranslation()
-  const differs = Boolean(status.apiVersion && status.apiVersion !== appVersion)
 
   return (
     <StatusCard
       title={t("system.cards.application")}
       headline={uptimeText(status.uptimeSeconds, t)}
     >
-      <dl className="flex h-full flex-col justify-between gap-2.5">
+      <dl className="h-full space-y-2.5">
         <DetailRow
           label={t("system.environment")}
           value={
@@ -60,21 +59,16 @@ export default function ApplicationCard({
           label={t("system.labels.apiVersion")}
           value={
             status.apiVersion ? (
-              <span>
-                {status.apiVersion}
-                {differs}
-              </span>
+              <span>{status.apiVersion}</span>
             ) : undefined
           }
           mono
         />
-        {differs && (
-          <DetailRow
-            label={t("system.labels.frontendVersion")}
-            value={appVersion}
-            mono
-          />
-        )}
+        <DetailRow
+          label={t("system.labels.frontendVersion")}
+          value={appVersion}
+          mono
+        />
       </dl>
     </StatusCard>
   )

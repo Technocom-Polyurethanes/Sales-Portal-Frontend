@@ -13,14 +13,23 @@ export function formatRelative(
   if (!value) return ""
   const time = new Date(value).getTime()
   if (Number.isNaN(time)) return ""
-  const seconds = Math.round((now - time) / 1000)
-  if (seconds < 0) return formatRelativeValue(0, "minute", locale)
-  if (seconds < 60) return formatRelativeValue(0, "minute", locale)
-  const minutes = Math.round(seconds / 60)
-  if (minutes < 60) return formatRelativeValue(minutes, "minute", locale)
-  const hours = Math.round(minutes / 60)
-  if (hours < 24) return formatRelativeValue(hours, "hour", locale)
-  return formatRelativeValue(Math.round(hours / 24), "day", locale)
+  const elapsed = time - now
+  const seconds = Math.round(Math.abs(elapsed) / 1000)
+  let amount = 0
+  let unit: Intl.RelativeTimeFormatUnit = "minute"
+  if (seconds >= 60) {
+    const minutes = Math.round(seconds / 60)
+    amount = minutes
+    if (minutes >= 60) {
+      amount = Math.round(minutes / 60)
+      unit = "hour"
+      if (amount >= 24) {
+        amount = Math.round(amount / 24)
+        unit = "day"
+      }
+    }
+  }
+  return formatRelativeValue(elapsed >= 0 ? amount : -amount, unit, locale)
 }
 
 export function formatRelativeValue(
@@ -28,10 +37,9 @@ export function formatRelativeValue(
   unit: Intl.RelativeTimeFormatUnit,
   locale: Locale,
 ): string {
-  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
-    -value,
-    unit,
-  )
+  return new Intl.RelativeTimeFormat(locale, {
+    numeric: value > 0 ? "always" : "auto",
+  }).format(value, unit)
 }
 
 /** `16d 9h 24m`; units are translated by the caller's i18n strings. */

@@ -53,7 +53,7 @@ export default function AuditTableFooter({
           </Select>
         </label>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center justify-center gap-1">
         <Button
           variant="ghost"
           size="sm"
@@ -62,24 +62,12 @@ export default function AuditTableFooter({
         >
           {t("common.previous")}
         </Button>
-        {totalPages <= 7 &&
-          Array.from({ length: totalPages }, (_, index) => index + 1).map(
-            (number) => (
-              <button
-                key={number}
-                type="button"
-                aria-current={number === page ? "page" : undefined}
-                onClick={() => onPageChange(number)}
-                className={`activity-press size-11 rounded-lg text-sm font-medium ${
-                  number === page
-                    ? "bg-primary text-on-primary"
-                    : "text-muted hover:bg-page"
-                }`}
-              >
-                {number}
-              </button>
-            ),
-          )}
+        <span className="px-1 font-medium text-ink" aria-live="polite">
+          {t("audit.footer.page", {
+            page: formatNumber(page, locale),
+            pages: formatNumber(totalPages, locale),
+          })}
+        </span>
         <Button
           variant="ghost"
           size="sm"

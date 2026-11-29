@@ -32,17 +32,37 @@ export function statusInsight(status: SystemStatus): Insight {
     }
   }
 
+  const listenerStates = [
+    status.live.state,
+    status.live.changes,
+    status.live.notifications,
+  ].map((value) => (value ?? "").toLowerCase())
   const listenerDown =
     status.live.pollingFallback ||
-    [status.live.changes, status.live.notifications].some(
-      (channel) => channel.toLowerCase() === "disconnected",
-    )
+    listenerStates.some((state) => state === "disconnected")
   if (listenerDown) {
     return {
       reasonKey: "system.reasons.listener",
       nextKey: "system.next.listener",
       tone: "draft",
     }
+  }
+
+  if (listenerStates.some((state) => state !== "connected")) {
+    return {
+      reasonKey: "system.reasons.listenerState",
+      nextKey: "system.next.listenerState",
+      tone: "draft",
+    }
+  }
+
+  const degraded: Insight = {
+    reasonKey: "system.reasons.degraded",
+    nextKey: "system.next.degraded",
+    tone: "draft",
+  }
+  if (status.live.disabled || status.status.toLowerCase() === "degraded") {
+    return degraded
   }
 
   const pending = status.database.pendingMigrations ?? 0
@@ -63,11 +83,13 @@ export function statusInsight(status: SystemStatus): Insight {
     }
   }
 
-  return {
-    reasonKey: "system.reasons.healthy",
-    nextKey: "system.next.healthy",
-    tone: "accepted",
-  }
+  return status.status.toLowerCase() === "healthy"
+    ? {
+        reasonKey: "system.reasons.healthy",
+        nextKey: "system.next.healthy",
+        tone: "accepted",
+      }
+    : degraded
 }
 
 export function uptimeText(seconds: number, t: TranslateFunction): string {

@@ -104,4 +104,16 @@ describe("status banner messages", () => {
     act(() => root.unmount())
     container.remove()
   })
+
+  it("gives the banner a highlighted surface", () => {
+    const { container, root } = render(base)
+    const banner = container.querySelector("section")
+
+    expect(banner?.className).not.toContain("border-primary")
+    expect(banner?.className).toContain("bg-primary-soft")
+    expect(banner?.className).toContain("shadow-bento")
+
+    act(() => root.unmount())
+    container.remove()
+  })
 })

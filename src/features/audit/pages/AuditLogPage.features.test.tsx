@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
+import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createAuditHarness, isoDay } from "./auditTestSetup"
+import { getTransport, registerTransport } from "../../../lib/api/transport"
+
+import { createAuditHarness } from "./auditTestSetup"
 
 describe("Activity log insights and interactions", () => {
   const h = createAuditHarness()
@@ -41,10 +44,9 @@ describe("Activity log insights and interactions", () => {
     await h.click(h.findButton(h.byText("7 days")))
     await h.waitUntil(() => h.query().get("preset") === "seven")
 
-    const from = new Date()
-    from.setDate(from.getDate() - 6)
-    expect(h.query().get("from")).toBe(isoDay(from))
-    expect(h.query().get("to")).toBe(isoDay(new Date()))
+    // Relative presets are recomputed from the preset, never frozen in the URL.
+    expect(h.query().has("from")).toBe(false)
+    expect(h.query().has("to")).toBe(false)
 
     await h.click(h.findButton(h.byText("Custom")))
     await h.waitUntil(() => h.query().get("preset") === "custom")
@@ -54,12 +56,15 @@ describe("Activity log insights and interactions", () => {
     expect(document.querySelector('input[aria-label="To date"]')).not.toBeNull()
   })
 
-  it("groups rows under sticky day headers without leaking the request path", async () => {
+  it("groups rows under plain day headers without leaking the request path", async () => {
     await h.mount("/audit-logs?preset=seven")
     await h.waitUntil(() => h.tableText().includes("Changed offer status"))
     expect(
       document.querySelectorAll('th[scope="colgroup"]').length,
     ).toBeGreaterThan(1)
+    expect(
+      document.querySelector('th[scope="colgroup"]')?.className,
+    ).not.toContain("sticky")
     expect(h.tableText()).toContain("Today")
 
     const cellText = [...document.querySelectorAll("tbody td")]
@@ -79,7 +84,7 @@ describe("Activity log insights and interactions", () => {
       (button) =>
         button
           .getAttribute("aria-label")
-          ?.startsWith("Changed offer status to issued") === true,
+          ?.startsWith("Details: Changed offer status to issued") === true,
     )
     expect(toggle.tagName).toBe("BUTTON")
     expect(toggle.getAttribute("aria-expanded")).toBe("false")
@@ -114,13 +119,40 @@ describe("Activity log insights and interactions", () => {
       "/api/offers/offer-42/status",
     )
 
-    const chevron = h.findButton(
-      (button) =>
-        button.getAttribute("aria-label") ===
-        "Details: Changed offer status to issued",
+    await h.click(toggle)
+    await h.waitUntil(() => toggle.getAttribute("aria-expanded") === "false")
+  })
+
+  it("uses real table columns and one uniquely named toggle per row", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Changed offer status"))
+
+    const headings = [...document.querySelectorAll("thead th")].map(
+      (cell) => cell.textContent,
     )
-    await h.click(chevron)
-    await h.waitUntil(() => chevron.getAttribute("aria-expanded") === "false")
+    expect(headings).toEqual([
+      "When",
+      "User",
+      "Action",
+      "Description",
+      "Outcome",
+      "Details",
+    ])
+    expect(document.querySelector("thead th[colspan]")).toBeNull()
+
+    const description = [...document.querySelectorAll("tbody td")].find(
+      (cell) => cell.textContent?.includes("Changed offer status to issued"),
+    )
+    expect(description?.className).toContain("wrap-anywhere")
+    expect(description?.className).not.toContain("line-clamp")
+
+    const toggles = [
+      ...document.querySelectorAll('table button[aria-controls^="audit-details-"]'),
+    ]
+    expect(toggles.length).toBeGreaterThan(1)
+    const names = toggles.map((item) => item.getAttribute("aria-label"))
+    expect(new Set(names).size).toBe(names.length)
+    expect(names.every((name) => name?.includes("Details:"))).toBe(true)
   })
 
   it("renders anonymous sign-in failures with an attempted username", async () => {
@@ -158,6 +190,84 @@ describe("Activity log insights and interactions", () => {
     expect(await blob.text()).toContain("customer.created")
     expect(anchorClick).toHaveBeenCalled()
     expect(document.querySelector("a[download]")).toBeNull()
+  })
+
+  it("keeps a removable record chip when the backend has no entity id", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Changed offer status"))
+    await h.click(
+      h.findButton(
+        (button) =>
+          button
+            .getAttribute("aria-label")
+            ?.startsWith("Details: Changed offer status to issued") === true,
+      ),
+    )
+    await h.click(
+      h.findButton(
+        (button) =>
+          button.textContent?.includes("Show all activity for this record") ===
+          true,
+      ),
+    )
+    await h.waitUntil(() => h.query().get("entityType") === "Offer")
+    expect(h.query().has("entityId")).toBe(false)
+    expect(h.query().get("search")).toBe("Loc/0042-2026/YL/AA")
+
+    const chip = h.findButton(
+      (button) => button.textContent?.includes("Record:") === true,
+    )
+    await h.click(chip)
+    await h.waitUntil(() => h.query().has("entityType") === false)
+    expect(h.query().has("search")).toBe(false)
+  })
+
+  it("debounces list and summary requests while typing a search", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Changed offer status"))
+
+    const original = getTransport()
+    const auditPaths: string[] = []
+    registerTransport((path, options) => {
+      if (path === "/audit-logs" || path === "/audit-logs/summary") {
+        auditPaths.push(path)
+      }
+      return original(path, options)
+    })
+    const count = () => auditPaths.length
+    vi.useFakeTimers()
+
+    try {
+      const input = document.querySelector(
+        'input[aria-label="Search description, entity or username"]',
+      ) as HTMLInputElement
+      const baseline = count()
+      const setValue = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!
+      for (const value of ["o", "of", "off", "offers"]) {
+        await h.change(() => {
+          setValue.call(input, value)
+          input.dispatchEvent(new Event("input", { bubbles: true }))
+        })
+      }
+
+      expect(input.value).toBe("offers")
+      expect(count()).toBe(baseline)
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300)
+      })
+      expect([...new Set(auditPaths.slice(baseline))].sort()).toEqual([
+        "/audit-logs",
+        "/audit-logs/summary",
+      ])
+      expect(count()).toBe(baseline + 2)
+    } finally {
+      vi.useRealTimers()
+      registerTransport(original)
+    }
   })
 
   it("disables export with a tooltip when nothing matches", async () => {
