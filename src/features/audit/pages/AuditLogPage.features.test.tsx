@@ -159,6 +159,36 @@ describe("Activity log insights and interactions", () => {
     expect(document.querySelector("a[download]")).toBeNull()
   })
 
+  it("keeps a removable record chip when the backend has no entity id", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Changed offer status"))
+    await h.click(
+      h.findButton(
+        (button) =>
+          button
+            .getAttribute("aria-label")
+            ?.startsWith("Changed offer status to issued") === true,
+      ),
+    )
+    await h.click(
+      h.findButton(
+        (button) =>
+          button.textContent?.includes("Show all activity for this record") ===
+          true,
+      ),
+    )
+    await h.waitUntil(() => h.query().get("entityType") === "Offer")
+    expect(h.query().has("entityId")).toBe(false)
+    expect(h.query().get("search")).toBe("Loc/0042-2026/YL/AA")
+
+    const chip = h.findButton(
+      (button) => button.textContent?.includes("Record:") === true,
+    )
+    await h.click(chip)
+    await h.waitUntil(() => h.query().has("entityType") === false)
+    expect(h.query().has("search")).toBe(false)
+  })
+
   it("disables export with a tooltip when nothing matches", async () => {
     await h.mount("/audit-logs?search=no-such-event")
     await h.waitUntil(

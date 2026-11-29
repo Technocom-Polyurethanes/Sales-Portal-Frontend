@@ -79,11 +79,11 @@ export default function AuditFilterChips({
       clear: { outcome: "" },
     })
   }
-  if (state.entityType && state.entityId) {
+  if (state.entityType) {
     chips.push({
       key: "entityId",
-      label: `${t("audit.chips.entity")}: ${state.entityId}`,
-      clear: { entityType: "", entityId: "" },
+      label: `${t("audit.chips.entity")}: ${state.entityId || state.entityType}`,
+      clear: { entityType: "", entityId: "", search: "" },
     })
   }
 
