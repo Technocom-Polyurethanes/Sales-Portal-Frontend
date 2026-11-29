@@ -26,7 +26,7 @@ export default function AuditAction({ row }: AuditActionProps) {
         <Icon name={ICONS[row.category] ?? "pulse"} size={16} />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium text-ink">
+        <span className="wrap-anywhere text-sm font-medium text-ink">
           {actionLabel(row.action, t)}
         </span>
         <Badge className="w-fit">{categoryLabel(row.category, t)}</Badge>

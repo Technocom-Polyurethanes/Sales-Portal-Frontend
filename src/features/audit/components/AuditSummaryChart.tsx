@@ -71,7 +71,7 @@ export default function AuditSummaryChart({
         </p>
       ) : (
         <>
-          <div dir="ltr" className="flex h-9 items-end gap-0.5" aria-hidden="true">
+          <div dir="ltr" className="flex h-6 items-end gap-0.5" aria-hidden="true">
             {display.map((value, index) => (
               <span
                 key={index}
@@ -88,7 +88,7 @@ export default function AuditSummaryChart({
           </div>
           <div
             dir="ltr"
-            className="mt-1 flex justify-between text-[11px] text-muted"
+            className="mt-0.5 flex justify-between text-[11px] text-muted"
             aria-hidden="true"
           >
             <span>{labelAt(0)}</span>
