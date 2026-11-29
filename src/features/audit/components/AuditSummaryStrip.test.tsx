@@ -10,7 +10,7 @@ import AuditSummaryStrip from "./AuditSummaryStrip"
   true
 
 describe("audit summary strip", () => {
-  it("shows a dash instead of zero or none while backend fields are absent", () => {
+  it("shows the empty chart state while backend fields are absent", () => {
     const container = document.createElement("div")
     document.body.appendChild(container)
     const root = createRoot(container)
@@ -27,15 +27,15 @@ describe("audit summary strip", () => {
     })
 
     const text = container.textContent ?? ""
-    expect(text.match(/—/g)).toHaveLength(5)
+    expect(text).toContain("Actions per hour")
+    expect(text).toContain("No activity in this range")
     expect(text).not.toContain("None")
-    expect(text).not.toContain("0")
 
     act(() => root.unmount())
     container.remove()
   })
 
-  it("names the summary region and keeps the last tile aligned on small screens", () => {
+  it("names the summary region and renders the activity chart", () => {
     const container = document.createElement("div")
     document.body.appendChild(container)
     const root = createRoot(container)
@@ -54,9 +54,8 @@ describe("audit summary strip", () => {
     expect(container.querySelector("section")?.getAttribute("aria-label")).toBe(
       "Activity summary",
     )
-    expect(
-      container.querySelector("section > div > div:last-child")?.className,
-    ).toContain("col-span-2")
+    expect(container.textContent).toContain("Actions per hour")
+    expect(container.querySelector("section > div")).not.toBeNull()
 
     act(() => root.unmount())
     container.remove()
