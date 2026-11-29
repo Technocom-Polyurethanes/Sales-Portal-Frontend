@@ -45,7 +45,7 @@ export default function AuditLogDetails({
   const copyButton = (label: string, value: string) => (
     <button
       type="button"
-      className="activity-press inline-flex size-11 items-center justify-center text-muted hover:text-primary"
+      className="activity-press -my-3 inline-flex size-11 items-center justify-center text-muted hover:text-primary"
       aria-label={t("audit.row.copy", { label })}
       onClick={() => void copy(label, value)}
     >
@@ -107,7 +107,7 @@ export default function AuditLogDetails({
         {row.durationMs !== null && row.durationMs !== undefined && (
           <section>
             <p className={CAPTION}>{t("audit.row.duration")}</p>
-            <p dir="ltr">
+            <p>
               {t("audit.ms", {
                 count: formatNumber(
                   row.durationMs,
@@ -134,7 +134,9 @@ export default function AuditLogDetails({
         {row.entityId && (
           <section>
             <p className={CAPTION}>{t("audit.row.recordId")}</p>
-            <p dir="ltr">{row.entityId}</p>
+            <p>
+              <bdi dir="ltr">{row.entityId}</bdi>
+            </p>
           </section>
         )}
 

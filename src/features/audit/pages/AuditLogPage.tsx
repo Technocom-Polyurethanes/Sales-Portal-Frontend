@@ -219,15 +219,6 @@ export default function AuditLogPage() {
   return (
     <>
       <PageHeader title={t("audit.title")} subtitle={t("audit.subtitle")} />
-      <AuditSummaryStrip
-        summary={summary.data}
-        longRange={isLongRange(requestState)}
-        onFilter={(key, value) =>
-          key === "outcome"
-            ? setQuery({ outcome: value })
-            : setQuery({ category: value })
-        }
-      />
       <AuditLogFilters
         state={state}
         options={filters.data}
@@ -236,6 +227,15 @@ export default function AuditLogPage() {
         onClear={() => clearFilters(true)}
         onRefresh={refresh}
         onExport={() => void exportCsv()}
+      />
+      <AuditSummaryStrip
+        summary={summary.data}
+        longRange={isLongRange(requestState)}
+        onFilter={(key, value) =>
+          key === "outcome"
+            ? setQuery({ outcome: value })
+            : setQuery({ category: value })
+        }
       />
       <AuditLivePill count={pending} onShow={showNewEvents} />
 
@@ -264,7 +264,7 @@ export default function AuditLogPage() {
           }}
         />
       ) : (
-        <div className="rounded-xl border border-line-soft bg-surface">
+        <div className="overflow-hidden rounded-xl border border-line-soft bg-surface">
           <div className="hidden md:block">
             <AuditLogTable {...rowProps} />
           </div>

@@ -11,9 +11,9 @@ export type AuditSummaryStripProps = {
   onFilter: (key: "category" | "outcome", value: string) => void
 }
 
-const TILE = "min-h-20 rounded-xl border border-line-soft bg-surface px-3 py-2.5"
+const TILE = "flex flex-col items-start justify-start bg-surface px-4 py-2.5 text-start"
 const CAPTION = "text-xs font-medium text-muted"
-const VALUE = "mt-0.5 text-lg font-semibold text-ink"
+const VALUE = "text-xl font-semibold tabular-nums text-ink"
 
 export default function AuditSummaryStrip({
   summary,
@@ -34,30 +34,36 @@ export default function AuditSummaryStrip({
     value === undefined ? "—" : formatNumber(value, locale)
 
   return (
-    <section className="mb-4 grid gap-2" aria-label={t("audit.summary.label")}>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+    <section
+      className="mb-4 overflow-hidden rounded-xl border border-line-soft bg-surface"
+      aria-label={t("audit.summary.label")}>
+      <div className="grid grid-cols-2 gap-px bg-line-soft md:grid-cols-5">
         <div className={TILE}>
           <p className={CAPTION}>{t("audit.summary.actions")}</p>
           <p className={VALUE}>{display(actions)}</p>
         </div>
         <button
           type="button"
-          className={`${TILE} activity-press text-start hover:bg-page`}
+          className={`${TILE} hover:bg-primary-soft`}
           onClick={() => onFilter("outcome", "failure")}
           aria-label={`${t("audit.summary.failed")}: ${display(failures)}`}
         >
-          <p className={CAPTION}>{t("audit.summary.failed")}</p>
+          <p className={`${CAPTION} underline decoration-dotted underline-offset-4`}>
+            {t("audit.summary.failed")}
+          </p>
           <p className={`${VALUE} ${failures !== undefined && failures > 0 ? "text-danger" : ""}`}>
             {display(failures)}
           </p>
         </button>
         <button
           type="button"
-          className={`${TILE} activity-press text-start hover:bg-page`}
+          className={`${TILE} hover:bg-primary-soft`}
           onClick={() => onFilter("category", "auth")}
           aria-label={`${t("audit.summary.signIns")}: ${display(signIns)}`}
         >
-          <p className={CAPTION}>{t("audit.summary.signIns")}</p>
+          <p className={`${CAPTION} underline decoration-dotted underline-offset-4`}>
+            {t("audit.summary.signIns")}
+          </p>
           <p className={VALUE}>{display(signIns)}</p>
           {failedSignIns !== undefined && (
             <p className="truncate text-xs text-muted">
@@ -71,7 +77,7 @@ export default function AuditSummaryStrip({
           <p className={CAPTION}>{t("audit.summary.activeUsers")}</p>
           <p className={VALUE}>{display(activeUsers)}</p>
         </div>
-        <div className={`${TILE} col-span-2 min-w-0 lg:col-span-1`}>
+        <div className={`${TILE} col-span-2 min-w-0 md:col-span-1`}>
           <p className={CAPTION}>{t("audit.summary.lastFailedSignIn")}</p>
           <p className="mt-0.5 wrap-break-word text-sm font-semibold text-ink">
             {lastFailed ? formatRelative(lastFailed, now, locale) : "—"}

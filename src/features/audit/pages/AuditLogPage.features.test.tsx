@@ -133,8 +133,7 @@ describe("Activity log insights and interactions", () => {
     expect(headings).toEqual([
       "When",
       "User",
-      "Action",
-      "Description",
+      "Activity",
       "Outcome",
       "Details",
     ])

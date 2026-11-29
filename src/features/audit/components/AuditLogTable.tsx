@@ -17,7 +17,8 @@ export type AuditLogTableProps = {
   onRecord: (entityType: string, entityId: string) => void
 }
 
-const HEAD = "px-4 py-2.5 text-xs font-semibold text-muted"
+const HEAD =
+  "px-3 py-2.5 text-start text-xs font-semibold text-muted first:ps-4"
 
 export default function AuditLogTable({
   rows,
@@ -33,38 +34,41 @@ export default function AuditLogTable({
   const groups = groupByDay(rows, locale, t)
 
   return (
-    <div className="scrollbar-slim overflow-x-auto">
-      <table className="w-full min-w-[1120px] table-fixed border-collapse text-sm">
-        <thead className="bg-surface-soft">
-          <tr className="border-b border-line">
-            <th scope="col" className={`${HEAD} w-32`}>
-              {t("audit.fields.when")}
-            </th>
-            <th scope="col" className={`${HEAD} w-56`}>
-              {t("audit.fields.actor")}
-            </th>
-            <th scope="col" className={`${HEAD} w-60`}>
-              {t("audit.fields.action")}
-            </th>
-            <th scope="col" className={`${HEAD} text-start`}>
-              {t("audit.row.description")}
-            </th>
-            <th scope="col" className={`${HEAD} w-28 text-start`}>
-              {t("audit.fields.outcome")}
-            </th>
-            <th scope="col" className={`${HEAD} w-14`}>
-              {t("audit.fields.details")}
-            </th>
-          </tr>
-        </thead>
+    <table className="w-full table-fixed border-collapse text-sm">
+      <colgroup>
+        <col className="w-32" />
+        <col className="w-48 xl:w-64" />
+        <col />
+        <col className="w-28" />
+        <col className="w-14" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col" className={HEAD}>
+            {t("audit.fields.when")}
+          </th>
+          <th scope="col" className={HEAD}>
+            {t("audit.fields.actor")}
+          </th>
+          <th scope="col" className={HEAD}>
+            {t("audit.fields.activity")}
+          </th>
+          <th scope="col" className={HEAD}>
+            {t("audit.fields.outcome")}
+          </th>
+          <th scope="col">
+            <span className="sr-only">{t("audit.fields.details")}</span>
+          </th>
+        </tr>
+      </thead>
         <tbody>
           {groups.map((group) => (
             <Fragment key={group.key}>
               <tr>
                 <th
                   scope="colgroup"
-                  colSpan={6}
-                  className="border-b border-line bg-surface-soft px-4 py-2 text-start text-xs font-semibold text-muted"
+                  colSpan={5}
+                  className="border-t border-line-soft bg-page px-4 py-1.5 text-start text-xs font-semibold text-muted"
                 >
                   {group.label}
                 </th>
@@ -86,7 +90,6 @@ export default function AuditLogTable({
             </Fragment>
           ))}
         </tbody>
-      </table>
-    </div>
+    </table>
   )
 }
