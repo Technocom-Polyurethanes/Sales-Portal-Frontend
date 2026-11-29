@@ -109,7 +109,7 @@ describe("status banner messages", () => {
     const { container, root } = render(base)
     const banner = container.querySelector("section")
 
-    expect(banner?.className).toContain("border-primary")
+    expect(banner?.className).not.toContain("border-primary")
     expect(banner?.className).toContain("bg-primary-soft")
     expect(banner?.className).toContain("shadow-bento")
 

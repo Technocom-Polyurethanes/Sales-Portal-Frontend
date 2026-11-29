@@ -46,7 +46,7 @@ export default function StatusBanner({
 
   return (
     <Card
-      className="mb-6 border-primary bg-primary-soft shadow-bento"
+      className="mb-6 bg-primary-soft shadow-bento"
       title={t("system.overall")}
       actions={
         <Badge variant={tone}>{stateLabel("overall", status.status, t)}</Badge>

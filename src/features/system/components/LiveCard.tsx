@@ -54,12 +54,12 @@ export default function LiveCard({
             label={channel.label}
             value={
               <span className="flex flex-wrap items-center justify-end gap-2">
+                <span className="text-xs text-muted">
+                  {lastEvent(channel.at)}
+                </span>
                 <Badge variant={stateTone(channel.state)}>
                   {stateLabel("live", channel.state, t)}
                 </Badge>
-                <span className="text-xs text-muted">
-                  {lastEvent(channel.at) ?? "—"}
-                </span>
               </span>
             }
           />
