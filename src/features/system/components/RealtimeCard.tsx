@@ -19,10 +19,7 @@ export default function RealtimeCard({
   const dropped = realtime?.dropped ?? 0
 
   return (
-    <StatusCard
-      title={t("system.cards.realtime")}
-      headline={clients == null ? "—" : formatNumber(clients, locale)}
-    >
+    <StatusCard title={t("system.cards.realtime")}>
       <dl className="space-y-2.5">
         <DetailRow
           label={t("system.labels.connectedClients")}

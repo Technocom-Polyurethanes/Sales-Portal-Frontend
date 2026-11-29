@@ -61,6 +61,8 @@ export default function AuditFilterChips({
     })
   }
 
+  if (chips.length === 0 && !state.search) return null
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       {chips.map((chip) => (
@@ -70,7 +72,7 @@ export default function AuditFilterChips({
           title={t("audit.clear")}
           aria-label={t("audit.chips.remove", { label: chip.label })}
           onClick={() => onChange(chip.clear)}
-          className="activity-press min-h-11 rounded-full border border-line bg-page px-3 text-xs text-ink"
+          className="activity-press min-h-11 rounded-full sm:min-h-8 border border-line bg-page px-3 text-xs text-ink"
         >
           {chip.label} <span aria-hidden="true">×</span>
         </button>

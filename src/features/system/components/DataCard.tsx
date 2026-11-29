@@ -45,10 +45,7 @@ export default function DataCard({
   ]
 
   return (
-    <StatusCard
-      title={t("system.cards.data")}
-      headline={offersCount == null ? "—" : formatNumber(offersCount, locale)}
-    >
+    <StatusCard title={t("system.cards.data")}>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {items.map((item) => (
           <div

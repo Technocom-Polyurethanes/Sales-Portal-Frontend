@@ -45,7 +45,7 @@ export default function AuditLogDetails({
   const copyButton = (label: string, value: string) => (
     <button
       type="button"
-      className="activity-press inline-flex size-11 items-center justify-center text-muted hover:text-primary"
+      className="activity-press -my-3 inline-flex size-11 items-center justify-center text-muted hover:text-primary"
       aria-label={t("audit.row.copy", { label })}
       onClick={() => void copy(label, value)}
     >
@@ -54,7 +54,7 @@ export default function AuditLogDetails({
   )
 
   return (
-    <div className="border-t border-line-soft bg-page/60 px-4 py-3 text-xs text-ink">
+    <div className="border-t border-line-soft bg-gray-200/40 px-4 py-3 text-xs text-ink">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <section className="sm:col-span-2 lg:col-span-3">
           <p className={CAPTION}>{t("audit.row.description")}</p>
@@ -107,7 +107,7 @@ export default function AuditLogDetails({
         {row.durationMs !== null && row.durationMs !== undefined && (
           <section>
             <p className={CAPTION}>{t("audit.row.duration")}</p>
-            <p dir="ltr">
+            <p>
               {t("audit.ms", {
                 count: formatNumber(
                   row.durationMs,
@@ -134,7 +134,9 @@ export default function AuditLogDetails({
         {row.entityId && (
           <section>
             <p className={CAPTION}>{t("audit.row.recordId")}</p>
-            <p dir="ltr">{row.entityId}</p>
+            <p>
+              <bdi dir="ltr">{row.entityId}</bdi>
+            </p>
           </section>
         )}
 
@@ -145,34 +147,12 @@ export default function AuditLogDetails({
             {entityRoute && (
               <Link
                 to={entityRoute}
-                className="activity-press min-h-11 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"
+                className="activity-press text-sm font-semibold text-primary hover:underline"
               >
                 {t("audit.row.open", {
                   entity: row.entityType ?? categoryLabel(row.category, t),
                 })}
               </Link>
-            )}
-            {row.actorUserId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="activity-press"
-                onClick={() => onUser(row.actorUserId as string)}
-              >
-                {t("audit.row.byUser")}
-              </Button>
-            )}
-            {row.entityType && row.entityId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="activity-press"
-                onClick={() =>
-                  onRecord(row.entityType as string, row.entityId as string)
-                }
-              >
-                {t("audit.row.forRecord")}
-              </Button>
             )}
           </section>
         )}

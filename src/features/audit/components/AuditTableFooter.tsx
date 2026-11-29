@@ -28,7 +28,7 @@ export default function AuditTableFooter({
   const to = Math.min(page * pageSize, totalCount)
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+    <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs text-muted">
       <div className="flex flex-wrap items-center gap-3">
         <span>
           {t("audit.footer.showing", {
@@ -37,13 +37,12 @@ export default function AuditTableFooter({
             total: formatNumber(totalCount, locale),
           })}
         </span>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 whitespace-nowrap">
           {t("audit.footer.pageSize")}
           <Select
             aria-label={t("audit.footer.pageSize")}
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="h-9 w-20 px-2"
           >
             {PAGE_SIZES.map((size) => (
               <option key={size} value={size}>
@@ -77,7 +76,6 @@ export default function AuditTableFooter({
           {t("common.next")}
         </Button>
       </div>
-      <p className="w-full text-muted">{t("audit.footer.retention")}</p>
     </div>
   )
 }

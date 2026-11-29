@@ -40,14 +40,14 @@ export default function AuditQuickFilters({
   ] as const
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="scrollbar-slim -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-0.5 sm:flex-wrap">
       {quick.map((item) => (
         <button
           key={item.key}
           type="button"
           aria-pressed={item.active}
           onClick={() => onChange(item.active ? item.clear : item.patch)}
-          className={`activity-press min-h-11 rounded-full border px-3 text-xs ${
+          className={`activity-press min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-medium sm:min-h-8 ${
             item.active
               ? "border-primary bg-primary-soft text-primary"
               : "border-line-soft bg-surface text-muted"

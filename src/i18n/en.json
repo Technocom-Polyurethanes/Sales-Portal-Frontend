@@ -859,6 +859,7 @@
     },
     "ms": "{count} ms",
     "fields": {
+      "activity": "Activity",
       "when": "When",
       "actor": "User",
       "action": "Action",

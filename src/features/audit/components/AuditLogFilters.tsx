@@ -49,24 +49,26 @@ export default function AuditLogFilters({
   }
 
   return (
-    <div className="mb-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-1.5">
-        {PRESETS.map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => choosePreset(preset)}
-            aria-pressed={state.preset === preset}
-            className={`activity-press min-h-11 rounded-lg border px-3 text-sm font-medium ${
-              state.preset === preset
-                ? "border-primary bg-primary-soft text-primary"
-                : "border-line bg-surface text-muted hover:text-ink"
-            }`}
-          >
-            {t(`audit.presets.${preset}`)}
-          </button>
-        ))}
-        <span className="ms-auto text-xs text-muted">
+    <div className="mb-4 flex flex-col gap-3 rounded-xl border border-line-soft bg-surface p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="grid w-full grid-cols-5 gap-1 rounded-lg bg-page p-1 sm:inline-grid sm:w-auto">
+          {PRESETS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => choosePreset(preset)}
+              aria-pressed={state.preset === preset}
+              className={`activity-press min-h-11 whitespace-nowrap rounded-md px-1 text-[13px] font-medium sm:min-h-8 sm:px-3 ${
+                state.preset === preset
+                  ? "bg-surface text-primary shadow-bento"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              {t(`audit.presets.${preset}`)}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs tabular-nums text-muted">
           {t("audit.rangeLabel", {
             from: state.from ? formatIsoDay(state.from, locale) : "…",
             to: state.to ? formatIsoDay(state.to, locale) : "…",
@@ -94,11 +96,13 @@ export default function AuditLogFilters({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <SearchField
-          value={state.search}
-          onChange={(search) => onChange({ search })}
-          placeholder={t("audit.search")}
-        />
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1 [&>div]:sm:w-full [&>div]:sm:max-w-md">
+          <SearchField
+            value={state.search}
+            onChange={(search) => onChange({ search })}
+            placeholder={t("audit.search")}
+          />
+        </div>
         <Button
           variant="secondary"
           onClick={() => setShowFilters((current) => !current)}
@@ -116,6 +120,7 @@ export default function AuditLogFilters({
         <Button
           variant="secondary"
           className="ms-auto"
+          aria-label={t("audit.exportCsv")}
           onClick={onExport}
           disabled={totalCount === 0}
           title={totalCount === 0 ? t("audit.exportEmpty") : undefined}

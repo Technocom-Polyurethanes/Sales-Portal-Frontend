@@ -63,7 +63,7 @@ export default function AuditSummaryChart({
   }
 
   return (
-    <div className="rounded-xl border border-line-soft bg-surface px-3 py-2">
+    <div className="px-4 py-2">
       <p className="mb-1.5 text-xs font-semibold text-muted">{label}</p>
       {display.length === 0 || display.every((value) => value === 0) ? (
         <p className="py-2 text-xs text-muted">
@@ -71,7 +71,7 @@ export default function AuditSummaryChart({
         </p>
       ) : (
         <>
-          <div dir="ltr" className="flex h-6 items-end gap-0.5" aria-hidden="true">
+          <div dir="ltr" className="flex h-24 items-end gap-0.5" aria-hidden="true">
             {display.map((value, index) => (
               <span
                 key={index}

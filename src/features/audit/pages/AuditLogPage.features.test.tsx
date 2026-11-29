@@ -12,29 +12,16 @@ describe("Activity log insights and interactions", () => {
   beforeEach(() => h.reset())
   afterEach(async () => h.dispose())
 
-  it("shows summary tiles that filter failures and sign-ins", async () => {
+  it("filters failures and sign-ins from the quick filters", async () => {
     await h.mount()
-    await h.waitUntil(
-      () =>
-        document
-          .querySelector('button[aria-label^="Failed:"]')
-          ?.textContent?.includes("1") === true,
-    )
+    await h.waitUntil(() => h.tableText().includes("Amgad Anwar"))
 
-    await h.click(
-      document.querySelector(
-        'button[aria-label^="Failed:"]',
-      ) as HTMLButtonElement,
-    )
+    await h.click(h.findButton(h.byText("Failures only")))
     await h.waitUntil(() => h.query().get("outcome") === "failure")
     await h.waitUntil(() => !h.tableText().includes("Amgad Anwar"))
     expect(h.tableText()).toContain("Sign-in failed")
 
-    await h.click(
-      document.querySelector(
-        'button[aria-label^="Sign-ins:"]',
-      ) as HTMLButtonElement,
-    )
+    await h.click(h.findButton(h.byText("Sign-ins")))
     await h.waitUntil(() => h.query().get("category") === "auth")
     expect(document.body.textContent).toContain("Sign-ins")
   })
@@ -133,8 +120,7 @@ describe("Activity log insights and interactions", () => {
     expect(headings).toEqual([
       "When",
       "User",
-      "Action",
-      "Description",
+      "Activity",
       "Outcome",
       "Details",
     ])
@@ -193,26 +179,15 @@ describe("Activity log insights and interactions", () => {
   })
 
   it("keeps a removable record chip when the backend has no entity id", async () => {
-    await h.mount()
-    await h.waitUntil(() => h.tableText().includes("Changed offer status"))
-    await h.click(
-      h.findButton(
-        (button) =>
-          button
-            .getAttribute("aria-label")
-            ?.startsWith("Details: Changed offer status to issued") === true,
+    await h.mount(
+      "/audit-logs?entityType=Offer&search=Loc%2F0042-2026%2FYL%2FAA",
+    )
+    await h.waitUntil(() =>
+      h.buttons().some(
+        (button) => button.textContent?.includes("Record:") === true,
       ),
     )
-    await h.click(
-      h.findButton(
-        (button) =>
-          button.textContent?.includes("Show all activity for this record") ===
-          true,
-      ),
-    )
-    await h.waitUntil(() => h.query().get("entityType") === "Offer")
     expect(h.query().has("entityId")).toBe(false)
-    expect(h.query().get("search")).toBe("Loc/0042-2026/YL/AA")
 
     const chip = h.findButton(
       (button) => button.textContent?.includes("Record:") === true,

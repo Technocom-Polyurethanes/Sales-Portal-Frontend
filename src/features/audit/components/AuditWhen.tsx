@@ -7,15 +7,29 @@ export type AuditWhenProps = {
   row: AuditLog
   now: number
   locale: Locale
+  /** Adds "2 minutes ago" under the clock time. */
+  relative?: boolean
 }
 
-export default function AuditWhen({ row, now, locale }: AuditWhenProps) {
+/** Log-style clock time; the day is already named by the group header. */
+export default function AuditWhen({
+  row,
+  now,
+  locale,
+  relative = false,
+}: AuditWhenProps) {
+  const full = formatDateTime(row.occurredAt, locale)
+
   return (
-    <span
-      className="block text-xs text-muted"
-      title={formatDateTime(row.occurredAt, locale)}
-    >
-      {formatRelative(row.occurredAt, now, locale)}
-    </span>
+    <time dateTime={row.occurredAt} title={full} className="block">
+      <span className="block font-mono text-[13px] tabular-nums text-ink">
+        <bdi dir="ltr">{full.split(" ")[1] ?? full}</bdi>
+      </span>
+      {relative && (
+        <span className="block text-xs text-muted">
+          {formatRelative(row.occurredAt, now, locale)}
+        </span>
+      )}
+    </time>
   )
 }
