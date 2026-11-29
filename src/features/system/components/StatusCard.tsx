@@ -13,7 +13,7 @@ export default function StatusCard({
   title: string
   status?: string
   tone?: BadgeVariant
-  headline: ReactNode
+  headline?: ReactNode
   children?: ReactNode
 }) {
   return (
@@ -23,10 +23,16 @@ export default function StatusCard({
       bodyClassName="flex flex-1 flex-col"
       actions={status ? <Badge variant={tone}>{status}</Badge> : undefined}
     >
-      <p className="min-w-0 wrap-break-word text-2xl font-semibold tabular-nums text-ink">
-        {headline}
-      </p>
-      {children && <div className="mt-4 flex-1">{children}</div>}
+      {headline != null && (
+        <p className="min-w-0 wrap-break-word text-2xl font-semibold tabular-nums text-ink">
+          {headline}
+        </p>
+      )}
+      {children && (
+        <div className={`flex-1${headline != null ? " mt-4" : ""}`}>
+          {children}
+        </div>
+      )}
     </Card>
   )
 }
