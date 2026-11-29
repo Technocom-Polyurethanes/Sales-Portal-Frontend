@@ -108,10 +108,10 @@ export function buildDocumentData(source: DocumentSource,
       name: line.materialName,
       code: line.materialCode,
       category: line.category,
-      packagingSummary: formatPackagingSummaryDocument(
-        packaging,
-        options.language,
-      ),
+      packagingSummary:
+        uom === "unit"
+          ? ""
+          : formatPackagingSummaryDocument(packaging, options.language),
       quantityKg: line.quantityKg,
       uom,
       quantity:

@@ -50,8 +50,7 @@ export default function ItemsTable({
             </th>
           )}
           <th scope="col" className="doc-num">
-            {headings.rate}
-            {perLineUnits && sharedUom ? ` / ${formatUom(sharedUom)}` : ""} ({currency})
+            {headings.rate} ({currency})
           </th>
           {!priceOnly && (
             <th scope="col" className="doc-num">
@@ -85,12 +84,6 @@ export default function ItemsTable({
               )}
               <td className="doc-num">
                 <span className="doc-ltr">{formatMoney(line.ratePerKg)}</span>
-                {perLineUnits && !sharedUom && (
-                  <>
-                    {" / "}
-                    <span>{formatUom(line.uom)}</span>
-                  </>
-                )}
               </td>
               {!priceOnly && (
                 <td className="doc-num">

@@ -217,25 +217,25 @@ describe("offer document", () => {
     expect(cell.getAttribute("dir")).toBeNull()
   })
 
-  it("names the billed unit in the rate header of the English document", () => {
+  it("keeps the unit out of the rate header of the English document", () => {
     renderTon("en")
 
     const header = Array.from(container.querySelectorAll("th")).find((item) =>
       item.textContent?.includes("Unit Price"),
     )
-    expect(header?.textContent).toContain("Unit Price / ton")
+    expect(header?.textContent).toBe("Unit Price (EGP)")
   })
 
-  it("names the billed unit in the rate header of the Arabic document", () => {
+  it("keeps the unit out of the rate header of the Arabic document", () => {
     renderTon("ar")
 
     const header = Array.from(container.querySelectorAll("th")).find((item) =>
       item.textContent?.includes("سعر الوحدة"),
     )
-    expect(header?.textContent).toContain("طن")
+    expect(header?.textContent).toBe("سعر الوحدة (ج.م)")
   })
 
-  it("names the billed unit in the headers of a unit-priced English document", () => {
+  it("names only the quantity unit in a unit-priced English document", () => {
     renderUom(unitSource, "en")
 
     const quantity = Array.from(container.querySelectorAll("th")).find((item) =>
@@ -245,10 +245,10 @@ describe("offer document", () => {
       item.textContent?.includes("Unit Price"),
     )
     expect(quantity?.textContent).toBe("Qty (units)")
-    expect(rate?.textContent).toBe("Unit Price / units (EGP)")
+    expect(rate?.textContent).toBe("Unit Price (EGP)")
   })
 
-  it("names the billed unit in the headers of a unit-priced Arabic document", () => {
+  it("names only the quantity unit in a unit-priced Arabic document", () => {
     renderUom(unitSource, "ar")
 
     const quantity = Array.from(container.querySelectorAll("th")).find((item) =>
@@ -258,10 +258,28 @@ describe("offer document", () => {
       item.textContent?.includes("سعر الوحدة"),
     )
     expect(quantity?.textContent).toBe("الكمية (وحدة)")
-    expect(rate?.textContent).toBe("سعر الوحدة / وحدة (ج.م)")
+    expect(rate?.textContent).toBe("سعر الوحدة (ج.م)")
   })
 
-  it("puts the unit on each rate cell when a mixed offer has no shared unit", () => {
+  it("hides packaging in the document when the line is priced in units", () => {
+    renderUom(unitSource, "en")
+
+    const text = container.textContent ?? ""
+    expect(text).toContain("19")
+    expect(text).not.toContain("Packaging:")
+    expect(text).not.toContain("19 Drum × 210 kg")
+  })
+
+  it("hides the translated packaging in the Arabic unit-priced document", () => {
+    renderUom(unitSource, "ar")
+
+    const text = container.textContent ?? ""
+    expect(text).toContain("١٩")
+    expect(text).not.toContain("العبوة:")
+    expect(text).not.toContain("١٩ برميل × ٢١٠ كجم")
+  })
+
+  it("keeps units off the rate cells when a mixed offer has no shared unit", () => {
     renderData(
       buildDocumentData(mixedSource, {
         customer,
@@ -280,7 +298,7 @@ describe("offer document", () => {
     expect(header?.textContent).toBe("Unit Price (EGP)")
     const rows = Array.from(container.querySelectorAll(".doc-items tbody tr:not(.doc-subrow)"))
     const rates = rows.map((row) => row.children[3]?.textContent ?? "")
-    expect(rates).toEqual(["10.00 / kg", "100,000.00 / ton"])
+    expect(rates).toEqual(["10.00", "100,000.00"])
 
     const quantityHeader = Array.from(container.querySelectorAll("th")).find((item) =>
       item.textContent?.includes("Qty"),
