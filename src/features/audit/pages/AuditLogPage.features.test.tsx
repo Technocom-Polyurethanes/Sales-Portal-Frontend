@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
+import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { getTransport, registerTransport } from "../../../lib/api/transport"
 
 import { createAuditHarness } from "./auditTestSetup"
 
@@ -187,6 +190,54 @@ describe("Activity log insights and interactions", () => {
     await h.click(chip)
     await h.waitUntil(() => h.query().has("entityType") === false)
     expect(h.query().has("search")).toBe(false)
+  })
+
+  it("debounces list and summary requests while typing a search", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Changed offer status"))
+
+    const original = getTransport()
+    const auditPaths: string[] = []
+    registerTransport((path, options) => {
+      if (path === "/audit-logs" || path === "/audit-logs/summary") {
+        auditPaths.push(path)
+      }
+      return original(path, options)
+    })
+    const count = () => auditPaths.length
+    vi.useFakeTimers()
+
+    try {
+      const input = document.querySelector(
+        'input[aria-label="Search description, entity or username"]',
+      ) as HTMLInputElement
+      const baseline = count()
+      const setValue = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!
+      for (const value of ["o", "of", "off", "offers"]) {
+        await h.change(() => {
+          setValue.call(input, value)
+          input.dispatchEvent(new Event("input", { bubbles: true }))
+        })
+      }
+
+      expect(input.value).toBe("offers")
+      expect(count()).toBe(baseline)
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300)
+      })
+      expect([...new Set(auditPaths.slice(baseline))].sort()).toEqual([
+        "/audit-logs",
+        "/audit-logs/summary",
+      ])
+      expect(count()).toBe(baseline + 2)
+    } finally {
+      vi.useRealTimers()
+      registerTransport(original)
+    }
   })
 
   it("disables export with a tooltip when nothing matches", async () => {
