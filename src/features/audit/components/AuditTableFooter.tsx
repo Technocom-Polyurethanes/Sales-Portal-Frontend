@@ -43,7 +43,6 @@ export default function AuditTableFooter({
             aria-label={t("audit.footer.pageSize")}
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="h-9 w-20 px-2"
           >
             {PAGE_SIZES.map((size) => (
               <option key={size} value={size}>
@@ -77,7 +76,6 @@ export default function AuditTableFooter({
           {t("common.next")}
         </Button>
       </div>
-      <p className="w-full text-muted">{t("audit.footer.retention")}</p>
     </div>
   )
 }

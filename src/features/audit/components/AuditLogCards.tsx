@@ -37,7 +37,7 @@ export default function AuditLogCards({
     <div>
       {groups.map((group) => (
         <section key={group.key}>
-          <h3 className="border-b border-line-soft bg-page px-3 py-1.5 text-xs font-semibold text-muted">
+          <h3 className="border-b border-line-soft bg-gray-300/40 px-3 py-1.5 text-xs font-semibold text-muted">
             {group.label}
           </h3>
           {group.rows.map((row) => {

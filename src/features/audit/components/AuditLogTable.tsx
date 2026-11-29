@@ -68,7 +68,7 @@ export default function AuditLogTable({
                 <th
                   scope="colgroup"
                   colSpan={5}
-                  className="border-t border-line-soft bg-page px-4 py-1.5 text-start text-xs font-semibold text-muted"
+                  className="bg-gray-300/40 px-4 py-1.5 text-start text-xs font-semibold text-muted"
                 >
                   {group.label}
                 </th>

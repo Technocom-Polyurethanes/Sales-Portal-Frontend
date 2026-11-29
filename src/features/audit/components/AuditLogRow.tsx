@@ -39,7 +39,7 @@ export default function AuditLogRow({
       <tr
         onClick={(event) => toggleFromRow(event, () => onToggle(row.id))}
         className={`cursor-pointer border-t border-line-soft ${
-          failed ? "bg-danger/5 hover:bg-danger/10" : "hover:bg-page"
+          failed ? "bg-danger/5 hover:bg-danger/10" : "hover:bg-gray-200"
         } ${isNew ? "activity-row-new" : ""}`}
       >
         <td className={cell}>

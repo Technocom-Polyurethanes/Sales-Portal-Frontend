@@ -54,7 +54,7 @@ export default function AuditLogDetails({
   )
 
   return (
-    <div className="border-t border-line-soft bg-page/60 px-4 py-3 text-xs text-ink">
+    <div className="border-t border-line-soft bg-gray-200/40 px-4 py-3 text-xs text-ink">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <section className="sm:col-span-2 lg:col-span-3">
           <p className={CAPTION}>{t("audit.row.description")}</p>
@@ -147,34 +147,12 @@ export default function AuditLogDetails({
             {entityRoute && (
               <Link
                 to={entityRoute}
-                className="activity-press min-h-11 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"
+                className="activity-press text-sm font-semibold text-primary hover:underline"
               >
                 {t("audit.row.open", {
                   entity: row.entityType ?? categoryLabel(row.category, t),
                 })}
               </Link>
-            )}
-            {row.actorUserId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="activity-press"
-                onClick={() => onUser(row.actorUserId as string)}
-              >
-                {t("audit.row.byUser")}
-              </Button>
-            )}
-            {row.entityType && row.entityId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="activity-press"
-                onClick={() =>
-                  onRecord(row.entityType as string, row.entityId as string)
-                }
-              >
-                {t("audit.row.forRecord")}
-              </Button>
             )}
           </section>
         )}

@@ -271,7 +271,7 @@ export default function AuditLogPage() {
           <div className="md:hidden">
             <AuditLogCards {...rowProps} />
           </div>
-          <div className="border-t border-line-soft px-3 pb-3">
+          <div className="px-3 pb-3">
             <AuditTableFooter
               page={state.page}
               pageSize={state.pageSize}
