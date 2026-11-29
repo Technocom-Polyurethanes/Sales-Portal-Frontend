@@ -4,6 +4,8 @@ import type { ReactNode } from "react"
 
 import { sileo, Toaster } from "sileo"
 
+import { useTranslation } from "../../i18n/I18nProvider"
+
 import "sileo/styles.css"
 
 export type ToastTone = "success" | "info" | "warning" | "error"
@@ -29,7 +31,10 @@ type ToastContextValue = {
 
 const ToastContext = createContext<ToastContextValue | null>(null)
 
+const TOAST_DURATION = 9000
+
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { direction } = useTranslation()
   const notify = useCallback(
     (
       message: string,
@@ -48,7 +53,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         description:
           [description, details].filter(Boolean).join("\n") || undefined,
 
-        duration: 9000,
+        duration: TOAST_DURATION,
+
+        autopilot: { expand: 0, collapse: TOAST_DURATION },
 
         button: action
           ? { title: action.label, onClick: action.onClick }
@@ -64,7 +71,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {/* Sileo's "light" theme paints a dark toast on a light workspace. */}
-      <Toaster position="bottom-right" theme="light" />
+      <Toaster
+        position={direction === "rtl" ? "bottom-left" : "bottom-right"}
+        theme="light"
+      />
       {children}
     </ToastContext.Provider>
   )
