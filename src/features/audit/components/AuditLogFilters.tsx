@@ -93,8 +93,6 @@ export default function AuditLogFilters({
         </div>
       )}
 
-      <AuditQuickFilters state={state} onChange={onChange} />
-
       <div className="flex flex-wrap items-center gap-2">
         <SearchField
           value={state.search}
@@ -148,6 +146,8 @@ export default function AuditLogFilters({
           }
         />
       </div>
+
+      <AuditQuickFilters state={state} onChange={onChange} />
 
       <div id="audit-filter-panel" hidden={!showFilters}>
         <AuditFilterPanel state={state} options={options} onChange={onChange} />
