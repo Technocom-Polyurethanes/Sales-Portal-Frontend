@@ -1,5 +1,6 @@
 import type { TranslationKey } from "../../i18n/types"
 import { isPriceOnly } from "../../lib/calculations/packaging"
+import { isUom } from "../../lib/calculations/uom"
 import type { OfferDraft } from "./types"
 
 /** The five steps of the builder, in order. */
@@ -93,6 +94,16 @@ function packaging(draft: OfferDraft, ctx: StepValidationContext): StepIssue[] {
 
   for (const line of draft.lines) {
     const name = line.materialName || line.materialCode || ""
+
+    const uom = line.uom as unknown
+    if (uom !== undefined && uom !== "" && !isUom(uom)) {
+      issues.push({
+        field: SUMMARY_FIELD,
+        message: "offers.builder.validation.uom",
+        params: { name },
+        blocksDraft: true,
+      })
+    }
 
     if (!isPositive(line.ratePerKg)) {
       issues.push({

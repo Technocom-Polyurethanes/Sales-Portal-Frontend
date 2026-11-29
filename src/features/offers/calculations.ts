@@ -6,6 +6,7 @@ import {
   type PackagingBreakdown,
 } from "../../lib/calculations/packaging"
 import { roundMoney } from "../../lib/calculations/round"
+import { billedQuantity, normalizeUom } from "../../lib/calculations/uom"
 import {
   OTHER_TAX_PERCENT,
   calculateTotals,
@@ -18,6 +19,8 @@ export type DraftLineCalculation = {
   id: string
   quantityKg: number
   packages: number
+  uom: ReturnType<typeof normalizeUom>
+  quantity: number
   amount: number
   breakdown: PackagingBreakdown[]
 }
@@ -55,7 +58,11 @@ export function orderedPackages(
 
 /** Amount of one material line, discount included. */
 export function draftLineAmount(line: OfferDraftLine): number {
-  const quantity = totalQuantityKg(line.packaging)
+  const quantity = billedQuantity(
+    line.uom,
+    totalQuantityKg(line.packaging),
+    totalPackages(line.packaging),
+  )
   const rate = Number.isFinite(line.ratePerKg) ? line.ratePerKg : 0
   const discount = Math.min(
     100,
@@ -69,13 +76,19 @@ export function draftLineAmount(line: OfferDraftLine): number {
 
 /** Computes every number shown next to the builder fields. */
 export function calculateDraft(draft: OfferDraft): DraftCalculations {
-  const lines = draft.lines.map((line) => ({
-    id: line.id,
-    quantityKg: totalQuantityKg(line.packaging),
-    packages: totalPackages(line.packaging),
-    amount: draftLineAmount(line),
-    breakdown: packagingBreakdown(line.packaging),
-  }))
+  const lines = draft.lines.map((line) => {
+    const quantityKg = totalQuantityKg(line.packaging)
+    const packages = totalPackages(line.packaging)
+    return {
+      id: line.id,
+      quantityKg,
+      packages,
+      uom: normalizeUom(line.uom),
+      quantity: billedQuantity(line.uom, quantityKg, packages),
+      amount: draftLineAmount(line),
+      breakdown: packagingBreakdown(line.packaging),
+    }
+  })
 
   const subtotal = roundMoney(lines.reduce((sum, line) => sum + line.amount, 0))
 

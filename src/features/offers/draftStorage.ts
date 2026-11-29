@@ -1,4 +1,5 @@
 import type { Customer } from "../customers/types"
+import { isUom } from "../../lib/calculations/uom"
 import type { BankAccount, PaymentTerm } from "../settings/types"
 import { activeBankIds } from "./bankSelection"
 import type { OfferDraft } from "./types"
@@ -94,6 +95,12 @@ export function isRestorableDraft(value: unknown): value is OfferDraft {
       typeof line.id === "string" &&
       isFiniteNumber(line.ratePerKg) &&
       isFiniteNumber(line.discountPercent) &&
+      // A saved copy without a unit predates units and still means kilograms.
+      (line.uom === undefined ||
+        line.uom === null ||
+        line.uom === "" ||
+        isUom(line.uom)) &&
+      (line.quantity === undefined || isFiniteNumber(line.quantity)) &&
       Array.isArray(line.packaging) &&
       line.packaging.every(
         (row) =>

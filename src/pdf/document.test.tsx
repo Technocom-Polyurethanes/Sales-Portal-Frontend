@@ -107,7 +107,7 @@ describe("offer document", () => {
         amount: 399000,
       },
     ],
-  } as DocumentSource
+  } as unknown as DocumentSource
 
   const buildTon = (language: "en" | "ar") =>
     buildDocumentData(tonSource, {
