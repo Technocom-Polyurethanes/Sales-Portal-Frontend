@@ -25,6 +25,7 @@ function render(summary: Parameters<typeof AuditSummaryChart>[0]["summary"]) {
       [...container.querySelectorAll("span[title]")].map((item) =>
         item.getAttribute("title"),
       ),
+    text: () => container.textContent ?? "",
     dispose: () => {
       act(() => root.unmount())
       container.remove()
@@ -56,6 +57,30 @@ describe("audit day chart", () => {
     const view = render({ actions: 1, byDay: [1] })
 
     expect(view.titles()).toEqual(["29/11/2026: 1"])
+    view.dispose()
+  })
+
+  it("names the range instead of drawing an empty chart", () => {
+    const view = render({
+      actions: 0,
+      byDay: [0, 0, 0],
+      byDayKeys: ["2026-11-27", "2026-11-28", "2026-11-29"],
+    })
+
+    expect(view.text()).toContain("No activity in this range")
+    expect(view.titles()).toHaveLength(0)
+    view.dispose()
+  })
+
+  it("shows the first and last day under the bars", () => {
+    const view = render({
+      actions: 4,
+      byDay: [1, 0, 3],
+      byDayKeys: ["2026-11-27", "2026-11-29"],
+    })
+
+    expect(view.text()).toContain("27/11/2026")
+    expect(view.text()).toContain("29/11/2026")
     view.dispose()
   })
 })

@@ -52,8 +52,6 @@ export default function AuditSummaryChart({
     longRange ? "audit.summary.chartDay" : "audit.summary.chartHour",
   )
 
-  if (values.length === 0) return null
-
   const locale = localeForLanguage(language)
   const series = longRange ? daySeries(values, summary?.byDayKeys) : []
   const display = series.length > 0 ? series.map((item) => item.count) : values
@@ -64,28 +62,46 @@ export default function AuditSummaryChart({
     return formatIsoDay(key, locale)
   }
 
-  // A chart is a timeline: hours and days stay left-to-right even in Arabic.
   return (
     <div className="rounded-xl border border-line-soft bg-surface px-3 py-2">
       <p className="mb-1.5 text-xs font-semibold text-muted">{label}</p>
-      <div dir="ltr" className="flex h-9 items-end gap-0.5" aria-hidden="true">
-        {display.map((value, index) => (
-          <span
-            key={index}
-            title={`${labelAt(index)}: ${value}`}
-            className="min-w-0 flex-1 rounded-t-sm bg-primary/60"
-            style={{
-              height: `${Math.max(value ? 10 : 2, (value / max) * 100)}%`,
-            }}
-          />
-        ))}
-      </div>
-      <span className="sr-only">
-        {t("audit.summary.chartSummary", {
-          label,
-          values: display.join(", "),
-        })}
-      </span>
+      {display.length === 0 || display.every((value) => value === 0) ? (
+        <p className="py-2 text-xs text-muted">
+          {t("audit.summary.chartEmpty")}
+        </p>
+      ) : (
+        <>
+          <div dir="ltr" className="flex h-9 items-end gap-0.5" aria-hidden="true">
+            {display.map((value, index) => (
+              <span
+                key={index}
+                title={`${labelAt(index)}: ${value}`}
+                className="min-w-0 flex-1 rounded-t-sm bg-primary/60"
+                style={{
+                  height:
+                    value === 0
+                      ? "4px"
+                      : `${Math.max(10, (value / max) * 100)}%`,
+                }}
+              />
+            ))}
+          </div>
+          <div
+            dir="ltr"
+            className="mt-1 flex justify-between text-[11px] text-muted"
+            aria-hidden="true"
+          >
+            <span>{labelAt(0)}</span>
+            <span>{labelAt(display.length - 1)}</span>
+          </div>
+          <span className="sr-only">
+            {t("audit.summary.chartSummary", {
+              label,
+              values: display.join(", "),
+            })}
+          </span>
+        </>
+      )}
     </div>
   )
 }

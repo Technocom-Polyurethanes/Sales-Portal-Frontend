@@ -11,7 +11,7 @@ export type AuditSummaryStripProps = {
   onFilter: (key: "category" | "outcome", value: string) => void
 }
 
-const TILE = "rounded-xl border border-line-soft bg-surface px-3 py-2.5"
+const TILE = "min-h-20 rounded-xl border border-line-soft bg-surface px-3 py-2.5"
 const CAPTION = "text-xs font-medium text-muted"
 const VALUE = "mt-0.5 text-lg font-semibold text-ink"
 
@@ -34,10 +34,7 @@ export default function AuditSummaryStrip({
     value === undefined ? "—" : formatNumber(value, locale)
 
   return (
-    <section
-      className="mb-4 grid gap-2"
-      aria-label={t("audit.summary.actions")}
-    >
+    <section className="mb-4 grid gap-2" aria-label={t("audit.summary.label")}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         <div className={TILE}>
           <p className={CAPTION}>{t("audit.summary.actions")}</p>
@@ -74,15 +71,13 @@ export default function AuditSummaryStrip({
           <p className={CAPTION}>{t("audit.summary.activeUsers")}</p>
           <p className={VALUE}>{display(activeUsers)}</p>
         </div>
-        <div className={`${TILE} min-w-0`}>
+        <div className={`${TILE} col-span-2 min-w-0 lg:col-span-1`}>
           <p className={CAPTION}>{t("audit.summary.lastFailedSignIn")}</p>
-          <p className="mt-0.5 truncate text-sm font-semibold text-ink">
-            {lastFailed
-              ? formatRelative(lastFailed, now, locale)
-              : "—"}
+          <p className="mt-0.5 wrap-break-word text-sm font-semibold text-ink">
+            {lastFailed ? formatRelative(lastFailed, now, locale) : "—"}
           </p>
           {lastFailed && lastFailedUser && (
-            <p className="truncate text-xs text-muted" dir="ltr">
+            <p className="wrap-anywhere text-xs text-muted" dir="ltr">
               @{lastFailedUser}
             </p>
           )}

@@ -798,6 +798,7 @@
       "entity": "السجل"
     },
     "summary": {
+      "label": "ملخص النشاط",
       "actions": "الإجراءات",
       "failed": "الفاشلة",
       "signIns": "تسجيلات الدخول",
@@ -807,6 +808,7 @@
       "none": "لا شيء",
       "chartHour": "الإجراءات بالساعة",
       "chartDay": "الإجراءات باليوم",
+      "chartEmpty": "لا يوجد نشاط في هذه الفترة",
       "chartSummary": "{label}: {values}"
     },
     "days": {

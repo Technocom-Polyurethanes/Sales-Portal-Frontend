@@ -34,4 +34,31 @@ describe("audit summary strip", () => {
     act(() => root.unmount())
     container.remove()
   })
+
+  it("names the summary region and keeps the last tile aligned on small screens", () => {
+    const container = document.createElement("div")
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    act(() => {
+      root.render(
+        <I18nProvider>
+          <AuditSummaryStrip
+            summary={{ actions: 2 }}
+            longRange={false}
+            onFilter={() => {}}
+          />
+        </I18nProvider>,
+      )
+    })
+
+    expect(container.querySelector("section")?.getAttribute("aria-label")).toBe(
+      "Activity summary",
+    )
+    expect(
+      container.querySelector("section > div > div:last-child")?.className,
+    ).toContain("col-span-2")
+
+    act(() => root.unmount())
+    container.remove()
+  })
 })
