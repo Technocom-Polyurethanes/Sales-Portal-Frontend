@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import Icon from "../../../components/ui/Icon"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import type { Locale } from "../../../lib/formatters/locale"
+import { auditEntityRoute } from "../entityRoute"
 import type { AuditLog } from "../types"
 import AuditAction from "./AuditAction"
 import AuditActor from "./AuditActor"
@@ -37,6 +38,7 @@ export default function AuditLogRow({
   const { t } = useTranslation()
   const toggle = () => onToggle(row.id)
   const failed = row.outcome === "failure"
+  const entityRoute = auditEntityRoute(row.entityRoute)
 
   return (
     <>
@@ -73,9 +75,9 @@ export default function AuditLogRow({
               {row.description}
             </span>
           </button>
-          {row.entityRoute && row.entityLabel && (
+          {entityRoute && row.entityLabel && (
             <Link
-              to={row.entityRoute}
+              to={entityRoute}
               className="block px-4 pb-3 text-xs text-primary hover:underline"
               dir="ltr"
             >

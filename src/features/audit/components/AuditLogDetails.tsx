@@ -6,6 +6,7 @@ import { useToast } from "../../../components/ui/ToastProvider"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import { localeForLanguage } from "../../../lib/formatters/locale"
 import { formatNumber } from "../../../lib/formatters/relative"
+import { auditEntityRoute } from "../entityRoute"
 import { categoryLabel } from "../labels"
 import type { AuditLog } from "../types"
 
@@ -25,6 +26,7 @@ export default function AuditLogDetails({
   const { t, language } = useTranslation()
   const { notify } = useToast()
   const details = row.details ?? {}
+  const entityRoute = auditEntityRoute(row.entityRoute)
   const entries = Object.entries(details).filter(
     ([key]) => key !== "from" && key !== "to",
   )
@@ -136,13 +138,13 @@ export default function AuditLogDetails({
           </section>
         )}
 
-        {(row.entityRoute ||
+        {(entityRoute ||
           row.actorUserId ||
           (row.entityType && row.entityId)) && (
           <section className="flex flex-wrap items-center gap-2">
-            {row.entityRoute && (
+            {entityRoute && (
               <Link
-                to={row.entityRoute}
+                to={entityRoute}
                 className="activity-press min-h-11 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"
               >
                 {t("audit.row.open", {

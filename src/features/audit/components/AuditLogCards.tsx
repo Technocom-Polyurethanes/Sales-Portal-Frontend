@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import Icon from "../../../components/ui/Icon"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import type { Locale } from "../../../lib/formatters/locale"
+import { auditEntityRoute } from "../entityRoute"
 import type { AuditLog } from "../types"
 import AuditAction from "./AuditAction"
 import AuditActor from "./AuditActor"
@@ -49,6 +50,7 @@ export default function AuditLogCards({
           {group.rows.map((row) => {
             const open = openId === row.id
             const panelId = `audit-details-${row.id}`
+            const entityRoute = auditEntityRoute(row.entityRoute)
             return (
               <article
                 key={row.id}
@@ -93,9 +95,9 @@ export default function AuditLogCards({
                     />
                   </button>
                 </div>
-                {row.entityRoute && row.entityLabel && (
+                {entityRoute && row.entityLabel && (
                   <Link
-                    to={row.entityRoute}
+                    to={entityRoute}
                     className="block px-3 pb-3 text-xs text-primary hover:underline"
                     dir="ltr"
                   >
