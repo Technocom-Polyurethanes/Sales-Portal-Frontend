@@ -1,6 +1,11 @@
 import { todayIso } from "../../lib/calculations/date"
-import type { PackagingLine } from "../../lib/calculations/packaging"
+import {
+  totalPackages,
+  totalQuantityKg,
+  type PackagingLine,
+} from "../../lib/calculations/packaging"
 import { OTHER_TAX_PERCENT } from "../../lib/calculations/tax"
+import { billedQuantity, normalizeUom } from "../../lib/calculations/uom"
 import { DEFAULT_VALIDITY_DAYS, normalizeValidityDays } from "../../lib/calculations/validity"
 import type { Product } from "../products/types"
 import type { Customer } from "../customers/types"
@@ -44,6 +49,7 @@ export function createDraftLine(
     materialName: product.name,
     materialCode: product.code,
     category: product.category,
+    uom: "kg",
     ratePerKg: product.referencePrice,
     discountPercent: 0,
     packaging: packageType ? [createPackagingRow(packageType, product.defaultWeightKg)] : [],
@@ -120,20 +126,28 @@ export function draftToPayload(
     otherTaxEnabled: draft.otherTaxEnabled,
     otherTaxPercent: draft.otherTaxEnabled ? draft.otherTaxPercent : 0,
     bankAccountIds: draft.bankAccountIds,
-    lines: draft.lines.map((line, lineIndex) => ({
-      id: line.id,
-      sortOrder: lineIndex,
-      materialId: line.productId ?? line.materialId,
-      ratePerKg: line.ratePerKg,
-      discountPercent: line.discountPercent,
-      packaging: line.packaging.map((row, rowIndex) => ({
-        id: row.id,
-        sortOrder: rowIndex,
-        packageTypeId: row.packageTypeId,
-        weightPerPackageKg: row.weightPerPackageKg,
-        packages: row.packages,
-      })),
-    })),
+    lines: draft.lines.map((line, lineIndex) => {
+      const uom = normalizeUom(line.uom)
+      const quantityKg = totalQuantityKg(line.packaging)
+      const packages = totalPackages(line.packaging)
+
+      return {
+        id: line.id,
+        sortOrder: lineIndex,
+        materialId: line.productId ?? line.materialId,
+        uom,
+        quantity: billedQuantity(uom, quantityKg, packages),
+        ratePerKg: line.ratePerKg,
+        discountPercent: line.discountPercent,
+        packaging: line.packaging.map((row, rowIndex) => ({
+          id: row.id,
+          sortOrder: rowIndex,
+          packageTypeId: row.packageTypeId,
+          weightPerPackageKg: row.weightPerPackageKg,
+          packages: row.packages,
+        })),
+      }
+    }),
     // Text delivery has no schedule: the batches are never sent, whatever is left in the draft.
     deliveryBatches: (draft.deliveryMode === "text" ? [] : draft.delivery).map((batch) => ({
       id: batch.id,
@@ -244,6 +258,7 @@ export function offerToDraft(
       materialName: line.materialName ?? product?.name ?? item?.materialName ?? "",
       materialCode: line.materialCode ?? product?.code ?? item?.materialCode ?? "",
       category: line.category ?? product?.category ?? item?.category ?? "",
+      uom: normalizeUom(line.uom ?? item?.uom),
       ratePerKg: line.ratePerKg ?? 0,
       discountPercent: line.discountPercent ?? 0,
       packaging: (line.packaging ?? []).map((row) => {

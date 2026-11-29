@@ -15,6 +15,8 @@
         }
       ],
       "quantityKg": 3500,
+      "uom": "kg",
+      "quantity": 3500,
       "ratePerKg": 227.2,
       "discountPercent": 0,
       "amount": 795200

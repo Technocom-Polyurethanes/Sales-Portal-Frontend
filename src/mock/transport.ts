@@ -6,6 +6,13 @@ import { roleCan, type Permission } from "../features/account/permissions"
 
 import { referenceSequence } from "../lib/calculations/reference"
 
+import {
+  totalPackages,
+  totalQuantityKg,
+} from "../lib/calculations/packaging"
+
+import { billedQuantity, normalizeUom } from "../lib/calculations/uom"
+
 import { queryCustomers, queryMaterials } from "../lib/api/lookup"
 
 import type {
@@ -550,6 +557,25 @@ const routes: Route[] = [
 
     handle: ({ body }) => {
       const offer = structuredClone(body) as Offer
+
+      if (Array.isArray(offer.lines)) {
+        try {
+          offer.lines = offer.lines.map((line: any) => {
+            const uom = normalizeUom(line.uom)
+            const quantityKg = totalQuantityKg(line.packaging ?? [])
+            const packages = totalPackages(line.packaging ?? [])
+            return {
+              ...line,
+              uom,
+              quantity: Number.isFinite(line.quantity)
+                ? line.quantity
+                : billedQuantity(uom, quantityKg, packages),
+            }
+          })
+        } catch {
+          throw new ApiError("Unsupported unit of measure", 400)
+        }
+      }
 
       if (offer.reference) {
         const exists = db.offers.some((o) => o.reference === offer.reference)

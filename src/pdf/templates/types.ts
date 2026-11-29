@@ -1,3 +1,5 @@
+import type { OfferUom } from "../../lib/calculations/uom"
+
 /** Text of the printed offer. The layout is identical in both languages. */
 export type OfferTemplate = {
   language: "en" | "ar"
@@ -53,6 +55,10 @@ export type OfferDocumentLine = {
   category: string
   packagingSummary: string
   quantityKg: number
+  /** Unit the line is billed in; old documents normalize to kilograms. */
+  uom: OfferUom
+  /** Billed quantity in `uom`, not the physical weight. */
+  quantity: number
   ratePerKg: number
   amount: number
 }

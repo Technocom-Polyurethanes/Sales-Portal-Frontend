@@ -75,6 +75,81 @@ describe("draftToPayload", () => {
     expect(payload.attentionAr).toBe("أحمد")
     expect(payload.validityDays).toBe(14)
   })
+
+  const goldenDraft = (uom?: string) =>
+    createEmptyDraft({
+      lines: [
+        {
+          id: "line-1",
+          productId: "m1",
+          materialName: "Polyol",
+          category: "Polyol",
+          uom: uom as any,
+          ratePerKg: uom === "ton" ? 100000 : uom === "unit" ? 21000 : 100,
+          discountPercent: 0,
+          packaging: [
+            {
+              id: "row-1",
+              packageTypeId: "drum",
+              packageTypeName: "Drum",
+              weightPerPackageKg: 210,
+              packages: 19,
+            },
+          ],
+        },
+      ],
+    })
+
+  it("sends the selected unit and the billed quantity", () => {
+    expect(draftToPayload(goldenDraft("ton"), { version: 1 }).lines[0]).toMatchObject({
+      uom: "ton",
+      quantity: 3.99,
+    })
+    expect(draftToPayload(goldenDraft("unit"), { version: 1 }).lines[0]).toMatchObject({
+      uom: "unit",
+      quantity: 19,
+    })
+  })
+
+  it("sends kilograms for a legacy line without a unit", () => {
+    expect(draftToPayload(goldenDraft(), { version: 1 }).lines[0]).toMatchObject({
+      uom: "kg",
+      quantity: 3990,
+    })
+  })
+
+  it("rejects an unknown unit before sending a draft", () => {
+    expect(() => draftToPayload(goldenDraft("bag"), { version: 1 })).toThrow(
+      /unit of measure/i,
+    )
+  })
+
+  it("normalizes units and billed quantities from the API", () => {
+    const raw = {
+      lines: [
+        { id: "l1", uom: "unit", quantity: 19, ratePerKg: 21000 },
+        { id: "l2", ratePerKg: 100 },
+      ],
+    }
+    const offer = mapOfferDetail(raw)
+
+    expect(offer.lines[0].uom).toBe("unit")
+    expect(offer.lines[0].quantity).toBe(19)
+    expect(offer.lines[1].uom).toBe("kg")
+    expect(offer.lines[1].quantity).toBeUndefined()
+    expect(() => mapOfferDetail({ lines: [{ uom: "bag" }] })).toThrow(
+      /unit of measure/i,
+    )
+  })
+
+  it("preserves the unit when an offer is revised", () => {
+    const offer = mapOfferDetail({
+      reference: "Loc/1-2026/YL/AA",
+      lines: [{ id: "l1", uom: "ton", quantity: 3.99, ratePerKg: 100000 }],
+    })
+
+    expect(offerToDraft(offer).lines[0].uom).toBe("ton")
+  })
 })
 
 describe("delivery modes and text blocks", () => {

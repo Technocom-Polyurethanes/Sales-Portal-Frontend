@@ -74,3 +74,36 @@ describe("translation helpers", () => {
     expect(translate({}, {}, "missing.key")).toBe("missing.key")
   })
 })
+
+const leafKeys = (tree: Record<string, unknown>, prefix = ""): string[] =>
+  Object.entries(tree).flatMap(([key, value]) => {
+    const path = prefix ? `${prefix}.${key}` : key
+    return typeof value === "string"
+      ? [path]
+      : leafKeys(value as Record<string, unknown>, path)
+  })
+
+describe("translation parity", () => {
+  it("keeps the same keys in English and Arabic", () => {
+    expect(leafKeys(ar as Record<string, unknown>)).toEqual(
+      leafKeys(en as Record<string, unknown>),
+    )
+  })
+
+  it("translates every unit of measure label", () => {
+    const keys = [
+      "offers.builder.packaging.uom",
+      "offers.builder.packaging.uomKg",
+      "offers.builder.packaging.uomTon",
+      "offers.builder.packaging.uomUnits",
+      "offers.builder.packaging.ratePerUnit",
+      "offers.builder.packaging.billedQuantity",
+      "offers.builder.validation.uom",
+    ]
+
+    for (const key of keys) {
+      expect(lookup(en as Record<string, unknown>, key), `en ${key}`).toBeTypeOf("string")
+      expect(lookup(ar as Record<string, unknown>, key), `ar ${key}`).toBeTypeOf("string")
+    }
+  })
+})

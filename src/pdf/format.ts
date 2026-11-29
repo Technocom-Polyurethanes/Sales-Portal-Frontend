@@ -1,6 +1,7 @@
 import { formatIsoDay, formatWeekday } from "../lib/formatters/date"
 import { formatCurrencyLabel } from "../lib/formatters/currency"
 import type { PackagingLine } from "../lib/calculations/packaging"
+import { normalizeUom, type OfferUom } from "../lib/calculations/uom"
 import type { Locale } from "../lib/formatters/locale"
 import type { DocumentLanguage } from "./PdfLanguageProvider"
 
@@ -114,6 +115,19 @@ export function translateCategory(
 ): string {
   if (language !== "ar") return name
   return CATEGORY_NAMES_AR[name] ?? name
+}
+
+/** Unit label of a billed quantity, written in the language of the document. */
+export function formatDocumentUom(
+  uom: OfferUom | undefined,
+  language: DocumentLanguage,
+): string {
+  const unit = normalizeUom(uom)
+  const labels =
+    language === "ar"
+      ? { kg: "كجم", ton: "طن", unit: "وحدة" }
+      : { kg: "kg", ton: "ton", unit: "units" }
+  return labels[unit]
 }
 
 /**

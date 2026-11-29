@@ -12,9 +12,9 @@ export type ItemsTableProps = {
   }
   lines: OfferDocumentLine[]
   currency: string
-  weightUnit: string
   formatNumber: (value: number) => string
   formatMoney: (value: number) => string
+  formatUom: (uom: OfferDocumentLine["uom"]) => string
   /** Hides quantities, amounts and packaging: only material and price per kg remain. */
   priceOnly?: boolean
 }
@@ -24,11 +24,17 @@ export default function ItemsTable({
   headings,
   lines,
   currency,
-  weightUnit,
   formatNumber,
   formatMoney,
+  formatUom,
   priceOnly = false,
 }: ItemsTableProps) {
+  // Old documents price everything in kilograms; keep their heading and cells unchanged.
+  const perLineUnits = lines.some((line) => line.uom !== "kg")
+  const units = new Set(lines.map((line) => line.uom))
+  const sharedUom = units.size === 1 ? lines[0]?.uom : undefined
+  const quantityUom = sharedUom ?? (perLineUnits ? undefined : "kg")
+
   return (
     <table className="doc-table doc-items">
       <thead>
@@ -40,10 +46,12 @@ export default function ItemsTable({
           {!priceOnly && (
             <th scope="col" className="doc-num">
               {headings.quantity}
+              {quantityUom ? ` (${formatUom(quantityUom)})` : ""}
             </th>
           )}
           <th scope="col" className="doc-num">
-            {headings.rate} ({currency}/{weightUnit})
+            {headings.rate}
+            {perLineUnits && sharedUom ? ` / ${formatUom(sharedUom)}` : ""} ({currency})
           </th>
           {!priceOnly && (
             <th scope="col" className="doc-num">
@@ -66,11 +74,23 @@ export default function ItemsTable({
               </td>
               {!priceOnly && (
                 <td className="doc-num">
-                  <span className="doc-ltr">{formatNumber(line.quantityKg)}</span>
+                  <span className="doc-ltr">{formatNumber(line.quantity)}</span>
+                  {perLineUnits && !sharedUom && (
+                    <>
+                      {" "}
+                      <span>{formatUom(line.uom)}</span>
+                    </>
+                  )}
                 </td>
               )}
               <td className="doc-num">
                 <span className="doc-ltr">{formatMoney(line.ratePerKg)}</span>
+                {perLineUnits && !sharedUom && (
+                  <>
+                    {" / "}
+                    <span>{formatUom(line.uom)}</span>
+                  </>
+                )}
               </td>
               {!priceOnly && (
                 <td className="doc-num">

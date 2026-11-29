@@ -137,6 +137,23 @@ describe("save and load", () => {
     expect(storage.data.has("k")).toBe(false)
   })
 
+  it("restores a legacy line saved before units existed", () => {
+    const draft = sampleDraft()
+    delete (draft.lines[0] as any).uom
+
+    expect(isRestorableDraft(draft)).toBe(true)
+  })
+
+  it("removes a copy with an unknown unit", () => {
+    const draft = sampleDraft()
+    draft.lines[0].uom = "bag" as any
+    const storage = memoryStorage()
+    saveBuilderDraft("k", draft, 0, { storage })
+
+    expect(loadBuilderDraft("k", { storage })).toBeUndefined()
+    expect(storage.data.has("k")).toBe(false)
+  })
+
   it("falls back to the first step when the saved step is not a number", () => {
     const storage = memoryStorage()
     storage.setItem(

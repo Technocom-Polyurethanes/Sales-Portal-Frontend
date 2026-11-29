@@ -1,5 +1,6 @@
 import type { PackagingLine } from "../../lib/calculations/packaging"
 import type { Totals } from "../../lib/calculations/tax"
+import type { OfferUom } from "../../lib/calculations/uom"
 import type { DocumentLanguage } from "../../pdf/PdfLanguageProvider"
 
 export type OfferStatus = "draft" | "issued" | "accepted" | "rejected"
@@ -21,6 +22,10 @@ export type OfferLine = {
   category: string
   packaging: PackagingLine[]
   quantityKg: number
+  /** Missing on older offers: kilograms. */
+  uom?: OfferUom
+  /** Billed quantity in `uom`; missing on older offers means `quantityKg`. */
+  quantity?: number
   ratePerKg: number
   discountPercent: number
   amount: number
@@ -35,6 +40,8 @@ export type OfferDraftLine = {
   materialName: string
   materialCode?: string
   category: string
+  /** Missing on older drafts: kilograms. */
+  uom?: OfferUom
   ratePerKg: number
   discountPercent: number
   packaging: PackagingLine[]
@@ -124,6 +131,8 @@ export type OfferSnapshotItem = {
   materialCode?: string
   category?: string
   quantityKg?: number
+  uom?: OfferUom
+  quantity?: number
   amount?: number
   packaging?: { packageTypeId?: string; packageTypeName?: string }[]
 }

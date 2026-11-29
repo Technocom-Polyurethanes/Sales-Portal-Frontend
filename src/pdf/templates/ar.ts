@@ -12,7 +12,7 @@ export const arabicTemplate: OfferTemplate = {
   validity: "صلاحية العرض",
   dueDate: "تاريخ الاستحقاق",
   item: "الصنف",
-  quantity: "الكمية (كجم)",
+  quantity: "الكمية",
   rate: "سعر الوحدة",
   amount: "المبلغ",
   packaging: "العبوة",

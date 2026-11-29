@@ -96,6 +96,79 @@ describe("offer document", () => {
     })
   }
 
+  const tonSource = {
+    ...(source as DocumentSource),
+    lines: [
+      {
+        ...source.lines[0],
+        uom: "ton",
+        quantity: 3.99,
+        ratePerKg: 100000,
+        amount: 399000,
+      },
+    ],
+  } as unknown as DocumentSource
+
+  const unitSource = {
+    ...(source as DocumentSource),
+    lines: [
+      {
+        ...source.lines[0],
+        uom: "unit",
+        quantity: 19,
+        ratePerKg: 21000,
+        amount: 399000,
+      },
+    ],
+  } as unknown as DocumentSource
+
+  const mixedSource = {
+    ...(source as DocumentSource),
+    lines: [
+      ...(source as DocumentSource).lines,
+      {
+        ...(source as DocumentSource).lines[0],
+        productId: "prod-2",
+        uom: "ton",
+        quantity: 3.99,
+        ratePerKg: 100000,
+        amount: 399000,
+      },
+    ],
+  } as unknown as DocumentSource
+
+  const buildTon = (language: "en" | "ar") =>
+    buildDocumentData(tonSource, {
+      customer,
+      company,
+      banks,
+      packageTypes,
+      language,
+      paymentTermLabel: language === "ar" ? "شيك — ٣٠ يوم" : "Cheque — 30 days",
+    })
+
+  const renderData = (data: ReturnType<typeof buildDocumentData>, language: "en" | "ar") => {
+    const root = createRoot(container)
+    act(() => {
+      root.render(<OfferDocument data={data} language={language} />)
+    })
+  }
+
+  const renderUom = (input: DocumentSource, language: "en" | "ar") =>
+    renderData(
+      buildDocumentData(input, {
+        customer,
+        company,
+        banks,
+        packageTypes,
+        language,
+        paymentTermLabel: language === "ar" ? "شيك — ٣٠ يوم" : "Cheque — 30 days",
+      }),
+      language,
+    )
+
+  const renderTon = (language: "en" | "ar") => renderUom(tonSource, language)
+
   it("keeps the English document left to right", () => {
     render("en")
 
@@ -103,6 +176,127 @@ describe("offer document", () => {
     expect(article?.getAttribute("dir")).toBe("ltr")
     expect(container.textContent).toContain("Drum")
     expect(container.textContent).toContain("19 Drum × 210 kg")
+  })
+
+  it("prints the billed quantity under a header naming the selected unit in English", () => {
+    expect(buildTon("en").lines[0]).toMatchObject({ uom: "ton", quantity: 3.99 })
+    renderTon("en")
+
+    const header = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("Qty"),
+    )
+    expect(header?.textContent).toBe("Qty (ton)")
+
+    const text = container.textContent ?? ""
+    expect(text).toContain("3.99")
+    expect(text).not.toContain("3,990")
+
+    const cell = Array.from(container.querySelectorAll("td")).find((item) =>
+      item.textContent?.includes("3.99"),
+    )!
+    expect(cell.textContent?.trim()).toBe("3.99")
+    expect(cell.querySelector(".doc-ltr")).not.toBeNull()
+    expect(cell.getAttribute("dir")).toBeNull()
+  })
+
+  it("keeps the billed quantity and its unit header RTL-safe in Arabic", () => {
+    renderTon("ar")
+    const text = container.textContent ?? ""
+
+    const header = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("الكمية"),
+    )
+    expect(header?.textContent).toBe("الكمية (طن)")
+    expect(text).toContain("٣٫٩٩")
+
+    const cell = Array.from(container.querySelectorAll("td")).find((item) =>
+      item.textContent?.includes("٣٫٩٩"),
+    )!
+    expect(cell.textContent?.trim()).toBe("٣٫٩٩")
+    expect(cell.querySelector(".doc-ltr")).not.toBeNull()
+    expect(cell.getAttribute("dir")).toBeNull()
+  })
+
+  it("names the billed unit in the rate header of the English document", () => {
+    renderTon("en")
+
+    const header = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("Unit Price"),
+    )
+    expect(header?.textContent).toContain("Unit Price / ton")
+  })
+
+  it("names the billed unit in the rate header of the Arabic document", () => {
+    renderTon("ar")
+
+    const header = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("سعر الوحدة"),
+    )
+    expect(header?.textContent).toContain("طن")
+  })
+
+  it("names the billed unit in the headers of a unit-priced English document", () => {
+    renderUom(unitSource, "en")
+
+    const quantity = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("Qty"),
+    )
+    const rate = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("Unit Price"),
+    )
+    expect(quantity?.textContent).toBe("Qty (units)")
+    expect(rate?.textContent).toBe("Unit Price / units (EGP)")
+  })
+
+  it("names the billed unit in the headers of a unit-priced Arabic document", () => {
+    renderUom(unitSource, "ar")
+
+    const quantity = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("الكمية"),
+    )
+    const rate = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("سعر الوحدة"),
+    )
+    expect(quantity?.textContent).toBe("الكمية (وحدة)")
+    expect(rate?.textContent).toBe("سعر الوحدة / وحدة (ج.م)")
+  })
+
+  it("puts the unit on each rate cell when a mixed offer has no shared unit", () => {
+    renderData(
+      buildDocumentData(mixedSource, {
+        customer,
+        company,
+        banks,
+        packageTypes,
+        language: "en",
+        paymentTermLabel: "Cheque — 30 days",
+      }),
+      "en",
+    )
+
+    const header = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("Unit Price"),
+    )
+    expect(header?.textContent).toBe("Unit Price (EGP)")
+    const rows = Array.from(container.querySelectorAll(".doc-items tbody tr:not(.doc-subrow)"))
+    const rates = rows.map((row) => row.children[3]?.textContent ?? "")
+    expect(rates).toEqual(["10.00 / kg", "100,000.00 / ton"])
+
+    const quantityHeader = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("Qty"),
+    )
+    expect(quantityHeader?.textContent).toBe("Qty")
+    const quantities = rows.map((row) => row.children[2]?.textContent ?? "")
+    expect(quantities).toEqual(["3,990 kg", "3.99 ton"])
+  })
+
+  it("keeps the legacy kilograms rate header unchanged", () => {
+    render("en")
+
+    const header = Array.from(container.querySelectorAll("th")).find((item) =>
+      item.textContent?.includes("Unit Price"),
+    )
+    expect(header?.textContent).toBe("Unit Price (EGP)")
   })
 
   it("writes the Arabic numbers in Arabic digits but keeps reference, product and bank details Latin", () => {
@@ -360,6 +554,10 @@ describe("offer document", () => {
       expect(text).toContain("Customer Information")
       expect(text).toContain("DALTORIM EG 26200 - D")
       expect(text).toContain("Unit Price")
+      const rateHeader = Array.from(container.querySelectorAll("th")).find((item) =>
+        item.textContent?.includes("Unit Price"),
+      )
+      expect(rateHeader?.textContent).toBe("Unit Price (EGP)")
       expect(text).toContain("10.00")
       expect(text).toContain("Terms and Conditions")
       expect(text).toContain("Force majeure")

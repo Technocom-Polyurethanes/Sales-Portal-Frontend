@@ -1,3 +1,4 @@
+import { normalizeUom } from "../../lib/calculations/uom"
 import type { Offer, OfferListItem, OfferStatus } from "./types"
 
 export type RawOfferListItem = Omit<OfferListItem, "status"> & { status: string }
@@ -65,6 +66,15 @@ export function mapOfferDetail(raw: any): Offer {
       ...l,
       productId: l.productId || l.materialId,
       materialId: l.materialId || l.productId,
+      uom: normalizeUom(l.uom),
+      quantity: Number.isFinite(l.quantity) ? l.quantity : undefined,
+    }))
+  }
+  if (Array.isArray(mapped.document?.items)) {
+    mapped.document.items = mapped.document.items.map((item: any) => ({
+      ...item,
+      uom: normalizeUom(item.uom),
+      quantity: Number.isFinite(item.quantity) ? item.quantity : undefined,
     }))
   }
   // Normalize delivery

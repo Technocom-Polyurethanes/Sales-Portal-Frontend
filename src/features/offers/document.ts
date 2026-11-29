@@ -2,10 +2,19 @@
 import { localizeTypedDates } from "../../lib/formatters/date"
 import { roundMoney } from "../../lib/calculations/round"
 import { formatAmountInWords } from "../../lib/tafqeet"
+import {
+  billedQuantity,
+  normalizeUom,
+  type OfferUom,
+} from "../../lib/calculations/uom"
 import { expiryDateFrom, normalizeValidityDays } from "../../lib/calculations/validity"
 import { translateCategory } from "../../pdf/format"
 import { formatPackagingSummaryDocument } from "../../pdf/format"
-import { isPriceOnly, type PackagingLine } from "../../lib/calculations/packaging"
+import {
+  isPriceOnly,
+  totalPackages,
+  type PackagingLine,
+} from "../../lib/calculations/packaging"
 import type { Customer } from "../customers/types"
 import type { DocumentLanguage } from "../../pdf/PdfLanguageProvider"
 import type {
@@ -43,6 +52,8 @@ export type DocumentSource = {
     category: string
     packaging: PackagingLine[]
     quantityKg: number
+    uom?: OfferUom
+    quantity?: number
     ratePerKg: number
     amount: number
   }[]
@@ -90,6 +101,8 @@ export function buildDocumentData(source: DocumentSource,
         : row.packageTypeName,
     }))
 
+    const uom = normalizeUom(line.uom)
+
     return {
       productId: line.productId,
       name: line.materialName,
@@ -100,6 +113,9 @@ export function buildDocumentData(source: DocumentSource,
         options.language,
       ),
       quantityKg: line.quantityKg,
+      uom,
+      quantity:
+        line.quantity ?? billedQuantity(uom, line.quantityKg, totalPackages(packaging)),
       ratePerKg: line.ratePerKg,
       amount: line.amount,
     }
@@ -253,8 +269,15 @@ export function offerToDocumentSource(offer: Offer): DocumentSource {
       )
 
       const qtyKg = docItem?.quantityKg ?? line.quantityKg ?? calculatedQtyKg ?? 0
+      const packages = (line.packaging ?? []).reduce(
+        (sum: number, pkg: any) => sum + (pkg.packages ?? 0),
+        0,
+      )
+      const uom = normalizeUom(line.uom ?? docItem?.uom)
+      const quantity =
+        docItem?.quantity ?? line.quantity ?? billedQuantity(uom, qtyKg, packages)
       const rate = line.ratePerKg ?? 0
-      const lineAmount = docItem?.amount ?? line.amount ?? (qtyKg * rate)
+      const lineAmount = docItem?.amount ?? line.amount ?? (quantity * rate)
 
       return {
         productId: (line.materialId ?? line.productId ?? "") as string,
@@ -269,6 +292,8 @@ export function offerToDocumentSource(offer: Offer): DocumentSource {
           packages: pkg.packages ?? 0,
         })),
         quantityKg: qtyKg,
+        uom,
+        quantity,
         ratePerKg: rate,
         amount: lineAmount,
       }
