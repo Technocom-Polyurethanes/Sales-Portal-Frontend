@@ -321,11 +321,13 @@ markdownlint and prose linting (Vale or alex) to CI to catch broken style and li
 before merge.
 
 [`.github/workflows/deploy-frontend.yml`](.github/workflows/deploy-frontend.yml) runs typecheck,
-tests and a production build on PRs and pushes to `master` / `main`. On `master` / `main` it bumps
-`package.json` (minor for `feat/*` / `feature/*` branches, patch otherwise, with a `[skip ci]`
-commit) and deploys the prebuilt app to Vercel. A manual run can choose `patch`, `minor` or `none`.
-Runs for the same ref are queued, never cancelled. [`vercel.json`](vercel.json) rewrites all paths to
-`/index.html` for SPA routing and disables Git deployments; the footer displays the version from
+tests and a production build on PRs and pushes to `master` / `main`. `scripts/get-build-version.mjs`
+derives `1.<PR number>.<commits in PR>` from the PR event or the latest merge commit, writes it into
+`package.json` in the build checkout (without committing it), and deploys the prebuilt app to Vercel.
+Keep merge commits on `main` / `master`; squash/rebase merges need `BUILD_VERSION` set in the
+workflow environment. Runs for the same ref are queued, never cancelled.
+[`vercel.json`](vercel.json) rewrites all paths
+to `/index.html` for SPA routing and disables Git deployments; the footer displays the version from
 `package.json`.
 
 ---
