@@ -160,8 +160,12 @@ export function newAuditRows(
 
 export function isLongRange(state: AuditQueryState): boolean {
   if (!state.from || !state.to) return false
-  const from = new Date(`${state.from}T00:00:00`).getTime()
-  const to = new Date(`${state.to}T00:00:00`).getTime()
+  const utcDay = (value: string) => {
+    const [year, month, day] = value.split("-").map(Number)
+    return Date.UTC(year, month - 1, day)
+  }
+  const from = utcDay(state.from)
+  const to = utcDay(state.to)
   return Number.isFinite(from) && Number.isFinite(to)
     ? (to - from) / 86_400_000 > 3
     : false

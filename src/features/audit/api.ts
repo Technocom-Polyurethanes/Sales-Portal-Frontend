@@ -13,19 +13,24 @@ import type {
 
 export const AUDIT_PAGE_SIZE = 50
 
-function dayStart(value: string | undefined) {
-  return value ? `${value}T00:00:00.000Z` : undefined
-}
-
-function dayEnd(value: string | undefined) {
-  return value ? `${value}T23:59:59.999Z` : undefined
+function dayBoundary(
+  value: string | undefined,
+  hour: number,
+  minute: number,
+  second: number,
+  millisecond: number,
+) {
+  if (!value) return undefined
+  const [year, month, day] = value.split("-").map(Number)
+  const date = new Date(year, month - 1, day, hour, minute, second, millisecond)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
 }
 
 export function auditQuery(params: AuditLogQuery): Query {
   return {
     search: params.search?.trim() || undefined,
-    from: dayStart(params.from),
-    to: dayEnd(params.to),
+    from: dayBoundary(params.from, 0, 0, 0, 0),
+    to: dayBoundary(params.to, 23, 59, 59, 999),
     actorId: params.actorId || undefined,
     category: params.category || undefined,
     action: params.action || undefined,

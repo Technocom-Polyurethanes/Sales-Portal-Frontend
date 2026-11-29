@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import { auditApi } from "../features/audit/api"
 
+import { auditLogs } from "./data/auditLogs"
+
 import { db } from "./db"
 
 describe("mock audit summary", () => {
@@ -25,5 +27,28 @@ describe("mock audit summary", () => {
     const expectedDay = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
     expect(summary.byDayKeys?.[29]).toBe(expectedDay)
     expect(summary.byHour).toHaveLength(24)
+  })
+
+  it("buckets a log into the viewer's local hour", async () => {
+    const before = await auditApi.summary()
+    const hour = 13
+    const now = new Date()
+    const added = {
+      ...auditLogs[0],
+      id: "mock-local-hour",
+      occurredAt: new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        hour,
+      ).toISOString(),
+    }
+    auditLogs.push(added)
+    try {
+      const after = await auditApi.summary()
+      expect(after.byHour?.[hour]).toBe((before.byHour?.[hour] ?? 0) + 1)
+    } finally {
+      auditLogs.splice(auditLogs.indexOf(added), 1)
+    }
   })
 })

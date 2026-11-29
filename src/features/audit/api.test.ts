@@ -7,7 +7,7 @@ import { auditApi } from "./api"
 const emptyPage = { items: [], page: 1, pageSize: 50, totalCount: 0 }
 
 describe("auditApi", () => {
-  it("maps date filters to inclusive UTC day boundaries", async () => {
+  it("maps local calendar days to inclusive UTC boundaries", async () => {
     const transport = vi.fn(async () => emptyPage)
 
     registerTransport(transport)
@@ -20,15 +20,18 @@ describe("auditApi", () => {
       search: " offer ",
     })
 
+    const from = new Date(2026, 10, 20, 0, 0, 0, 0).toISOString()
+    const to = new Date(2026, 10, 27, 23, 59, 59, 999).toISOString()
+
     expect(transport).toHaveBeenCalledWith("/audit-logs", {
       method: "GET",
 
       query: {
         search: "offer",
 
-        from: "2026-11-20T00:00:00.000Z",
+        from,
 
-        to: "2026-11-27T23:59:59.999Z",
+        to,
 
         actorId: undefined,
 
