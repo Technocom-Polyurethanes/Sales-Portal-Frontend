@@ -34,7 +34,7 @@ export default function AuditLogTable({
 
   return (
     <div className="scrollbar-slim overflow-x-auto">
-      <table className="w-full min-w-3xl border-collapse text-sm">
+      <table className="w-full min-w-3xl table-fixed border-collapse text-sm">
         <thead className="bg-surface-soft">
           <tr className="border-b border-line">
             <th scope="col" className={`${HEAD} w-32`}>

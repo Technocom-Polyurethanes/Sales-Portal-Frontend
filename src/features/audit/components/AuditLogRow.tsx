@@ -49,10 +49,10 @@ export default function AuditLogRow({
         >
           <AuditWhen row={row} now={now} locale={locale} />
         </td>
-        <td className={cell}>
+        <td className={`${cell} wrap-anywhere`}>
           <AuditActor row={row} />
         </td>
-        <td className={cell}>
+        <td className={`${cell} wrap-anywhere`}>
           <AuditAction row={row} />
         </td>
         <td className={`${cell} wrap-anywhere`}>

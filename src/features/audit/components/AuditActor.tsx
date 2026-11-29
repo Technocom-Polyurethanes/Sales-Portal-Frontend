@@ -26,10 +26,10 @@ export default function AuditActor({ row }: AuditActorProps) {
         {anonymous ? "?" : initials(row.actorFullName)}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium text-ink">
+        <span className="wrap-anywhere text-sm font-medium text-ink">
           {anonymous ? t("audit.unknownUser") : row.actorFullName}
         </span>
-        <span className="truncate text-xs text-muted" dir="ltr">
+        <span className="wrap-anywhere text-xs text-muted" dir="ltr">
           @{row.actorUsername}
         </span>
       </span>

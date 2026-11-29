@@ -47,4 +47,36 @@ describe("JobsCard", () => {
     act(() => root.unmount())
     container.remove()
   })
+
+  it("gives the last run its own cell under its header", () => {
+    const container = document.createElement("div")
+    document.body.appendChild(container)
+    const root = createRoot(container)
+
+    act(() => {
+      root.render(
+        <I18nProvider>
+          <JobsCard
+            jobs={[
+              {
+                name: "notification-publisher",
+                lastRunAt: "2026-11-28T09:58:00.000Z",
+                result: "success",
+              },
+            ]}
+            now={Date.parse("2026-11-28T10:00:00.000Z")}
+            locale="en-US"
+          />
+        </I18nProvider>,
+      )
+    })
+
+    const headers = container.querySelectorAll("thead th")
+    const cells = container.querySelectorAll("tbody tr:first-child > :is(th, td)")
+    expect(cells.length).toBe(headers.length)
+    expect(cells[1].textContent).toContain("2 minutes ago")
+
+    act(() => root.unmount())
+    container.remove()
+  })
 })
