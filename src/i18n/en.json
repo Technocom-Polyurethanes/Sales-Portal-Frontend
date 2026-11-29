@@ -788,6 +788,7 @@
     "exportCsv": "Export CSV",
     "exportDone": "CSV exported.",
     "exportEmpty": "Nothing to export for these filters",
+    "exportFailed": "Could not export the activity log",
     "refresh": "Refresh",
     "chips": {
       "user": "User",

@@ -788,6 +788,7 @@
     "exportCsv": "تصدير CSV",
     "exportDone": "تم تصدير الملف.",
     "exportEmpty": "لا يوجد ما يمكن تصديره بهذه الفلاتر",
+    "exportFailed": "تعذّر تصدير سجل النشاط",
     "refresh": "تحديث",
     "chips": {
       "user": "المستخدم",

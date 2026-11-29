@@ -164,7 +164,7 @@ export default function AuditLogPage() {
       URL.revokeObjectURL?.(url)
       notify(t("audit.exportDone"))
     } catch {
-      notify(t("audit.exportEmpty"), "error")
+      notify(t("audit.exportFailed"), "error")
     }
   }
 
