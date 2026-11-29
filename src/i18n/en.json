@@ -795,7 +795,8 @@
       "category": "Category",
       "action": "Action",
       "outcome": "Outcome",
-      "entity": "Record"
+      "entity": "Record",
+      "remove": "Remove {label}"
     },
     "summary": {
       "label": "Activity summary",
@@ -840,6 +841,7 @@
     "tryRange": "Try {range}",
     "footer": {
       "showing": "Showing {from}–{to} of {total}",
+      "page": "Page {page} of {pages}",
       "pageSize": "Rows per page",
       "retention": "Logs are kept for 365 days and cannot be edited."
     },

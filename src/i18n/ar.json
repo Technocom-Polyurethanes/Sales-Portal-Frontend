@@ -795,7 +795,8 @@
       "category": "الفئة",
       "action": "الإجراء",
       "outcome": "النتيجة",
-      "entity": "السجل"
+      "entity": "السجل",
+      "remove": "إزالة {label}"
     },
     "summary": {
       "label": "ملخص النشاط",
@@ -840,6 +841,7 @@
     "tryRange": "جرّب {range}",
     "footer": {
       "showing": "عرض {from}–{to} من {total}",
+      "page": "صفحة {page} من {pages}",
       "pageSize": "صفوف لكل صفحة",
       "retention": "تُحفظ السجلات ٣٦٥ يومًا ولا يمكن تعديلها."
     },
