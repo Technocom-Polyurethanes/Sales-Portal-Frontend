@@ -701,6 +701,7 @@
       "lastWrite": "آخر كتابة",
       "retention": "الاحتفاظ",
       "days": "{count} يومًا",
+      "job": "المهمة",
       "lastRun": "آخر تشغيل",
       "duration": "المدة",
       "result": "النتيجة",

@@ -33,6 +33,17 @@ describe("JobsCard", () => {
     )
     expect(badge?.className).toContain("bg-primary-soft")
 
+    const headings = [...container.querySelectorAll("thead th")].map(
+      (cell) => cell.textContent,
+    )
+    expect(headings).toEqual([
+      "Job",
+      "Last run",
+      "Duration",
+      "Result",
+      "Next run",
+    ])
+
     act(() => root.unmount())
     container.remove()
   })

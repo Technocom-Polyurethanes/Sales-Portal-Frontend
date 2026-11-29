@@ -38,6 +38,9 @@ export default function JobsCard({
             <thead className="text-muted">
               <tr>
                 <th scope="col" className="px-1 pb-2 font-semibold">
+                  {t("system.labels.job")}
+                </th>
+                <th scope="col" className="px-1 pb-2 font-semibold">
                   {t("system.labels.lastRun")}
                 </th>
                 <th scope="col" className="px-1 pb-2 font-semibold">

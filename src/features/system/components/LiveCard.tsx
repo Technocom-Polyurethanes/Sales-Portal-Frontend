@@ -99,7 +99,7 @@ export default function LiveCard({
               label={t("system.labels.lastError")}
             />
           </div>
-          <pre className="mt-1 break-words font-mono text-xs text-muted">
+          <pre className="mt-1 whitespace-pre-wrap wrap-anywhere font-mono text-xs text-muted">
             {live.lastError}
           </pre>
         </div>

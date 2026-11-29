@@ -105,4 +105,18 @@ describe("live updates card", () => {
     act(() => root.unmount())
     container.remove()
   })
+
+  it("wraps long error text instead of clipping it", () => {
+    const { container, root } = render({
+      ...base,
+      lastError: "SSE stream closed before the first event arrived",
+    })
+    const error = container.querySelector("pre")
+    expect(error?.textContent).toContain("SSE stream closed")
+    expect(error?.className).toContain("whitespace-pre-wrap")
+    expect(error?.className).toContain("wrap-anywhere")
+    expect(error?.className).not.toContain("break-words")
+    act(() => root.unmount())
+    container.remove()
+  })
 })

@@ -701,6 +701,7 @@
       "lastWrite": "Last write",
       "retention": "Retention",
       "days": "{count} days",
+      "job": "Job",
       "lastRun": "Last run",
       "duration": "Duration",
       "result": "Result",
