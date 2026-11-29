@@ -1,9 +1,12 @@
 import Button from "../../../../components/ui/Button"
+import Field from "../../../../components/ui/Field"
 import Icon from "../../../../components/ui/Icon"
 import DecimalInput from "../../../../components/ui/DecimalInput"
+import Select from "../../../../components/ui/Select"
 import { useTranslation } from "../../../../i18n/I18nProvider"
 import type { PackagingLine } from "../../../../lib/calculations/packaging"
 import { formatNumber } from "../../../../lib/formatters/number"
+import { normalizeUom } from "../../../../lib/calculations/uom"
 import type { DraftLineCalculation } from "../../calculations"
 import type { PackageType } from "../../../settings/types"
 import type { OfferDraftLine } from "../../types"
@@ -32,6 +35,13 @@ export default function MaterialLineEditor({
   onPackaging,
 }: MaterialLineEditorProps) {
   const { t } = useTranslation()
+  const uom = normalizeUom(line.uom)
+  const unitLabels = {
+    kg: t("offers.builder.packaging.uomKg"),
+    ton: t("offers.builder.packaging.uomTon"),
+    unit: t("offers.builder.packaging.uomUnits"),
+  }
+  const unit = unitLabels[uom]
 
   return (
     <article className="rounded-md border border-line bg-surface p-4">
@@ -54,13 +64,31 @@ export default function MaterialLineEditor({
       </header>
 
       <div className="grid gap-3 py-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium text-ink">
-          {t("offers.builder.packaging.rate")}
+        <Field label={t("offers.builder.packaging.uom")} htmlFor={`uom-${line.id}`}>
+          <Select
+            id={`uom-${line.id}`}
+            value={uom}
+            onChange={(event) => onChange({ uom: normalizeUom(event.target.value) })}
+          >
+            <option value="kg">{unitLabels.kg}</option>
+            <option value="ton">{unitLabels.ton}</option>
+            <option value="unit">{unitLabels.unit}</option>
+          </Select>
+        </Field>
+        <Field
+          label={
+            uom === "kg"
+              ? t("offers.builder.packaging.rate")
+              : t("offers.builder.packaging.ratePerUnit", { unit })
+          }
+          htmlFor={`rate-${line.id}`}
+        >
           <DecimalInput
+            id={`rate-${line.id}`}
             value={line.ratePerKg ?? 0}
             onValueChange={(ratePerKg) => onChange({ ratePerKg })}
           />
-        </label>
+        </Field>
       </div>
 
       <div className="space-y-2">
@@ -87,6 +115,15 @@ export default function MaterialLineEditor({
       </div>
 
       <footer className="mt-3 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-3 text-xs text-muted sm:gap-6 sm:text-sm">
+        {uom !== "kg" && (
+          <span>
+            {t("offers.builder.packaging.billedQuantity")}{" "}
+            <strong className="ms-1 text-base font-semibold text-primary tabular-nums">
+              {formatNumber(calculation.quantity)}
+            </strong>{" "}
+            {unit}
+          </span>
+        )}
         <span>
           {t("offers.builder.packaging.quantity")}{" "}
           <strong className="ms-1 text-base font-semibold text-primary tabular-nums">

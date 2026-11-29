@@ -1,4 +1,5 @@
 import { useTranslation } from "../../../../i18n/I18nProvider"
+import { normalizeUom } from "../../../../lib/calculations/uom"
 import type { Product } from "../../../products/types"
 import type { PackageType } from "../../../settings/types"
 import type { OfferBuilderController } from "../../hooks/useOfferBuilder"
@@ -45,6 +46,8 @@ export default function StepPackaging({
                   id: line.id,
                   quantityKg: 0,
                   packages: 0,
+                  uom: normalizeUom(line.uom),
+                  quantity: 0,
                   amount: 0,
                   breakdown: [],
                 }
