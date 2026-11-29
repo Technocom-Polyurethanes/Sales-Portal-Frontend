@@ -96,6 +96,36 @@ describe("offer document", () => {
     })
   }
 
+  const tonSource = {
+    ...(source as DocumentSource),
+    lines: [
+      {
+        ...source.lines[0],
+        uom: "ton",
+        quantity: 3.99,
+        ratePerKg: 100000,
+        amount: 399000,
+      },
+    ],
+  } as DocumentSource
+
+  const buildTon = (language: "en" | "ar") =>
+    buildDocumentData(tonSource, {
+      customer,
+      company,
+      banks,
+      packageTypes,
+      language,
+      paymentTermLabel: language === "ar" ? "شيك — ٣٠ يوم" : "Cheque — 30 days",
+    })
+
+  const renderTon = (language: "en" | "ar") => {
+    const root = createRoot(container)
+    act(() => {
+      root.render(<OfferDocument data={buildTon(language)} language={language} />)
+    })
+  }
+
   it("keeps the English document left to right", () => {
     render("en")
 
@@ -103,6 +133,36 @@ describe("offer document", () => {
     expect(article?.getAttribute("dir")).toBe("ltr")
     expect(container.textContent).toContain("Drum")
     expect(container.textContent).toContain("19 Drum × 210 kg")
+  })
+
+  it("prints the billed quantity and its unit in the English items table", () => {
+    expect(buildTon("en").lines[0]).toMatchObject({ uom: "ton", quantity: 3.99 })
+    renderTon("en")
+
+    const text = container.textContent ?? ""
+    expect(text).toContain("3.99 ton")
+    expect(text).not.toContain("3,990")
+
+    const cell = Array.from(container.querySelectorAll("td")).find((item) =>
+      item.textContent?.includes("3.99"),
+    )!
+    expect(cell.querySelector(".doc-ltr")).not.toBeNull()
+    expect(cell.getAttribute("dir")).toBeNull()
+  })
+
+  it("keeps the billed quantity RTL-safe in the Arabic items table", () => {
+    renderTon("ar")
+    const text = container.textContent ?? ""
+
+    expect(text).toContain("٣٫٩٩")
+    expect(text).toContain("طن")
+    expect(text).not.toContain("٣٩٩٠")
+
+    const cell = Array.from(container.querySelectorAll("td")).find((item) =>
+      item.textContent?.includes("٣٫٩٩"),
+    )!
+    expect(cell.querySelector(".doc-ltr")).not.toBeNull()
+    expect(cell.getAttribute("dir")).toBeNull()
   })
 
   it("writes the Arabic numbers in Arabic digits but keeps reference, product and bank details Latin", () => {

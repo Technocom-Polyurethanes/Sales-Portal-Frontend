@@ -100,6 +100,14 @@ describe("step validation", () => {
     }
   })
 
+  it("rejects an unknown unit on a material line", () => {
+    const issues = validateStep(1, filled({ lines: [line({ uom: "bag" as any })] }), ctx)
+
+    expect(issues.map((issue) => issue.message)).toEqual([
+      "offers.builder.validation.uom",
+    ])
+  })
+
   it("keeps the tax and the discount between 0 and 100", () => {
     expect(validateStep(2, filled({ taxPercent: 14, orderDiscountPercent: 10 }), ctx)).toEqual([])
     expect(validateStep(2, filled({ taxPercent: 140 }), ctx)).toHaveLength(1)

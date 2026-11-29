@@ -142,4 +142,56 @@ describe("offer draft calculations", () => {
     expect(orderedPackages(draft.lines, "prod-1")).toBe(19)
     expect(calculations.weightPerPackage["prod-1"]).toBe(210)
   })
+
+  const goldenLine = (uom: string, ratePerKg: number) => {
+    const line = createDraftLine(product, packageTypes)
+    line.uom = uom as any
+    line.ratePerKg = ratePerKg
+    line.packaging[0].packages = 19
+    return line
+  }
+
+  it("matches the backend golden vectors for every unit", () => {
+    const cases = [
+      { uom: "kg", rate: 100, quantity: 3990 },
+      { uom: "ton", rate: 100000, quantity: 3.99 },
+      { uom: "unit", rate: 21000, quantity: 19 },
+    ]
+
+    for (const item of cases) {
+      const line = goldenLine(item.uom, item.rate)
+      const calculations = calculateDraft(createEmptyDraft({ lines: [line] }))
+
+      expect(calculations.lines[0].quantityKg).toBe(3990)
+      expect(calculations.lines[0].packages).toBe(19)
+      expect(calculations.lines[0].quantity).toBe(item.quantity)
+      expect(calculations.lines[0].amount).toBe(399000)
+    }
+  })
+
+  it("defaults a legacy line to kilograms and bills its weight", () => {
+    const line = goldenLine("kg", 100)
+    delete (line as any).uom
+
+    const calculations = calculateDraft(createEmptyDraft({ lines: [line] }))
+
+    expect(calculations.lines[0].uom).toBe("kg")
+    expect(calculations.lines[0].quantity).toBe(3990)
+    expect(calculations.lines[0].amount).toBe(399000)
+  })
+
+  it("totals a mixed offer across the three units", () => {
+    const lines = [
+      goldenLine("kg", 100),
+      goldenLine("ton", 100000),
+      goldenLine("unit", 21000),
+    ]
+    const calculations = calculateDraft(createEmptyDraft({ lines }))
+
+    expect(calculations.lines.map((line) => line.quantity)).toEqual([3990, 3.99, 19])
+    expect(calculations.lines.map((line) => line.amount)).toEqual([
+      399000, 399000, 399000,
+    ])
+    expect(calculations.subtotal).toBe(1197000)
+  })
 })
