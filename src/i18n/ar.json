@@ -52,6 +52,12 @@
     "reset": "إعادة تعيين",
     "select": "اختر",
     "none": "لا شيء",
+    "relativeFuture": "خلال {count} {unit}",
+    "relativeFutureUnits": {
+      "minute": "دقيقة",
+      "hour": "ساعة",
+      "day": "يوم"
+    },
     "actions": "إجراءات",
     "created": "تاريخ الإنشاء",
     "updated": "آخر تحديث",

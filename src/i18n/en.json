@@ -52,6 +52,12 @@
     "reset": "Reset",
     "select": "Select",
     "none": "None",
+    "relativeFuture": "in {count} {unit}",
+    "relativeFutureUnits": {
+      "minute": "minute",
+      "hour": "hour",
+      "day": "day"
+    },
     "actions": "Actions",
     "created": "Created",
     "updated": "Updated",
@@ -704,7 +710,7 @@
       "activeUsers": "Active users",
       "inactiveUsers": "Inactive users",
       "viewFailed": "View failed sign-ins",
-      "commit": "Commit",
+      "commit": "Backend Commit",
       "apiVersion": "API version",
       "frontendVersion": "Frontend version",
       "startedAt": "Started at",
