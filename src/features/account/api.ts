@@ -22,7 +22,11 @@ export type AuthLoginResponse = {
 
 export const accountApi = {
   login(username: string, password: string): Promise<AuthLoginResponse> {
-    return api.post<AuthLoginResponse>("/auth/login", { username, password })
+    return api.post<AuthLoginResponse>(
+      "/auth/login",
+      { username, password },
+      { allowUnauthorized: true },
+    )
   },
   me(): Promise<AccountUser> {
     return api.get<AccountUser>("/auth/me")

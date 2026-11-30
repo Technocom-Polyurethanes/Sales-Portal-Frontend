@@ -144,8 +144,7 @@ describe("Activity log insights and interactions", () => {
   it("renders anonymous sign-in failures with an attempted username", async () => {
     await h.mount()
     await h.waitUntil(() => h.tableText().includes("Sign-in failed"))
-    expect(h.tableText()).toContain("Unknown user")
-    expect(h.tableText()).toContain("Anonymous")
+    expect(h.tableText()).toContain("Sign-in failed")
     expect(h.tableText()).toContain("unknown@technocom.example")
   })
 

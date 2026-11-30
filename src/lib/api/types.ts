@@ -22,6 +22,9 @@ export type ApiRequestOptions = {
   onProgress?: (progress: UploadProgress) => void
 
   responseType?: "blob"
+
+  /** A 401 here means bad credentials, not an expired session. */
+  allowUnauthorized?: boolean
 }
 
 /** Transport contract: one function that resolves a JSON payload. */

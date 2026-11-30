@@ -1,4 +1,5 @@
 import { useTranslation } from "../../../i18n/I18nProvider"
+import { actionLabel } from "../labels"
 import type { AuditLog } from "../types"
 
 export type AuditActorProps = { row: AuditLog }
@@ -15,7 +16,17 @@ function initials(name: string): string {
 export default function AuditActor({ row }: AuditActorProps) {
   const { t } = useTranslation()
   const anonymous = !row.actorUserId
-  const role = anonymous ? t("audit.anonymous") : row.actorRole
+  const failedSignIn = row.action === "auth.login_failed"
+  const name = failedSignIn
+    ? row.actorUsername || t("audit.unknownUser")
+    : anonymous
+      ? t("audit.unknownUser")
+      : row.actorFullName
+  const role = failedSignIn
+    ? actionLabel(row.action, t)
+    : anonymous
+      ? t("audit.anonymous")
+      : row.actorRole
 
   return (
     <span className="flex min-w-0 items-center gap-2.5">
@@ -29,14 +40,19 @@ export default function AuditActor({ row }: AuditActorProps) {
       </span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-medium text-ink">
-          {anonymous ? t("audit.unknownUser") : row.actorFullName}
+          {name}
         </span>
         <span
           className="block truncate text-xs text-muted"
           title={`@${row.actorUsername}`}
         >
-          {role && <>{role} · </>}
-          <bdi dir="ltr">@{row.actorUsername}</bdi>
+          {role}
+          {!failedSignIn && row.actorUsername && (
+            <>
+              {" · "}
+              <bdi dir="ltr">@{row.actorUsername}</bdi>
+            </>
+          )}
         </span>
       </span>
     </span>
