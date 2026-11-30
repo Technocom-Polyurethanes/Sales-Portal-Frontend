@@ -16,14 +16,16 @@ function initials(name: string): string {
 export default function AuditActor({ row }: AuditActorProps) {
   const { t } = useTranslation()
   const anonymous = !row.actorUserId
-  const failedSignIn = row.action === "auth.login_failed"
+  const failedSignIn =
+    row.action === "auth.login_failed" ||
+    (!row.actorUserId && row.action === "auth.login")
   const name = failedSignIn
     ? row.actorUsername || t("audit.unknownUser")
     : anonymous
       ? t("audit.unknownUser")
       : row.actorFullName
   const role = failedSignIn
-    ? actionLabel(row.action, t)
+    ? actionLabel("auth.login_failed", t)
     : anonymous
       ? t("audit.anonymous")
       : row.actorRole

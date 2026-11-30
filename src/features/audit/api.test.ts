@@ -57,7 +57,7 @@ describe("auditApi", () => {
       occurredAt: "2026-11-30T10:00:00.000Z",
       actorUserId: null,
       actorUsername: "ada",
-      actorFullName: "",
+      actorFullName: "Anonymous",
       action: "auth.login",
       category: "auth",
       description: "Signed in",

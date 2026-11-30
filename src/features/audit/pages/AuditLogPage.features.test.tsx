@@ -3,6 +3,7 @@ import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getTransport, registerTransport } from "../../../lib/api/transport"
+import { auditLogs } from "../../../mock/data/auditLogs"
 
 import { createAuditHarness } from "./auditTestSetup"
 
@@ -146,6 +147,30 @@ describe("Activity log insights and interactions", () => {
     await h.waitUntil(() => h.tableText().includes("Sign-in failed"))
     expect(h.tableText()).toContain("Sign-in failed")
     expect(h.tableText()).toContain("unknown@technocom.example")
+  })
+
+  it("shows the attempted username on a legacy anonymous sign-in row", async () => {
+    const row = {
+      ...auditLogs[3],
+      id: "legacy-login",
+      action: "auth.login",
+      outcome: "success",
+      statusCode: 200,
+      description: "Signed in",
+      actorUserId: null,
+      actorUsername: "ada",
+      actorFullName: "Anonymous",
+      actorRole: "Admin",
+    }
+    auditLogs.push(row)
+    try {
+      await h.mount()
+      await h.waitUntil(() => h.tableText().includes("ada"))
+      expect(h.tableText()).toContain("ada")
+      expect(h.tableText()).not.toContain("Anonymous")
+    } finally {
+      auditLogs.splice(auditLogs.indexOf(row), 1)
+    }
   })
 
   it("marks a failed row only with a red start border", async () => {

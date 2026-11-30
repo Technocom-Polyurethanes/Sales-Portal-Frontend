@@ -63,9 +63,11 @@ export default function AuditLogCards({
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       <AuditWhen row={row} now={now} locale={locale} />
                       <span className="min-w-0 truncate">
-                        {row.actorUserId
-                          ? row.actorFullName
-                          : t("audit.unknownUser")}
+                        {row.actorUsername && !row.actorUserId
+                          ? row.actorUsername
+                          : row.actorUserId
+                            ? row.actorFullName
+                            : t("audit.unknownUser")}
                       </span>
                       {failed && <AuditOutcome row={row} />}
                     </p>

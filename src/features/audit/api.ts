@@ -122,9 +122,9 @@ function normalizeSummary(raw: AuditSummaryResponse): AuditSummary {
   }
 }
 
-/** A login with no actor cannot be a successful sign-in; older rows mislabel it. */
+/** A login with no actor id cannot be a successful sign-in; older rows mislabel it. */
 function normalizeRow(row: AuditLog): AuditLog {
-  if (row.action !== "auth.login" || row.actorUserId || row.actorFullName) {
+  if (row.action !== "auth.login" || row.actorUserId) {
     return row
   }
   return {
