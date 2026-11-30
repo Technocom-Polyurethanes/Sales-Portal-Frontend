@@ -56,7 +56,7 @@ export default function AuditLogDetails({
   return (
     <div className="border-t border-line-soft bg-gray-200/40 px-4 py-3 text-xs text-ink">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <section className="sm:col-span-2 lg:col-span-3">
+        <section className="">
           <p className={CAPTION}>{t("audit.row.description")}</p>
           <p className="text-sm">{row.description}</p>
         </section>
@@ -87,6 +87,19 @@ export default function AuditLogDetails({
           </section>
         )}
 
+        {row.path && (
+          <section className="min-w-0">
+            <p className={CAPTION}>{t("audit.row.request")}</p>
+            <span className="inline-flex min-w-0 items-center gap-1" dir="ltr">
+              <code className="truncate rounded bg-surface px-1.5 py-1">
+                {row.httpMethod ? `${row.httpMethod} ` : ""}
+                {row.path}
+              </code>
+              {copyButton(t("audit.row.request"), row.path)}
+            </span>
+          </section>
+        )}
+
         {row.ipAddress && (
           <section>
             <p className={CAPTION}>{t("audit.row.ip")}</p>
@@ -94,6 +107,15 @@ export default function AuditLogDetails({
               {row.ipAddress}
               {copyButton(t("audit.row.ip"), row.ipAddress)}
             </span>
+          </section>
+        )}
+
+        {row.entityId && (
+          <section>
+            <p className={CAPTION}>{t("audit.row.recordId")}</p>
+            <p>
+              <bdi dir="ltr">{row.entityId}</bdi>
+            </p>
           </section>
         )}
 
@@ -115,45 +137,6 @@ export default function AuditLogDetails({
                 ),
               })}
             </p>
-          </section>
-        )}
-
-        {row.path && (
-          <section className="min-w-0">
-            <p className={CAPTION}>{t("audit.row.request")}</p>
-            <span className="inline-flex min-w-0 items-center gap-1" dir="ltr">
-              <code className="truncate rounded bg-surface px-1.5 py-1">
-                {row.httpMethod ? `${row.httpMethod} ` : ""}
-                {row.path}
-              </code>
-              {copyButton(t("audit.row.request"), row.path)}
-            </span>
-          </section>
-        )}
-
-        {row.entityId && (
-          <section>
-            <p className={CAPTION}>{t("audit.row.recordId")}</p>
-            <p>
-              <bdi dir="ltr">{row.entityId}</bdi>
-            </p>
-          </section>
-        )}
-
-        {(entityRoute ||
-          row.actorUserId ||
-          (row.entityType && row.entityId)) && (
-          <section className="flex flex-wrap items-center gap-2">
-            {entityRoute && (
-              <Link
-                to={entityRoute}
-                className="activity-press text-sm font-semibold text-primary hover:underline"
-              >
-                {t("audit.row.open", {
-                  entity: row.entityType ?? categoryLabel(row.category, t),
-                })}
-              </Link>
-            )}
           </section>
         )}
       </div>
