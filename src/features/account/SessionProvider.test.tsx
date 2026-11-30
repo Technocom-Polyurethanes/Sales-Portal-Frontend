@@ -38,6 +38,7 @@ async function mount() {
 describe("saved accounts", () => {
   beforeEach(() => {
     localStorage.clear()
+    sessionStorage.clear()
     vi.mocked(accountApi.me).mockResolvedValue({ id: "a", username: "ada" })
   })
 
@@ -45,6 +46,19 @@ describe("saved accounts", () => {
     await act(async () => root?.unmount())
     container?.remove()
     vi.clearAllMocks()
+  })
+
+  it("remembers the attempted username after bad credentials", async () => {
+    vi.mocked(accountApi.login).mockRejectedValueOnce(new Error("bad credentials"))
+    await mount()
+    await act(async () => {
+      expect(await session.signIn("admin", "wrong")).toBe(false)
+    })
+
+    const hint = JSON.parse(
+      sessionStorage.getItem("technocom.failedLogins") ?? "[]",
+    )
+    expect(hint[0].username).toBe("admin")
   })
 
   it("switches back to a remembered account without another login", async () => {

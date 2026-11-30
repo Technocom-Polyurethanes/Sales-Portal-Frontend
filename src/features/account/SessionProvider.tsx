@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react"
 
 import { clearCache } from "../../lib/cache/queryCache"
+import { rememberFailedLogin } from "../../lib/failedLogin"
 import { clearBuilderDrafts } from "../offers/draftStorage"
 import { accountApi, type AccountUser } from "./api"
 
@@ -137,6 +138,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         activate(saved)
         return true
       } catch {
+        rememberFailedLogin(username.trim())
         return false
       }
     },

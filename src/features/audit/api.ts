@@ -1,5 +1,6 @@
 import { api } from "../../lib/api/client"
 import type { Query } from "../../lib/api/types"
+import { failedLoginUsername } from "../../lib/failedLogin"
 
 import type { PaginatedResult } from "../../lib/api/lookup"
 
@@ -143,7 +144,11 @@ export const auditApi = {
       .get<AuditLogPage>("/audit-logs", auditQuery(params))
       .then((result) => ({
         ...result,
-        items: result.items.map(normalizeRow),
+        items: result.items.map((row) => {
+          const normalized = normalizeRow(row)
+          const username = failedLoginUsername(normalized)
+          return username ? { ...normalized, actorUsername: username } : normalized
+        }),
         totalPages: Math.max(1, Math.ceil(result.totalCount / result.pageSize)),
       }))
   },

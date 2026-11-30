@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest"
 
 import { registerTransport } from "../../lib/api/transport"
+import { rememberFailedLogin } from "../../lib/failedLogin"
 
 import { auditApi } from "./api"
 import type { AuditLog } from "./types"
@@ -84,6 +86,40 @@ describe("auditApi", () => {
       statusCode: 401,
       description: "Failed sign-in attempt",
     })
+  })
+
+  it("uses the attempted username from the sign-in screen for a recent failed row", async () => {
+    rememberFailedLogin("admin")
+    const row = {
+      id: "log-2",
+      occurredAt: new Date().toISOString(),
+      actorUserId: null,
+      actorUsername: "",
+      actorFullName: "",
+      action: "auth.login_failed",
+      category: "auth",
+      description: "Failed sign-in attempt",
+      outcome: "failure",
+      path: "/api/auth/login",
+      statusCode: 401,
+      details: {},
+    } as AuditLog
+
+    registerTransport(
+      vi.fn(async () => ({
+        items: [row],
+        page: 1,
+        pageSize: 50,
+        totalCount: 1,
+      })),
+    )
+
+    try {
+      const result = await auditApi.list()
+      expect(result.items[0].actorUsername).toBe("admin")
+    } finally {
+      sessionStorage.clear()
+    }
   })
 
   it("asks the server for the filter options", async () => {
