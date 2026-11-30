@@ -39,7 +39,7 @@ describe("audit day chart", () => {
   it("fills missing days with zero and labels days in local time", () => {
     const view = render({
       actions: 4,
-      byDay: [1, 0, 3],
+      byDay: [1, 3],
       byDayKeys: ["2026-11-27", "2026-11-29"],
     })
 
@@ -75,7 +75,7 @@ describe("audit day chart", () => {
   it("shows the first and last day under the bars", () => {
     const view = render({
       actions: 4,
-      byDay: [1, 0, 3],
+      byDay: [1, 3],
       byDayKeys: ["2026-11-27", "2026-11-29"],
     })
 
