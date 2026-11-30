@@ -149,6 +149,19 @@ describe("Activity log insights and interactions", () => {
     expect(h.tableText()).toContain("unknown@technocom.example")
   })
 
+  it("lays out a failed actor like a success actor", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("unknown@technocom.example"))
+
+    const actor = [...document.querySelectorAll("tbody td")].find((cell) =>
+      cell.textContent?.includes("Sign-in failed · @unknown@technocom.example"),
+    )
+    const avatar = actor?.querySelector('[aria-hidden="true"]')
+
+    expect(avatar?.textContent).toBe("U")
+    expect(avatar?.className).toContain("bg-primary-soft")
+  })
+
   it("shows the attempted username on a legacy anonymous sign-in row", async () => {
     const row = {
       ...auditLogs[3],

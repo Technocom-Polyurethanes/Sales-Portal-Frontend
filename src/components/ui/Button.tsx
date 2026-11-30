@@ -43,6 +43,7 @@ export default function Button({
       aria-busy={loading}
       className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       disabled={disabled || loading}
+      type="button"
       {...rest}
     >
       {loading ? (

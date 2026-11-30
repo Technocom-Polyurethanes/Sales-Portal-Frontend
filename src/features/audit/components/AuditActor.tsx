@@ -19,11 +19,13 @@ export default function AuditActor({ row }: AuditActorProps) {
   const failedSignIn =
     row.action === "auth.login_failed" ||
     (!row.actorUserId && row.action === "auth.login")
+  const unknown = t("audit.unknownUser")
   const name = failedSignIn
-    ? row.actorUsername || row.actorFullName || t("audit.unknownUser")
+    ? row.actorUsername || row.actorFullName || unknown
     : anonymous
-      ? t("audit.unknownUser")
+      ? unknown
       : row.actorFullName
+  const hasActor = name !== unknown
   const role = failedSignIn
     ? actionLabel("auth.login_failed", t)
     : anonymous
@@ -35,10 +37,10 @@ export default function AuditActor({ row }: AuditActorProps) {
       <span
         aria-hidden="true"
         className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-          anonymous ? "bg-surface-soft text-muted" : "bg-primary-soft text-primary"
+          hasActor ? "bg-primary-soft text-primary" : "bg-surface-soft text-muted"
         }`}
       >
-        {anonymous ? "?" : initials(row.actorFullName)}
+        {hasActor ? initials(name) : "?"}
       </span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-medium text-ink">
@@ -49,7 +51,7 @@ export default function AuditActor({ row }: AuditActorProps) {
           title={`@${row.actorUsername}`}
         >
           {role}
-          {!failedSignIn && row.actorUsername && (
+          {row.actorUsername && (
             <>
               {" · "}
               <bdi dir="ltr">@{row.actorUsername}</bdi>
