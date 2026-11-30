@@ -3,6 +3,7 @@ import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getTransport, registerTransport } from "../../../lib/api/transport"
+import { auditLogs } from "../../../mock/data/auditLogs"
 
 import { createAuditHarness } from "./auditTestSetup"
 
@@ -144,9 +145,76 @@ describe("Activity log insights and interactions", () => {
   it("renders anonymous sign-in failures with an attempted username", async () => {
     await h.mount()
     await h.waitUntil(() => h.tableText().includes("Sign-in failed"))
-    expect(h.tableText()).toContain("Unknown user")
-    expect(h.tableText()).toContain("Anonymous")
+    expect(h.tableText()).toContain("Sign-in failed")
     expect(h.tableText()).toContain("unknown@technocom.example")
+  })
+
+  it("lays out a failed actor like a success actor", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("unknown@technocom.example"))
+
+    const actor = [...document.querySelectorAll("tbody td")].find((cell) =>
+      cell.textContent?.includes("Sign-in failed · @unknown@technocom.example"),
+    )
+    const avatar = actor?.querySelector('[aria-hidden="true"]')
+
+    expect(avatar?.textContent).toBe("U")
+    expect(avatar?.className).toContain("bg-primary-soft")
+  })
+
+  it("shows the attempted username on a legacy anonymous sign-in row", async () => {
+    const row = {
+      ...auditLogs[3],
+      id: "legacy-login",
+      action: "auth.login",
+      outcome: "success",
+      statusCode: 200,
+      description: "Signed in",
+      actorUserId: null,
+      actorUsername: "ada",
+      actorFullName: "Anonymous",
+      actorRole: "Admin",
+    }
+    auditLogs.push(row)
+    try {
+      await h.mount()
+      await h.waitUntil(() => h.tableText().includes("ada"))
+      expect(h.tableText()).toContain("ada")
+      expect(h.tableText()).not.toContain("Anonymous")
+    } finally {
+      auditLogs.splice(auditLogs.indexOf(row), 1)
+    }
+  })
+
+  it("shows the signed-in admin when a failed row has no attempted username", async () => {
+    const row = {
+      ...auditLogs[3],
+      id: "failed-by-admin",
+      actorUsername: "",
+      actorFullName: "Admin Tester",
+      actorRole: "Admin",
+    }
+    auditLogs.push(row)
+    try {
+      await h.mount()
+      await h.waitUntil(() => h.tableText().includes("Admin Tester"))
+      expect(h.tableText()).toContain("Admin Tester")
+      expect(h.tableText()).not.toContain("Unknown user")
+    } finally {
+      auditLogs.splice(auditLogs.indexOf(row), 1)
+    }
+  })
+
+  it("marks a failed row only with a red start border", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Sign-in failed"))
+
+    const row = [...document.querySelectorAll("tbody tr")].find((item) =>
+      item.textContent?.includes("Sign-in failed"),
+    )
+
+    expect(row?.className).not.toContain("bg-danger")
+    expect(row?.querySelector("td")?.className).toContain("border-s-danger")
   })
 
   it("exports CSV with the current filters and starts a download", async () => {

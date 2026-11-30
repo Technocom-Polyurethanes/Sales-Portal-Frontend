@@ -4,8 +4,8 @@ import { useLocation, useNavigate } from "react-router-dom"
 import Icon from "../../components/ui/Icon"
 import { labelForPath } from "../navigation"
 import { useTranslation } from "../../i18n/I18nProvider"
-import { useSession } from "../../features/account/hooks/useSession"
 import NotificationBell from "../../features/notifications/NotificationBell"
+import AccountMenu from "./AccountMenu"
 
 export type TopbarProps = {
   onOpenMenu?: () => void
@@ -14,7 +14,6 @@ export type TopbarProps = {
 
 export default function Topbar({ onOpenMenu, onOpenHelp }: TopbarProps) {
   const { t, language, toggleLanguage } = useTranslation()
-  const { user } = useSession()
   const navigate = useNavigate()
   const location = useLocation()
   const [search, setSearch] = useState("")
@@ -77,14 +76,7 @@ export default function Topbar({ onOpenMenu, onOpenHelp }: TopbarProps) {
 
         <span aria-hidden="true" className="hidden h-6 w-px bg-line-soft sm:block" />
 
-        <button
-          type="button"
-          onClick={() => navigate("/account")}
-          aria-label={t("nav.account")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
-        >
-          {user?.initials ?? "AA"}
-        </button>
+        <AccountMenu />
       </form>
     </header>
   )

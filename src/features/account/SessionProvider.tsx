@@ -9,17 +9,23 @@ import {
 import type { ReactNode } from "react"
 
 import { clearCache } from "../../lib/cache/queryCache"
+import { rememberFailedLogin } from "../../lib/failedLogin"
 import { clearBuilderDrafts } from "../offers/draftStorage"
 import { accountApi, type AccountUser } from "./api"
 
 const SESSION_STORAGE_KEY = "technocom.session"
 const TOKEN_STORAGE_KEY = "sales_portal_jwt"
+const ACCOUNTS_STORAGE_KEY = "technocom.accounts"
+
+type SavedAccount = AccountUser & { token: string }
 
 export type SessionValue = {
   user: AccountUser | undefined
   authenticated: boolean
   loading: boolean
+  accounts: AccountUser[]
   signIn: (username: string, password: string) => Promise<boolean>
+  switchAccount: (id: string) => void
   signOut: () => void
 }
 
@@ -38,9 +44,42 @@ function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY)
 }
 
+function readAccounts(): SavedAccount[] {
+  if (typeof localStorage === "undefined") return []
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (item) =>
+            typeof item?.id === "string" && typeof item?.token === "string",
+        )
+      : []
+  } catch {
+    return []
+  }
+}
+
+function toUser(profile: AccountUser): AccountUser {
+  return {
+    ...profile,
+    name: profile.name ?? profile.fullName ?? profile.username,
+    initials:
+      profile.initials ??
+      (profile.fullName || profile.username || "")
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2),
+  }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [authenticated, setAuthenticated] = useState(readSession)
   const [user, setUser] = useState<AccountUser | undefined>(undefined)
+  const [accounts, setAccounts] = useState<SavedAccount[]>(readAccounts)
   // True from the first render of a returning session, so a guard waits for the profile
   // instead of treating a role that has not arrived yet as "no access".
   const [loading, setLoading] = useState(readSession)
@@ -53,21 +92,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     accountApi
       .me()
       .then((profile) => {
-        if (active) {
-          setUser({
-            ...profile,
-            name: profile.name ?? profile.fullName ?? profile.username,
-            initials:
-              profile.initials ??
-              (profile.fullName || profile.username || "")
-                .split(/\s+/)
-                .filter(Boolean)
-                .map((part) => part[0])
-                .join("")
-                .toUpperCase()
-                .slice(0, 2),
-          })
-        }
+        if (active) setUser(toUser(profile))
       })
       .catch(() => {
         if (active) setUser(undefined)
@@ -81,36 +106,52 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [authenticated])
 
-  const signIn = useCallback(async (username: string, password: string) => {
-    if (username.trim().length === 0 || password.length === 0) return false
-    try {
-      const response = await accountApi.login(username.trim(), password)
+  const activate = useCallback(
+    (saved: SavedAccount) => {
       if (typeof localStorage !== "undefined") {
-        if (response.token) {
-          localStorage.setItem(TOKEN_STORAGE_KEY, response.token)
-        }
+        localStorage.setItem(TOKEN_STORAGE_KEY, saved.token)
         localStorage.setItem(SESSION_STORAGE_KEY, "active")
       }
-      const profile = response.user
-      setUser({
-        ...profile,
-        name: profile.name ?? profile.fullName ?? profile.username,
-        initials:
-          profile.initials ??
-          (profile.fullName || profile.username || "")
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((part) => part[0])
-            .join("")
-            .toUpperCase()
-            .slice(0, 2),
-      })
+      clearCache()
+      clearBuilderDrafts(user?.id)
+      setUser(toUser(saved))
       setAuthenticated(true)
-      return true
-    } catch {
-      return false
-    }
-  }, [])
+      setLoading(false)
+      setAccounts(readAccounts())
+    },
+    [user?.id],
+  )
+
+  const signIn = useCallback(
+    async (username: string, password: string) => {
+      if (username.trim().length === 0 || password.length === 0) return false
+      try {
+        const response = await accountApi.login(username.trim(), password)
+        const saved = { ...toUser(response.user), token: response.token }
+        if (typeof localStorage !== "undefined") {
+          const others = readAccounts().filter((item) => item.id !== saved.id)
+          localStorage.setItem(
+            ACCOUNTS_STORAGE_KEY,
+            JSON.stringify([saved, ...others]),
+          )
+        }
+        activate(saved)
+        return true
+      } catch {
+        rememberFailedLogin(username.trim())
+        return false
+      }
+    },
+    [activate],
+  )
+
+  const switchAccount = useCallback(
+    (id: string) => {
+      const saved = readAccounts().find((account) => account.id === id)
+      if (saved) activate(saved)
+    },
+    [activate],
+  )
 
   const signOut = useCallback(() => {
     if (typeof localStorage !== "undefined") {
@@ -131,15 +172,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [authenticated, signOut])
 
   const value = useMemo(
-    () => ({ user, authenticated, loading, signIn, signOut }),
-    [user, authenticated, loading, signIn, signOut],
+    () => ({
+      user,
+      authenticated,
+      loading,
+      accounts: accounts.map(({ token, ...profile }) => profile),
+      signIn,
+      switchAccount,
+      signOut,
+    }),
+    [user, authenticated, loading, accounts, signIn, switchAccount, signOut],
   )
 
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
   )
 }
-
 
 export function useSession(): SessionValue {
   const context = useContext(SessionContext)

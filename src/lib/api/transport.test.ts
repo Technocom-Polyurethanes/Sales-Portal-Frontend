@@ -2,6 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { accountApi } from "../../features/account/api"
 import { api } from "./client"
 
 import { createHttpTransport, registerTransport } from "./transport"
@@ -78,6 +79,33 @@ describe("http transport error messages", () => {
     expect(result.filename).toBe("audit.csv")
 
     expect(await result.blob.text()).toBe("id,occurredAt\n")
+  })
+
+  it("keeps the session when a login attempt is rejected", async () => {
+    registerTransport(createHttpTransport())
+
+    localStorage.setItem("sales_portal_jwt", "existing-token")
+    localStorage.setItem("technocom.session", "active")
+
+    vi.stubGlobal(
+      "fetch",
+
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ detail: "Invalid username or password." }), {
+          status: 401,
+
+          headers: { "content-type": "application/problem+json" },
+        }),
+      ),
+    )
+
+    await expect(
+      accountApi.login("ada", "wrong"),
+    ).rejects.toMatchObject({ status: 401 })
+
+    expect(localStorage.getItem("sales_portal_jwt")).toBe("existing-token")
+
+    expect(localStorage.getItem("technocom.session")).toBe("active")
   })
 
   it("clears the session when a blob download is unauthorized", async () => {

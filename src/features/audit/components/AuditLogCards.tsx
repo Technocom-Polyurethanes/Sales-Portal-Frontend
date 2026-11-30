@@ -42,12 +42,13 @@ export default function AuditLogCards({
           </h3>
           {group.rows.map((row) => {
             const open = openId === row.id
+            const failed = row.outcome === "failure"
             const panelId = `audit-details-${row.id}`
             return (
               <article
                 key={row.id}
                 className={`border-b border-line-soft ${
-                  row.outcome === "failure" ? "bg-danger/5" : ""
+                  failed ? "border-s-2 border-s-danger" : ""
                 } ${newIds.has(row.id) ? "activity-row-new" : ""}`}
               >
                 <div
@@ -62,11 +63,11 @@ export default function AuditLogCards({
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       <AuditWhen row={row} now={now} locale={locale} />
                       <span className="min-w-0 truncate">
-                        {row.actorUserId
-                          ? row.actorFullName
-                          : t("audit.unknownUser")}
+                        {row.actorUsername && !row.actorUserId
+                          ? row.actorUsername
+                          : row.actorFullName || t("audit.unknownUser")}
                       </span>
-                      {row.outcome === "failure" && <AuditOutcome row={row} />}
+                      {failed && <AuditOutcome row={row} />}
                     </p>
                   </div>
                   <AuditToggle

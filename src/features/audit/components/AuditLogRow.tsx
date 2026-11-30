@@ -38,11 +38,13 @@ export default function AuditLogRow({
     <>
       <tr
         onClick={(event) => toggleFromRow(event, () => onToggle(row.id))}
-        className={`cursor-pointer border-t border-line-soft ${
-          failed ? "bg-danger/5 hover:bg-danger/10" : "hover:bg-gray-200"
-        } ${isNew ? "activity-row-new" : ""}`}
+        className={`cursor-pointer border-t border-line-soft hover:bg-gray-200 ${
+          isNew ? "activity-row-new" : ""
+        }`}
       >
-        <td className={cell}>
+        <td
+          className={`${cell} ${failed ? "first:border-s-2 first:border-s-danger" : ""}`}
+        >
           <AuditWhen row={row} now={now} locale={locale} relative />
         </td>
         <td className={cell}>

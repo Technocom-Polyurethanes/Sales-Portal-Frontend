@@ -140,7 +140,7 @@ async function httpTransport(
   }
   const response = await fetch(finalUrl, fetchOptions)
   if (options.responseType === "blob") return handleBlobResponse(response)
-  return handleResponse(response)
+  return handleResponse(response, options.allowUnauthorized)
 }
 function blobFileName(header: string | null): string {
   const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(header ?? "")
@@ -174,8 +174,11 @@ function rejectUnauthorized(): never {
   }
   throw new ApiError("Unauthorized", 401)
 }
-async function handleResponse(response: Response): Promise<unknown> {
-  if (response.status === 401) rejectUnauthorized()
+async function handleResponse(
+  response: Response,
+  allowUnauthorized?: boolean,
+): Promise<unknown> {
+  if (response.status === 401 && !allowUnauthorized) rejectUnauthorized()
 
   const contentType = response.headers.get("content-type") ?? ""
   const text = await response.text()
