@@ -65,9 +65,7 @@ export default function AuditLogCards({
                       <span className="min-w-0 truncate">
                         {row.actorUsername && !row.actorUserId
                           ? row.actorUsername
-                          : row.actorUserId
-                            ? row.actorFullName
-                            : t("audit.unknownUser")}
+                          : row.actorFullName || t("audit.unknownUser")}
                       </span>
                       {failed && <AuditOutcome row={row} />}
                     </p>

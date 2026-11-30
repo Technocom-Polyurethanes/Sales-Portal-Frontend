@@ -173,6 +173,25 @@ describe("Activity log insights and interactions", () => {
     }
   })
 
+  it("shows the signed-in admin when a failed row has no attempted username", async () => {
+    const row = {
+      ...auditLogs[3],
+      id: "failed-by-admin",
+      actorUsername: "",
+      actorFullName: "Admin Tester",
+      actorRole: "Admin",
+    }
+    auditLogs.push(row)
+    try {
+      await h.mount()
+      await h.waitUntil(() => h.tableText().includes("Admin Tester"))
+      expect(h.tableText()).toContain("Admin Tester")
+      expect(h.tableText()).not.toContain("Unknown user")
+    } finally {
+      auditLogs.splice(auditLogs.indexOf(row), 1)
+    }
+  })
+
   it("marks a failed row only with a red start border", async () => {
     await h.mount()
     await h.waitUntil(() => h.tableText().includes("Sign-in failed"))

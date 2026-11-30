@@ -20,7 +20,7 @@ export default function AuditActor({ row }: AuditActorProps) {
     row.action === "auth.login_failed" ||
     (!row.actorUserId && row.action === "auth.login")
   const name = failedSignIn
-    ? row.actorUsername || t("audit.unknownUser")
+    ? row.actorUsername || row.actorFullName || t("audit.unknownUser")
     : anonymous
       ? t("audit.unknownUser")
       : row.actorFullName
