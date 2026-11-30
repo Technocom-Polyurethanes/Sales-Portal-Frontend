@@ -148,6 +148,18 @@ describe("Activity log insights and interactions", () => {
     expect(h.tableText()).toContain("unknown@technocom.example")
   })
 
+  it("marks a failed row only with a red start border", async () => {
+    await h.mount()
+    await h.waitUntil(() => h.tableText().includes("Sign-in failed"))
+
+    const row = [...document.querySelectorAll("tbody tr")].find((item) =>
+      item.textContent?.includes("Sign-in failed"),
+    )
+
+    expect(row?.className).not.toContain("bg-danger")
+    expect(row?.querySelector("td")?.className).toContain("border-s-danger")
+  })
+
   it("exports CSV with the current filters and starts a download", async () => {
     await h.mount()
     await h.waitUntil(() => h.tableText().includes("Changed offer status"))

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { registerTransport } from "../../lib/api/transport"
 
 import { auditApi } from "./api"
+import type { AuditLog } from "./types"
 
 const emptyPage = { items: [], page: 1, pageSize: 50, totalCount: 0 }
 
@@ -47,6 +48,41 @@ describe("auditApi", () => {
 
         pageSize: 50,
       },
+    })
+  })
+
+  it("treats an anonymous sign-in row as a failed sign-in", async () => {
+    const row = {
+      id: "log-1",
+      occurredAt: "2026-11-30T10:00:00.000Z",
+      actorUserId: null,
+      actorUsername: "ada",
+      actorFullName: "",
+      action: "auth.login",
+      category: "auth",
+      description: "Signed in",
+      outcome: "success",
+      path: "/api/auth/login",
+      statusCode: 200,
+      details: {},
+    } as AuditLog
+
+    registerTransport(
+      vi.fn(async () => ({
+        items: [row],
+        page: 1,
+        pageSize: 50,
+        totalCount: 1,
+      })),
+    )
+
+    const result = await auditApi.list()
+
+    expect(result.items[0]).toMatchObject({
+      action: "auth.login_failed",
+      outcome: "failure",
+      statusCode: 401,
+      description: "Failed sign-in attempt",
     })
   })
 

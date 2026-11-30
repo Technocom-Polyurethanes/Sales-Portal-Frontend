@@ -122,12 +122,28 @@ function normalizeSummary(raw: AuditSummaryResponse): AuditSummary {
   }
 }
 
+/** A login with no actor cannot be a successful sign-in; older rows mislabel it. */
+function normalizeRow(row: AuditLog): AuditLog {
+  if (row.action !== "auth.login" || row.actorUserId || row.actorFullName) {
+    return row
+  }
+  return {
+    ...row,
+    action: "auth.login_failed",
+    outcome: "failure",
+    statusCode: 401,
+    description:
+      row.description === "Signed in" ? "Failed sign-in attempt" : row.description,
+  }
+}
+
 export const auditApi = {
   list(params: AuditLogQuery = {}): Promise<PaginatedResult<AuditLog>> {
     return api
       .get<AuditLogPage>("/audit-logs", auditQuery(params))
       .then((result) => ({
         ...result,
+        items: result.items.map(normalizeRow),
         totalPages: Math.max(1, Math.ceil(result.totalCount / result.pageSize)),
       }))
   },

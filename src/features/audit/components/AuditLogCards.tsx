@@ -42,12 +42,13 @@ export default function AuditLogCards({
           </h3>
           {group.rows.map((row) => {
             const open = openId === row.id
+            const failed = row.outcome === "failure"
             const panelId = `audit-details-${row.id}`
             return (
               <article
                 key={row.id}
                 className={`border-b border-line-soft ${
-                  row.outcome === "failure" ? "bg-danger/5" : ""
+                  failed ? "border-s-2 border-s-danger" : ""
                 } ${newIds.has(row.id) ? "activity-row-new" : ""}`}
               >
                 <div
@@ -66,7 +67,7 @@ export default function AuditLogCards({
                           ? row.actorFullName
                           : t("audit.unknownUser")}
                       </span>
-                      {row.outcome === "failure" && <AuditOutcome row={row} />}
+                      {failed && <AuditOutcome row={row} />}
                     </p>
                   </div>
                   <AuditToggle
