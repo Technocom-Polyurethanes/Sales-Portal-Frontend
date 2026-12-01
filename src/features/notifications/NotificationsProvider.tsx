@@ -31,6 +31,8 @@ export type NotificationsValue = {
   retry: () => void
   markAsRead: (id: string) => Promise<void>
   markAllRead: () => Promise<void>
+  deleteNotification: (id: string) => Promise<void>
+  clearAll: () => Promise<void>
 }
 
 const NotificationsContext = createContext<NotificationsValue | null>(null)
@@ -72,6 +74,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const knownIdsRef = useRef(new Set<string>())
   const arrivalIdsRef = useRef<string[]>([])
   const readsRef = useRef(0)
+  const mutationsRef = useRef(0)
   const pendingWritesRef = useRef(new Set<Promise<unknown>>())
 
   useEffect(() => {
@@ -153,6 +156,58 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     }
   }, [notify, t])
 
+  const deleteNotification = useCallback(
+    async (id: string) => {
+      const current = itemsRef.current
+      const index = current.findIndex((item) => item.id === id)
+      if (index < 0) return
+      const previous = current[index]
+      const countBefore = unreadCountRef.current
+      const optimistic = current.filter((item) => item.id !== id)
+      mutationsRef.current += 1
+      itemsRef.current = optimistic
+      setItems(optimistic)
+      if (!previous.readAt) {
+        setUnreadCount((count) => Math.max(0, count - 1))
+      }
+      const write = notificationsApi.delete(id)
+      pendingWritesRef.current.add(write)
+      try {
+        await write
+      } catch {
+        const restored = [...itemsRef.current]
+        restored.splice(Math.min(index, restored.length), 0, previous)
+        itemsRef.current = restored
+        setItems(restored)
+        if (!previous.readAt) setUnreadCount(countBefore)
+        notify(t("notifications.writeFailed"), "error")
+      } finally {
+        pendingWritesRef.current.delete(write)
+      }
+    },
+    [notify, t],
+  )
+  const clearAll = useCallback(async () => {
+    const previous = itemsRef.current
+    if (previous.length === 0) return
+    const countBefore = unreadCountRef.current
+    mutationsRef.current += 1
+    itemsRef.current = []
+    setItems([])
+    setUnreadCount(0)
+    const write = notificationsApi.clearAll()
+    pendingWritesRef.current.add(write)
+    try {
+      await write
+    } catch {
+      itemsRef.current = previous
+      setItems(previous)
+      setUnreadCount(countBefore)
+      notify(t("notifications.writeFailed"), "error")
+    } finally {
+      pendingWritesRef.current.delete(write)
+    }
+  }, [notify, t])
   // Route changes under BrowserRouter give a new navigate; keep the fetch effect stable.
   const navigateRef = useRef(navigate)
   const tRef = useRef(t)
@@ -187,14 +242,18 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       // Capture generations first: a write started during the wait must invalidate the snapshot.
       const arrivalsAtStart = arrivalIdsRef.current.length
       const readsAtStart = readsRef.current
+      const mutationsAtStart = mutationsRef.current
       const pendingWrites = [...pendingWritesRef.current]
       if (pendingWrites.length > 0) await Promise.allSettled(pendingWrites)
-      if (!active) return
 
+      if (!active || mutationsRef.current !== mutationsAtStart) {
+        setLoading(false)
+        return
+      }
       setLoading(itemsRef.current.length === 0)
       try {
         const page = await notificationsApi.list(1, PAGE_SIZE)
-        if (!active) return
+        if (!active || mutationsRef.current !== mutationsAtStart) return
         setItems((current) => mergeItems(current, page.items))
         const pageIds = new Set(page.items.map((item) => item.id))
         const uncounted = arrivalIdsRef.current
@@ -283,8 +342,20 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       retry,
       markAsRead,
       markAllRead,
+      deleteNotification,
+      clearAll,
     }),
-    [items, unreadCount, loading, error, retry, markAsRead, markAllRead],
+    [
+      items,
+      unreadCount,
+      loading,
+      error,
+      retry,
+      markAsRead,
+      markAllRead,
+      deleteNotification,
+      clearAll,
+    ],
   )
 
   return (

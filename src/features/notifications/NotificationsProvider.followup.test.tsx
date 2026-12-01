@@ -25,6 +25,8 @@ const mocks = vi.hoisted(() => ({
 
   markAllRead: vi.fn(),
 
+  delete: vi.fn(),
+  clearAll: vi.fn(),
   onReady: vi.fn<(listener: () => void) => () => void>(() => () => {}),
 
   subscribeNotifications: vi.fn<(
@@ -41,6 +43,8 @@ vi.mock("./api", () => ({
     markRead: mocks.markRead,
 
     markAllRead: mocks.markAllRead,
+    delete: mocks.delete,
+    clearAll: mocks.clearAll,
   },
 }))
 
@@ -221,6 +225,8 @@ describe("notifications follow-up", () => {
     mocks.markRead.mockResolvedValue(undefined)
 
     mocks.markAllRead.mockResolvedValue(undefined)
+    mocks.delete.mockResolvedValue(undefined)
+    mocks.clearAll.mockResolvedValue(undefined)
   })
 
   afterEach(async () => {

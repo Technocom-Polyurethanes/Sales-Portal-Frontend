@@ -22,4 +22,10 @@ export const notificationsApi = {
   markAllRead(): Promise<void> {
     return api.post<void>("/notifications/read-all")
   },
+  delete(id: string): Promise<void> {
+    return api.delete<void>(`/notifications/${id}`)
+  },
+  clearAll(): Promise<void> {
+    return api.delete<void>("/notifications/clear-all")
+  },
 }
