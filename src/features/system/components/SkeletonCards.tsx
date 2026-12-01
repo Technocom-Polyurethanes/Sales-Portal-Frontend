@@ -5,8 +5,7 @@ const CELLS = [
   { delay: 40, span: "sm:col-span-2 lg:col-span-6 lg:row-span-2" },
   { delay: 80, span: "lg:col-span-7" },
   { delay: 120, span: "lg:col-span-5" },
-  { delay: 160, span: "lg:col-span-7" },
-  { delay: 200, span: "lg:col-span-5" },
+  { delay: 160, span: "lg:col-span-12" },
   { delay: 240, span: "lg:col-span-5" },
   { delay: 280, span: "lg:col-span-7" },
 ]
