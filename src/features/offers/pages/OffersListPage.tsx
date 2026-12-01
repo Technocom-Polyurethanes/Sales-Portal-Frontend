@@ -96,6 +96,7 @@ export default function OffersListPage() {
       <PageHeader
         title={t("offers.list.title")}
         subtitle={t("offers.list.subtitle")}
+        eyebrow={data ? t("offers.list.count", { count: data.totalCount }) : undefined}
         action={
           canWrite ? (
             <Button
