@@ -13,7 +13,10 @@ import OfferCard from "../components/OfferCard"
 import { useOffers } from "../hooks/useOffers"
 import type { OfferListItem, OfferStatus } from "../types"
 
+/** Twelve cards fill whole rows of the one, two and three column grid. */
+
 const OFFERS_PAGE_SIZE = 9
+
 const STATUS_FILTERS: (OfferStatus | "all")[] = [
   "all",
   "draft",
