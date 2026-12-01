@@ -28,7 +28,7 @@ import type { OfferListItem, OfferStatus } from "../types"
 
 /** Twelve cards fill whole rows of the one, two and three column grid. */
 
-const OFFERS_PAGE_SIZE = 12
+const OFFERS_PAGE_SIZE = 9
 
 const STATUS_FILTERS: (OfferStatus | "all")[] = [
   "all",
@@ -183,7 +183,7 @@ export default function OffersListPage() {
         onCreate={canWrite ? () => navigate("/offers/new") : undefined}
         emptyTitle={t("offers.list.empty")}
         emptyDescription={t("offers.list.subtitle")}
-        skeletonCount={OFFERS_PAGE_SIZE / 2}
+        skeletonCount={OFFERS_PAGE_SIZE}
       />
 
       <ConfirmDialog

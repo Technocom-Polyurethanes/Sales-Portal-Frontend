@@ -18,14 +18,18 @@ const state = vi.hoisted(() => ({
   direction: "ltr",
   markAsRead: vi.fn(async (_id: string) => {}),
   markAllRead: vi.fn(async () => {}),
+  deleteNotification: vi.fn(async (_id: string) => {}),
+  clearAll: vi.fn(async () => {}),
   navigate: vi.fn(),
-  t: vi.fn((key: string, params?: Record<string, string | number>) =>
-    key === "notifications.time.minutesAgo"
-      ? `${params?.count} min ago`
-      : key.replace(/\{(\w+)\}/g, (_, name: string) =>
-          String(params?.[name] ?? ""),
-        ),
-  ),
+  t: vi.fn((key: string, params?: Record<string, string | number>) => {
+    if (key === "notifications.time.minutesAgo")
+      return `${params?.count} min ago`
+    if (key === "notifications.deleteItem")
+      return `Delete ${String(params?.title ?? "")}`
+    return key.replace(/\{(\w+)\}/g, (_, name: string) =>
+      String(params?.[name] ?? ""),
+    )
+  }),
 }))
 
 vi.mock("./NotificationsProvider", () => ({
@@ -37,6 +41,8 @@ vi.mock("./NotificationsProvider", () => ({
     retry: state.retry,
     markAsRead: state.markAsRead,
     markAllRead: state.markAllRead,
+    deleteNotification: state.deleteNotification,
+    clearAll: state.clearAll,
   }),
 }))
 
@@ -194,12 +200,57 @@ describe("NotificationBell", () => {
     await renderBell()
     await click(container.querySelector("button")!)
 
-    expect(container.querySelector("li button")).toBeNull()
+    const rowButtons = Array.from(container.querySelectorAll("li button"))
+    const openButton = rowButtons.find(
+      (button) => button.getAttribute("aria-label")?.includes(
+          "notifications.types.offerDeleted.title",
+        ) && !button.getAttribute("aria-label")?.startsWith("Delete "),
+    )
+    expect(openButton).toBeUndefined()
     expect(container.textContent).toContain(
       "notifications.types.offerDeleted.title",
     )
   })
 
+  it("confirms before deleting one notification", async () => {
+    state.items = [notification("offer.created")]
+    await renderBell()
+    await click(container.querySelector("button")!)
+    const deleteButton = Array.from(
+      container.querySelectorAll("li button"),
+    ).find(
+      (button) => button.getAttribute("aria-label")?.startsWith("Delete "),
+    )!
+    expect(deleteButton.getAttribute("aria-label")).toContain(
+      "notifications.types.offerCreated.title",
+    )
+    await click(deleteButton)
+    const confirm = container.querySelector('[aria-modal="true"]')!
+    expect(confirm.textContent).toContain("notifications.deleteTitle")
+    const confirmButton = Array.from(confirm.querySelectorAll("button")).find(
+      (button) => button.textContent === "common.delete",
+    )!
+    await click(confirmButton)
+    expect(state.deleteNotification).toHaveBeenCalledWith("n1")
+    expect(state.clearAll).not.toHaveBeenCalled()
+  })
+  it("confirms before clearing the whole inbox", async () => {
+    state.items = [notification("offer.created")]
+    await renderBell()
+    await click(container.querySelector("button")!)
+    const clearButton = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "notifications.clearAll",
+    )!
+    await click(clearButton)
+    const confirm = container.querySelector('[aria-modal="true"]')!
+    expect(confirm.textContent).toContain("notifications.clearAllTitle")
+    const confirmButton = Array.from(confirm.querySelectorAll("button")).find(
+      (button) => button.textContent === "common.delete",
+    )!
+    await click(confirmButton)
+    expect(state.clearAll).toHaveBeenCalledTimes(1)
+    expect(state.deleteNotification).not.toHaveBeenCalled()
+  })
   it("mirrors the panel for Arabic", async () => {
     state.language = "ar"
     state.direction = "rtl"
@@ -220,7 +271,8 @@ describe("NotificationBell", () => {
 
     const time = Array.from(container.querySelectorAll("span[title]")).find(
       (element) =>
-        element.getAttribute("title") === formatDateTime(item.createdAt, "en-US"),
+        element.getAttribute("title") ===
+        formatDateTime(item.createdAt, "en-US"),
     )!
     expect(time.textContent).toContain("notifications.time.")
   })

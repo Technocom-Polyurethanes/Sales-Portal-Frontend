@@ -2,30 +2,45 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
 import Button from "../../components/ui/Button"
+import ConfirmDialog from "../../components/ui/ConfirmDialog"
 import EmptyState from "../../components/ui/EmptyState"
 import Icon from "../../components/ui/Icon"
 import Skeleton from "../../components/ui/Skeleton"
 import { useTranslation } from "../../i18n/I18nProvider"
 import { isMockApi } from "../../lib/api/mode"
-import { formatDateTime } from "../../lib/formatters/date"
 import { localeForLanguage } from "../../lib/formatters/locale"
 import { useFocusTrap } from "../../lib/hooks/useFocusTrap"
 
 import { formatNotification } from "./formatters"
+import NotificationRow from "./NotificationRow"
 import { useNotifications } from "./NotificationsProvider"
 
+type PendingDelete =
+  | { kind: "one"; id: string; title: string }
+  | { kind: "all" }
 export default function NotificationBell() {
-  const { items, unreadCount, loading, error, retry, markAsRead, markAllRead } =
-    useNotifications()
+  const {
+    items,
+    unreadCount,
+    loading,
+    error,
+    retry,
+    markAsRead,
+    markAllRead,
+    deleteNotification,
+    clearAll,
+  } = useNotifications()
   const { t, language, direction } = useTranslation()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [now, setNow] = useState(Date.now())
+  const [pending, setPending] = useState<PendingDelete | null>(null)
+  const [busy, setBusy] = useState(false)
   const wrapper = useRef<HTMLDivElement>(null)
   const bell = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const locale = localeForLanguage(language)
-  useFocusTrap(open, panel)
+  useFocusTrap(open && !pending, panel)
 
   useEffect(() => {
     if (!open) return
@@ -34,7 +49,7 @@ export default function NotificationBell() {
       if (!wrapper.current?.contains(event.target as Node)) setOpen(false)
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key === "Escape" && !pending) setOpen(false)
     }
     document.addEventListener("pointerdown", onPointerDown)
     document.addEventListener("keydown", onKeyDown)
@@ -42,7 +57,7 @@ export default function NotificationBell() {
       document.removeEventListener("pointerdown", onPointerDown)
       document.removeEventListener("keydown", onKeyDown)
     }
-  }, [open])
+  }, [open, pending])
 
   useEffect(() => {
     if (!open) return
@@ -61,6 +76,17 @@ export default function NotificationBell() {
     [items, t, locale, now],
   )
 
+  async function confirmDelete() {
+    if (!pending || busy) return
+    setBusy(true)
+    try {
+      if (pending.kind === "one") await deleteNotification(pending.id)
+      else await clearAll()
+      setPending(null)
+    } finally {
+      setBusy(false)
+    }
+  }
   if (isMockApi()) return null
 
   const label =
@@ -169,69 +195,60 @@ export default function NotificationBell() {
               />
             ) : (
               <ul className="divide-y divide-line">
-                {formatted.map(
-                  ({ item, title, description, time, route, clickable }) => {
-                    const content = (
-                      <span className="flex w-full items-start gap-2 text-start">
-                        {!item.readAt && (
-                          <span
-                            aria-hidden="true"
-                            className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary"
-                          />
-                        )}
-                        <span className="min-w-0 flex-1">
-                          <span
-                            title={title}
-                            className={`block truncate text-sm ${
-                              item.readAt
-                                ? "font-normal text-muted"
-                                : "font-semibold text-ink"
-                            }`}
-                          >
-                            {title}
-                          </span>
-                          <span className="mt-0.5 block break-words text-xs text-muted">
-                            {description}
-                          </span>
-                        </span>
-                        <span
-                          title={formatDateTime(item.createdAt, locale)}
-                          className="shrink-0 text-xs text-muted"
-                        >
-                          {time}
-                        </span>
-                      </span>
-                    )
-
-                    return (
-                      <li key={item.id}>
-                        {clickable && route ? (
-                          <button
-                            type="button"
-                            aria-label={`${
-                              item.readAt
-                                ? ""
-                                : `${t("notifications.unreadItem")}. `
-                            }${title}. ${description}`}
-                            onClick={() => {
-                              void markAsRead(item.id)
-                              setOpen(false)
-                              navigate(route)
-                            }}
-                            className="flex w-full px-4 py-3 text-start transition-colors hover:bg-page focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-                          >
-                            {content}
-                          </button>
-                        ) : (
-                          <div className="flex px-4 py-3">{content}</div>
-                        )}
-                      </li>
-                    )
-                  },
-                )}
+                {formatted.map(({ item, ...notification }) => (
+                  <NotificationRow
+                    key={item.id}
+                    item={item}
+                    formatted={notification}
+                    locale={locale}
+                    onOpen={() => {
+                      void markAsRead(item.id)
+                      setOpen(false)
+                      if (notification.route) navigate(notification.route)
+                    }}
+                    onDelete={() =>
+                      setPending({
+                        kind: "one",
+                        id: item.id,
+                        title: notification.title,
+                      })
+                    }
+                  />
+                ))}
               </ul>
             )}
           </div>
+          {!loading && items.length > 0 && (
+            <div className="border-t border-line p-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="subtle-danger"
+                className="w-full"
+                onClick={() => setPending({ kind: "all" })}
+              >
+                {t("notifications.clearAll")}
+              </Button>
+            </div>
+          )}
+          <ConfirmDialog
+            open={pending !== null}
+            title={
+              pending?.kind === "all"
+                ? t("notifications.clearAllTitle")
+                : t("notifications.deleteTitle")
+            }
+            message={
+              pending?.kind === "all"
+                ? t("notifications.clearAllMessage")
+                : t("notifications.deleteMessage")
+            }
+            loading={busy}
+            onConfirm={() => void confirmDelete()}
+            onClose={() => {
+              if (!busy) setPending(null)
+            }}
+          />
         </div>
       )}
     </div>

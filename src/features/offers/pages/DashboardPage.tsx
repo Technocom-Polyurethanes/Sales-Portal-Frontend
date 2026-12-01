@@ -236,12 +236,12 @@ export default function DashboardPage() {
         ) : (
           <ul className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line-soft bg-surface lg:rounded-t-none lg:border-t-0">
             {documents.slice(0, RECENT_COUNT).map((doc) => (
-              <li key={doc.id} className="px-4 py-3 sm:px-5">
+              <li key={doc.id} className="hover:bg-page px-4 py-3 sm:px-5">
                 <button
                   type="button"
                   aria-label={`${doc.reference}, ${documentType(doc)}, ${doc.customer}, ${t(`offers.status.${doc.status}`)}, ${formatCurrency(doc.total, doc.currency, locale)}, ${formatIsoDay(doc.issueDate, locale)}`}
                   onClick={() => navigate(`/offers/${doc.id}`)}
-                  className={`w-full rounded-lg text-start transition-colors hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${DOCUMENT_COLUMNS}`}
+                  className={`w-full rounded-lg text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${DOCUMENT_COLUMNS}`}
                 >
                   <span className="flex min-w-0 items-start justify-between gap-3">
                     <span className="min-w-0">
