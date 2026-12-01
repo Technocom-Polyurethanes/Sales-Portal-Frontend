@@ -935,6 +935,13 @@
     "markAllRead": "تعليم الكل كمقروء",
     "markRead": "تعليم كمقروء",
     "open": "فتح",
+    "delete": "حذف الإشعار",
+    "deleteItem": "حذف {title}",
+    "deleteTitle": "حذف هذا الإشعار؟",
+    "deleteMessage": "سيتم حذف هذا الإشعار من صندوق الوارد.",
+    "clearAll": "مسح الكل",
+    "clearAllTitle": "مسح كل الإشعارات؟",
+    "clearAllMessage": "سيتم حذف كل الإشعارات من صندوق الوارد.",
     "unread": "{count} غير مقروء",
     "unreadItem": "غير مقروء",
     "toast": {

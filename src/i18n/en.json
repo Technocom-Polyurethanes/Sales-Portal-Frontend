@@ -935,6 +935,13 @@
     "markAllRead": "Mark all read",
     "markRead": "Mark as read",
     "open": "Open",
+    "delete": "Delete notification",
+    "deleteItem": "Delete {title}",
+    "deleteTitle": "Delete this notification?",
+    "deleteMessage": "This notification will be removed from your inbox.",
+    "clearAll": "Clear all",
+    "clearAllTitle": "Clear all notifications?",
+    "clearAllMessage": "All notifications will be removed from your inbox.",
     "unread": "{count} unread",
     "unreadItem": "Unread",
     "toast": {

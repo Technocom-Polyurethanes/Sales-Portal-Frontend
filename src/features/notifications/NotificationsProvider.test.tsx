@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   unreadCount: vi.fn(),
   markRead: vi.fn(),
   markAllRead: vi.fn(),
+  delete: vi.fn(),
+  clearAll: vi.fn(),
   onReady: vi.fn<(listener: () => void) => () => void>(() => () => {}),
   subscribeNotifications: vi.fn<(
     listener: (notification: Notification) => void,
@@ -34,6 +36,8 @@ vi.mock("./api", () => ({
     unreadCount: mocks.unreadCount,
     markRead: mocks.markRead,
     markAllRead: mocks.markAllRead,
+    delete: mocks.delete,
+    clearAll: mocks.clearAll,
   },
 }))
 
@@ -122,6 +126,8 @@ describe("NotificationsProvider", () => {
     mocks.subscribeNotifications.mockReturnValue(() => {})
     mocks.list.mockResolvedValue(page([]))
     mocks.unreadCount.mockResolvedValue({ unreadCount: 0 })
+    mocks.delete.mockResolvedValue(undefined)
+    mocks.clearAll.mockResolvedValue(undefined)
   })
 
   afterEach(async () => {
@@ -192,6 +198,59 @@ describe("NotificationsProvider", () => {
     expect(view!.items.every((item) => item.readAt === null)).toBe(true)
   })
 
+  it("deletes one notification and restores it when the API fails", async () => {
+    mocks.list.mockResolvedValue(
+      page([notification("n1"), notification("n2")], 2),
+    )
+    await renderProvider()
+    await act(async () => view!.deleteNotification("n1"))
+    expect(mocks.delete).toHaveBeenCalledWith("n1")
+    expect(view!.items.map((item) => item.id)).toEqual(["n2"])
+    expect(view!.unreadCount).toBe(1)
+    mocks.delete.mockRejectedValueOnce(new Error("offline"))
+    await act(async () => view!.deleteNotification("n2"))
+    expect(view!.items.map((item) => item.id)).toEqual(["n2"])
+    expect(view!.unreadCount).toBe(1)
+    expect(mocks.notify).toHaveBeenCalledWith(
+      "notifications.writeFailed",
+      "error",
+    )
+  })
+  it("clears the inbox and restores its rows when the API fails", async () => {
+    mocks.list.mockResolvedValue(
+      page([notification("n1"), notification("n2")], 2),
+    )
+    await renderProvider()
+    mocks.clearAll.mockRejectedValueOnce(new Error("offline"))
+    await act(async () => view!.clearAll())
+    expect(view!.items.map((item) => item.id)).toEqual(["n1", "n2"])
+    expect(view!.unreadCount).toBe(2)
+    await act(async () => view!.clearAll())
+    expect(mocks.clearAll).toHaveBeenCalledTimes(2)
+    expect(view!.items).toEqual([])
+    expect(view!.unreadCount).toBe(0)
+  })
+  it("does not let a resync restore rows cleared while it was loading", async () => {
+    mocks.list.mockResolvedValue(page([notification("n1")], 1))
+    await renderProvider()
+    let resolvePage: (value: ReturnType<typeof page>) => void
+    mocks.list.mockReturnValue(
+      new Promise<ReturnType<typeof page>>((resolve) => {
+        resolvePage = resolve
+      }),
+    )
+    const onReady = mocks.onReady.mock.calls[0][0]
+    await act(async () => onReady())
+    await act(async () => {
+      await view!.clearAll()
+    })
+    await act(async () => {
+      resolvePage(page([notification("n1")], 1))
+      await Promise.resolve()
+    })
+    expect(view!.items).toEqual([])
+    expect(view!.unreadCount).toBe(0)
+  })
   it("waits for an in-flight read before resyncing", async () => {
     mocks.list.mockResolvedValue(
       page([notification("n1"), notification("n2")], 2),
