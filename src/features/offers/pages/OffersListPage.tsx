@@ -11,6 +11,7 @@ import { usePermissions } from "../../account/hooks/usePermissions"
 import { offersApi } from "../api"
 import OfferCard from "../components/OfferCard"
 import { useOffers } from "../hooks/useOffers"
+import { useOfferStatusCounts } from "../hooks/useOfferStatusCounts"
 import type { OfferListItem, OfferStatus } from "../types"
 
 /** Twelve cards fill whole rows of the one, two and three column grid. */
@@ -66,10 +67,15 @@ export default function OffersListPage() {
     pageSize: OFFERS_PAGE_SIZE,
   })
 
+  const counts = useOfferStatusCounts(search)
+
   const deletion = useDelete({
     remove: (offer: OfferListItem) => offersApi.delete(offer.id),
     name: (offer: OfferListItem) => offer.reference,
-    onDeleted: refresh,
+    onDeleted: () => {
+      refresh()
+      counts.refresh()
+    },
     message: (name) => t("offers.deleteMessage", { name }),
     success: (name) => t("offers.deleted", { name }),
   })
@@ -116,13 +122,21 @@ export default function OffersListPage() {
             key={option}
             type="button"
             onClick={() => handleStatusChange(option)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
               status === option
                 ? "border-primary bg-primary-soft text-primary"
                 : "border-line bg-surface text-muted hover:text-ink"
             }`}
           >
             {t(`offers.status.${option}`)}
+            <span
+              aria-hidden={!counts.data}
+              className={`inline-block min-w-5 rounded-full px-1.5 py-0.5 text-center text-[11px] tabular-nums ${
+                status === option ? "bg-primary/10" : "bg-surface-soft"
+              }`}
+            >
+              {counts.data ? counts.data[option] : "…"}
+            </span>
           </button>
         ))}
       </div>
