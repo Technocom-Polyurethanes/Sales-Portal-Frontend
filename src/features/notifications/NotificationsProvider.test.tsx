@@ -80,7 +80,11 @@ function notification(id: string, readAt: string | null = null): Notification {
     entityId: "offer-1",
     entityLabel: "Loc/0001-2026/AA",
     meta: {},
-    createdAt: new Date().toISOString(),
+    // Fixed, id-ordered times: n1 is the newest. Wall-clock times make the
+    // newest-first merge order depend on whether two calls land in one millisecond.
+    createdAt: new Date(
+      Date.parse("2026-01-01T00:00:00Z") - Number(id.slice(1)) * 1000,
+    ).toISOString(),
     readAt,
   }
 }

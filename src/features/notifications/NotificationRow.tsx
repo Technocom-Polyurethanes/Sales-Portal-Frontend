@@ -40,7 +40,7 @@ export default function NotificationRow({
         >
           {title}
         </span>
-        <span className="mt-0.5 block break-words text-xs text-muted">
+        <span className="mt-0.5 block wrap-break-words text-xs text-muted">
           {description}
         </span>
       </span>
