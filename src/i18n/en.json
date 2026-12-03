@@ -67,6 +67,32 @@
     "version": "Version {version}",
     "menu": "Menu"
   },
+  "jobs": {
+    "title": "Background jobs",
+    "active": "{count} running",
+    "empty": "No background jobs yet.",
+    "loading": "Loading jobs…",
+    "loadFailed": "Could not load your background jobs.",
+    "attempt": "Attempt {attempt} of {max}",
+    "cancel": "Cancel job",
+    "cancelling": "Cancelling…",
+    "cancelRequested": "Cancellation requested.",
+    "retry": "Retry",
+    "retryStarted": "The job was queued again.",
+    "actionFailed": "The job action failed.",
+    "types": {
+      "importCommit": "Import data"
+    },
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "retrying": "Retrying",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "interrupted": "Interrupted"
+    }
+  },
   "nav": {
     "home": "Home",
     "offers": "Offers",
@@ -485,6 +511,14 @@
       "update": "Updates",
       "unchanged": "Unchanged",
       "error": "Errors"
+    },
+    "job": {
+      "title": "Import job",
+      "runningHint": "Your import is running in the background. You can leave this page.",
+      "failedHint": "The import failed and nothing was saved. Retry it, or start over with the file.",
+      "cancelledHint": "The import was cancelled and nothing was saved.",
+      "cancel": "Cancel import",
+      "retry": "Retry import"
     },
     "result": {
       "title": "Import complete",
@@ -1002,6 +1036,18 @@
       "importCommitted": {
         "title": "Import completed",
         "description": "{actorName} imported {customers} customers, {materials} materials and {banks} bank accounts."
+      },
+      "jobSucceeded": {
+        "title": "Background job finished",
+        "description": "{job} finished successfully."
+      },
+      "jobFailed": {
+        "title": "Background job failed",
+        "description": "{job} failed. You can retry it from the jobs menu."
+      },
+      "jobCancelled": {
+        "title": "Background job cancelled",
+        "description": "{job} was cancelled."
       },
       "userCreated": {
         "title": "New user",

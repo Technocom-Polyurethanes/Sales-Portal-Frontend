@@ -281,6 +281,7 @@ export default function BuilderWorkspace({
     try {
       saved = await offersApi.create(
         draftToPayload(draft, { version, parentOfferId }),
+        draft.idempotencyKey,
       )
     } catch (e) {
       setError(apiMessage(e, t("common.somethingWrong")))

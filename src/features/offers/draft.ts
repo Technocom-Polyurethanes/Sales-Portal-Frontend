@@ -86,6 +86,7 @@ export function createEmptyDraft(
     paymentTermsText: "",
     notes: "",
     documentLanguage: "en",
+    idempotencyKey: draftId("idem"),
     ...overrides,
   } as OfferDraft
 }
@@ -325,5 +326,6 @@ export function offerToDraft(
     paymentTermsText: offer.paymentTermsText ?? "",
     notes: offer.notes,
     documentLanguage: offer.documentLanguage,
+    idempotencyKey: draftId("idem"),
   }
 }

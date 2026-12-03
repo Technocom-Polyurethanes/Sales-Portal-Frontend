@@ -9,6 +9,7 @@ import { downloadCsv, errorsCsv } from "../../../lib/import/csv"
 import { IMPORT_COLUMNS } from "../../../lib/import/columns"
 import FileDropzone from "../components/FileDropzone"
 import HistoryTable from "../components/HistoryTable"
+import ImportJobCard from "../components/ImportJobCard"
 import PreviewTable from "../components/PreviewTable"
 import ResultSummary from "../components/ResultSummary"
 import SourcePicker from "../components/SourcePicker"
@@ -175,6 +176,16 @@ export default function ImportPage() {
 
           {flow.step === 3 && flow.result && (
             <ResultSummary result={flow.result} onRestart={flow.reset} />
+          )}
+
+          {flow.step === 3 && flow.job && (
+            <ImportJobCard
+              job={flow.job}
+              busy={flow.busy === "job"}
+              onCancel={flow.cancelJob}
+              onRetry={flow.retryJob}
+              onRestart={flow.reset}
+            />
           )}
         </Card>
 

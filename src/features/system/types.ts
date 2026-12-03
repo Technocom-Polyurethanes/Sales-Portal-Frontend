@@ -48,6 +48,14 @@ export type SystemJob = {
   nextRunAt?: string | null
 }
 
+export type SystemQueue = {
+  queued?: number
+  running?: number
+  retrying?: number
+  failed?: number
+  succeeded?: number
+}
+
 export type SystemSecurity = {
   failedSignIns24h?: number
   lastFailedSignInAt?: string | null
@@ -76,6 +84,7 @@ export type SystemStatus = {
   realtime?: SystemRealtime
   audit?: SystemAudit
   jobs?: SystemJob[]
+  queue?: SystemQueue
   security?: SystemSecurity
   data?: SystemData
 }

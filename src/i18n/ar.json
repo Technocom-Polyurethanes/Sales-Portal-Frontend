@@ -67,6 +67,32 @@
     "version": "الإصدار {version}",
     "menu": "القائمة"
   },
+  "jobs": {
+    "title": "المهام الخلفية",
+    "active": "{count} قيد التشغيل",
+    "empty": "لا توجد مهام خلفية بعد.",
+    "loading": "جارٍ تحميل المهام…",
+    "loadFailed": "تعذّر تحميل المهام الخلفية.",
+    "attempt": "المحاولة {attempt} من {max}",
+    "cancel": "إلغاء المهمة",
+    "cancelling": "جارٍ الإلغاء…",
+    "cancelRequested": "تم طلب الإلغاء.",
+    "retry": "إعادة المحاولة",
+    "retryStarted": "أُعيدت المهمة إلى قائمة الانتظار.",
+    "actionFailed": "تعذّر تنفيذ إجراء المهمة.",
+    "types": {
+      "importCommit": "استيراد البيانات"
+    },
+    "status": {
+      "queued": "في الانتظار",
+      "running": "قيد التشغيل",
+      "retrying": "إعادة المحاولة",
+      "succeeded": "تمت",
+      "failed": "فشلت",
+      "cancelled": "ملغاة",
+      "interrupted": "متوقفة"
+    }
+  },
   "nav": {
     "home": "الرئيسية",
     "offers": "عروض الأسعار",
@@ -485,6 +511,14 @@
       "update": "تحديثات",
       "unchanged": "دون تغيير",
       "error": "أخطاء"
+    },
+    "job": {
+      "title": "مهمة الاستيراد",
+      "runningHint": "جارٍ تنفيذ الاستيراد في الخلفية. يمكنك مغادرة هذه الصفحة.",
+      "failedHint": "فشل الاستيراد ولم يُحفظ شيء. أعد المحاولة أو ابدأ من جديد بالملف.",
+      "cancelledHint": "أُلغي الاستيراد ولم يُحفظ شيء.",
+      "cancel": "إلغاء الاستيراد",
+      "retry": "إعادة محاولة الاستيراد"
     },
     "result": {
       "title": "اكتمل الاستيراد",
@@ -1002,6 +1036,18 @@
       "importCommitted": {
         "title": "اكتمل الاستيراد",
         "description": "استورد {actorName} {customers} عميلًا و{materials} خامة و{banks} حسابًا بنكيًا."
+      },
+      "jobSucceeded": {
+        "title": "اكتملت المهمة الخلفية",
+        "description": "اكتملت {job} بنجاح."
+      },
+      "jobFailed": {
+        "title": "فشلت المهمة الخلفية",
+        "description": "فشلت {job}. يمكنك إعادة المحاولة من قائمة المهام."
+      },
+      "jobCancelled": {
+        "title": "أُلغيت المهمة الخلفية",
+        "description": "أُلغيت {job}."
       },
       "userCreated": {
         "title": "مستخدم جديد",

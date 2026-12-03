@@ -41,6 +41,14 @@ import {
 
 import { commit, history, preview, template } from "./import"
 
+import {
+  cancelJob,
+  getJob,
+  listJobs,
+  queueImportCommit,
+  retryJob,
+} from "./jobs"
+
 import { userRoutes } from "./users"
 
 import { auditRoutes } from "./audit"
@@ -166,7 +174,10 @@ const routes: Route[] = [
 
     segments: ["import", ":id", "commit"],
 
-    handle: ({ params }) => commit(params[0]),
+    handle: ({ params, query }) =>
+      query.async === true
+        ? queueImportCommit(params[0])
+        : commit(params[0]),
   },
 
   {
@@ -176,6 +187,38 @@ const routes: Route[] = [
 
     handle: ({ query }) =>
       history(Number(query.page ?? 1), Number(query.pageSize ?? 10)),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["jobs"],
+
+    handle: ({ query }) => listJobs(Number(query.limit ?? 20)),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["jobs", ":id"],
+
+    handle: ({ params }) => getJob(params[0]),
+  },
+
+  {
+    method: "POST",
+
+    segments: ["jobs", ":id", "cancel"],
+
+    handle: ({ params }) => cancelJob(params[0]),
+  },
+
+  {
+    method: "POST",
+
+    segments: ["jobs", ":id", "retry"],
+
+    handle: ({ params }) => retryJob(params[0]),
   },
 
   {
