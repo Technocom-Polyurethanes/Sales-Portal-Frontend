@@ -192,6 +192,7 @@
       "saveIssue": "Save & issue offer",
       "issued": "Offer issued",
       "issueFailed": "Saved as a draft, but it could not be issued. Open the offer and change its status.",
+      "saveUnconfirmed": "We couldn't confirm that the offer was saved. Your draft is kept here. Press save again; it won't create a duplicate.",
       "pdfLanguage": "PDF language:",
       "draftSaved": "Draft saved",
       "chooseCustomer": "Please choose a customer",

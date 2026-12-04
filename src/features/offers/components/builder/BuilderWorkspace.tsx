@@ -16,6 +16,7 @@ import { buildDocumentData } from "../../document"
 import { createEmptyDraft, draftToPayload } from "../../draft"
 import { builderDraftKey } from "../../draftStorage"
 import { useOfferBuilder } from "../../hooks/useOfferBuilder"
+import { isUnconfirmedSave } from "../../saveError"
 import type { AccountUser } from "../../../account/api"
 import type { PaymentTerm } from "../../../settings/types"
 import type { BuilderCatalog } from "../../hooks/useBuilderCatalog"
@@ -284,7 +285,12 @@ export default function BuilderWorkspace({
         draft.idempotencyKey,
       )
     } catch (e) {
-      setError(apiMessage(e, t("common.somethingWrong")))
+      // The draft stays in storage and keeps its Idempotency-Key, so saving again is safe.
+      setError(
+        isUnconfirmedSave(e)
+          ? t("offers.builder.saveUnconfirmed")
+          : apiMessage(e, t("common.somethingWrong")),
+      )
       setSaving(null)
       return
     }
