@@ -182,6 +182,7 @@ export default function ImportPage() {
             <ImportJobCard
               job={flow.job}
               busy={flow.busy === "job"}
+              unreachable={flow.unreachable}
               onCancel={flow.cancelJob}
               onRetry={flow.retryJob}
               onRestart={flow.reset}

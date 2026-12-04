@@ -51,6 +51,29 @@ export type JobAccepted = {
   statusUrl: string
 }
 
+/**
+ * A stand-in for a job the server accepted but whose status could not be read yet
+ * (for example the connection dropped right after the 202). Polling replaces it.
+ */
+export function pendingJob(accepted: JobAccepted, type: string): Job {
+  const now = new Date().toISOString()
+  return {
+    id: accepted.jobId,
+    type,
+    status: accepted.status,
+    progressPercent: 0,
+    attempt: 0,
+    maxAttempts: 0,
+    resumable: false,
+    cancelRequested: false,
+    canCancel: false,
+    canRetry: false,
+    createdAt: now,
+    queuedAt: now,
+    nextAttemptAt: now,
+  }
+}
+
 export type ImportCommitResult = {
   importId: string
   created: number

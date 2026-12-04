@@ -6,6 +6,7 @@ import { jobsApi } from "../../jobs/api"
 import {
   isImportCommitResult,
   isTerminalJob,
+  pendingJob,
   type Job,
 } from "../../jobs/types"
 import { importApi } from "../api"
@@ -20,6 +21,8 @@ export function useImportFlow() {
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [result, setResult] = useState<ImportResult | null>(null)
   const [job, setJob] = useState<Job | null>(null)
+  // True while status refreshes fail; the job itself may be running fine on the server.
+  const [unreachable, setUnreachable] = useState(false)
   const [busy, setBusy] = useState<
     "template" | "preview" | "commit" | "job" | null
   >(null)
@@ -82,7 +85,15 @@ export function useImportFlow() {
     try {
       const response = await importApi.commit(preview.importId, true)
       if ("jobId" in response) {
-        setJob(await jobsApi.get(response.jobId))
+        try {
+          setJob(await jobsApi.get(response.jobId))
+        } catch {
+          // The server accepted the job but we could not read it yet. Track it by id
+          // and keep polling instead of showing an error the user might answer by
+          // committing a second time.
+          setJob(pendingJob(response, "import.commit"))
+          setUnreachable(true)
+        }
       } else {
         setResult(response)
       }
@@ -98,9 +109,12 @@ export function useImportFlow() {
     if (!job || isTerminalJob(job)) return
     const timer = setInterval(async () => {
       try {
-        setJob(await jobsApi.get(job.id))
+        const next = await jobsApi.get(job.id)
+        setUnreachable(false)
+        setJob(next)
       } catch {
-        // Keep polling: a dropped refresh must not stop the progress display.
+        // Keep polling and say so: a dropped refresh is not a failed job.
+        setUnreachable(true)
       }
     }, 2_000)
     return () => clearInterval(timer)
@@ -155,6 +169,7 @@ export function useImportFlow() {
     setPreview(null)
     setResult(null)
     setJob(null)
+    setUnreachable(false)
     setFileName("")
     setError(null)
     setProgress(null)
@@ -166,6 +181,7 @@ export function useImportFlow() {
     preview,
     result,
     job,
+    unreachable,
     busy,
     error,
     fileName,

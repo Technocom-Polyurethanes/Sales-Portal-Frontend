@@ -515,6 +515,7 @@
     "job": {
       "title": "Import job",
       "runningHint": "Your import is running in the background. You can leave this page.",
+      "unreachable": "Can't reach the server right now. Your import may still be running, and we'll keep trying.",
       "failedHint": "The import failed and nothing was saved. Retry it, or start over with the file.",
       "cancelledHint": "The import was cancelled and nothing was saved.",
       "cancel": "Cancel import",

@@ -29,6 +29,8 @@ const TONES: Record<JobStatus, BadgeVariant> = {
 export type ImportJobCardProps = {
   job: Job
   busy: boolean
+  /** Status refreshes are failing; the job may still be running. */
+  unreachable?: boolean
   onCancel: () => void
   onRetry: () => void
   onRestart: () => void
@@ -38,6 +40,7 @@ export type ImportJobCardProps = {
 export default function ImportJobCard({
   job,
   busy,
+  unreachable = false,
   onCancel,
   onRetry,
   onRestart,
@@ -74,6 +77,12 @@ export default function ImportJobCard({
             </div>
             <span className="text-xs text-muted">{job.progressPercent}%</span>
           </div>
+        )}
+
+        {active && unreachable && (
+          <p className="rounded-md border border-line bg-line-soft px-4 py-3 text-sm text-muted">
+            {t("import.job.unreachable")}
+          </p>
         )}
 
         {job.status === "Failed" && (
