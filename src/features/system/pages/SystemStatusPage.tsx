@@ -162,7 +162,12 @@ export default function SystemStatusPage() {
           <AuditCard audit={data.audit} now={now} locale={locale} />
         </div>
         <div className={`${TILE} sm:col-span-2 lg:col-span-12`}>
-          <JobsCard jobs={data.jobs} now={now} locale={locale} />
+          <JobsCard
+            jobs={data.jobs}
+            queue={data.queue}
+            now={now}
+            locale={locale}
+          />
         </div>
         <div className={`${TILE} lg:col-span-5`}>
           <RealtimeCard realtime={data.realtime} locale={locale} />

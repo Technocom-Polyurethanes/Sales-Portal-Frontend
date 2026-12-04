@@ -764,6 +764,13 @@
       "users": "Active users",
       "jobs": "Background jobs"
     },
+    "queue": {
+      "title": "Job queue",
+      "queued": "Waiting",
+      "running": "Running now",
+      "retrying": "Waiting to retry",
+      "failed": "Failed"
+    },
     "results": {
       "success": "Success",
       "failure": "Failure"

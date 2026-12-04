@@ -79,4 +79,64 @@ describe("JobsCard", () => {
     act(() => root.unmount())
     container.remove()
   })
+
+  it("shows the job queue counts and marks failed jobs", () => {
+    const container = document.createElement("div")
+    document.body.appendChild(container)
+    const root = createRoot(container)
+
+    act(() => {
+      root.render(
+        <I18nProvider>
+          <JobsCard
+            jobs={[]}
+            queue={{ queued: 3, running: 1, retrying: 2, failed: 4 }}
+            now={Date.parse("2026-11-28T10:00:00.000Z")}
+            locale="en-US"
+          />
+        </I18nProvider>,
+      )
+    })
+
+    const queue = container.querySelector('dl[aria-label="Job queue"]')
+    expect(queue).not.toBeNull()
+    const rows = [...(queue?.querySelectorAll("div") ?? [])].map((row) =>
+      row.textContent?.replace(/\s+/g, " ").trim(),
+    )
+    expect(rows).toEqual([
+      "Waiting3",
+      "Running now1",
+      "Waiting to retry2",
+      "Failed4",
+    ])
+    const failed = queue?.querySelectorAll("dd")[3]?.querySelector("span")
+    expect(failed?.className).toContain("text-danger")
+
+    act(() => root.unmount())
+    container.remove()
+  })
+
+  it("still renders when the backend sends no queue", () => {
+    const container = document.createElement("div")
+    document.body.appendChild(container)
+    const root = createRoot(container)
+
+    act(() => {
+      root.render(
+        <I18nProvider>
+          <JobsCard
+            jobs={[{ name: "audit-writer", result: "success" }]}
+            now={Date.parse("2026-11-28T10:00:00.000Z")}
+            locale="en-US"
+          />
+        </I18nProvider>,
+      )
+    })
+
+    expect(container.querySelector("dl")).toBeNull()
+    expect(container.textContent).toContain("audit-writer")
+
+    act(() => root.unmount())
+    container.remove()
+  })
 })
