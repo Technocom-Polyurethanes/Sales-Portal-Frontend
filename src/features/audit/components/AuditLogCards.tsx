@@ -60,6 +60,9 @@ export default function AuditLogCards({
                   <AuditCategoryIcon row={row} />
                   <div className="min-w-0 flex-1">
                     <AuditEvent row={row} />
+                    {row.description && (
+                      <p className="mt-1 text-xs text-muted line-clamp-2">{row.description}</p>
+                    )}
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       <AuditWhen row={row} now={now} locale={locale} />
                       <span className="min-w-0 truncate">

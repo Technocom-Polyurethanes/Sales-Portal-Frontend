@@ -51,10 +51,15 @@ export default function AuditLogRow({
           <AuditActor row={row} />
         </td>
         <td className={`${cell} wrap-anywhere`}>
-          <span className="flex items-center gap-3">
-            <AuditCategoryIcon row={row} />
-            <AuditEvent row={row} />
-          </span>
+          <div className="flex flex-col gap-1">
+            <span className="flex items-center gap-3">
+              <AuditCategoryIcon row={row} />
+              <AuditEvent row={row} />
+            </span>
+            {row.description && (
+              <p className="text-xs text-muted line-clamp-1">{row.description}</p>
+            )}
+          </div>
         </td>
         <td className={cell}>
           <AuditOutcome row={row} />
