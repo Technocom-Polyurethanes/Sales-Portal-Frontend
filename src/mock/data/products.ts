@@ -3,9 +3,9 @@ import type { Product } from "../../features/products/types"
 export const products: Product[] = [
   {
     id: "prod-1",
-    code: "POL-001",
-    itemCode: "POL-001",
-    erpNextItemCode: "ERP-POL-001",
+    code: "100001",
+    itemCode: "100001",
+    erpNextItemCode: "ERP-100001",
     name: "DALTORIM EG 26200 - D",
     category: "Polyol",
     defaultPackageTypeId: "drum",
@@ -15,7 +15,8 @@ export const products: Product[] = [
   },
   {
     id: "prod-2",
-    code: "ISO-001",
+    code: "100002",
+    itemCode: "100002",
     name: "SUPRASEC 5005T",
     category: "Iso",
     defaultPackageTypeId: "drum",
@@ -24,7 +25,8 @@ export const products: Product[] = [
   },
   {
     id: "prod-3",
-    code: "SYS-001",
+    code: "100003",
+    itemCode: "100003",
     name: "Rigid Foam System",
     category: "System",
     defaultPackageTypeId: "drum",
@@ -33,7 +35,8 @@ export const products: Product[] = [
   },
   {
     id: "prod-4",
-    code: "POL-002",
+    code: "100004",
+    itemCode: "100004",
     name: "DALTORIM EG 26200 - B",
     category: "Polyol",
     defaultPackageTypeId: "drum",
@@ -42,7 +45,8 @@ export const products: Product[] = [
   },
   {
     id: "prod-5",
-    code: "ADD-001",
+    code: "100005",
+    itemCode: "100005",
     name: "Catalyst Additive T-4",
     category: "Additive",
     defaultPackageTypeId: "pail",

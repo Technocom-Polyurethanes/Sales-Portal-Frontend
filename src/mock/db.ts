@@ -144,3 +144,25 @@ export function nextCustomerSequence(): number {
 export function buildNextCustomerCode(): string {
   return String(nextCustomerSequence())
 }
+
+/** Extracts the numeric sequence from a product code like "100001". */
+function productSequence(code: string): number | null {
+  const match = code.match(/^(\d+)$/)
+  return match ? Number.parseInt(match[1], 10) : null
+}
+
+/** The next available product code sequence (e.g., 100005).
+ * Follows the same logic as customers/offers: finds the max sequence from existing
+ * product codes and returns max + 1. */
+export function nextProductSequence(): number {
+  const sequences = db.products
+    .map((p) => productSequence(p.code ?? p.itemCode ?? ""))
+    .filter((n): n is number => n !== null)
+
+  return sequences.length > 0 ? Math.max(...sequences) + 1 : 100001
+}
+
+/** Builds the next product code (e.g., "100005"). */
+export function buildNextProductCode(): string {
+  return String(nextProductSequence())
+}
