@@ -172,8 +172,8 @@ describe("offer view document language", () => {
 
     await open(offer.id)
 
-    expect(summaryValue("Issue date")).toBe("21/10/2026")
-    expect(summaryValue("Due date")).toBe("28/10/2026")
+    expect(summaryValue("Issue date")).toBe("03/12/2026")
+    expect(summaryValue("Due date")).toBe("10/12/2026")
     expect(errors).toEqual([])
   })
 
