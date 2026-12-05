@@ -7,7 +7,7 @@ import Badge from "../../../components/ui/Badge"
 import Button from "../../../components/ui/Button"
 import Card from "../../../components/ui/Card"
 import type { Column } from "../../../components/ui/DataTable"
-import Icon, { type IconName } from "../../../components/ui/Icon"
+import Icon from "../../../components/ui/Icon"
 import TableSkeleton from "../../../components/ui/TableSkeleton"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import { formatIsoDay } from "../../../lib/formatters/date"
@@ -17,6 +17,8 @@ import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 import type { OfferListItem } from "../../offers/types"
 import { usePermissions } from "../../account/hooks/usePermissions"
 import { customersApi } from "../api"
+import CustomerDialog from "../components/CustomerDialog"
+import type { Customer } from "../types"
 
 export default function CustomerHistoryPage() {
   const { t, language } = useTranslation()
@@ -24,10 +26,12 @@ export default function CustomerHistoryPage() {
   const { can } = usePermissions()
   const { id = "" } = useParams()
   const [page, setPage] = useState(1)
+  const [dialogOpen, setDialogOpen] = useState(false)
   const {
     data: customer,
     loading,
     error,
+    refresh,
   } = useAsyncData(() => customersApi.get(id), [id], {
     live: ["customers"],
   })
@@ -40,6 +44,15 @@ export default function CustomerHistoryPage() {
     live: ["offers", "customers"],
   })
 
+  const handleClose = () => {
+    setDialogOpen(false)
+  }
+
+  const handleSaved = () => {
+    refresh()
+    setDialogOpen(false)
+  }
+
   const locale = localeForLanguage(language)
   const columns = useMemo<Column<OfferListItem>[]>(
     () => [
@@ -47,9 +60,7 @@ export default function CustomerHistoryPage() {
         key: "reference",
         header: t("offers.list.reference"),
         render: (offer) => (
-          <span dir="ltr" className="font-medium text-primary">
-            {offer.reference}
-          </span>
+          <span dir="ltr" className="font-medium text-ink">{offer.reference}</span>
         ),
       },
       {
@@ -111,6 +122,12 @@ export default function CustomerHistoryPage() {
     )
   }
 
+  const totalValue = customer.totalValue ?? 0
+  const offersCount = customer.offersCount ?? 0
+  const lastOfferDate = customer.lastOfferDate
+    ? formatIsoDay(customer.lastOfferDate, locale)
+    : "—"
+
   return (
     <>
       <PageHeader
@@ -126,7 +143,7 @@ export default function CustomerHistoryPage() {
               <Button
                 variant="secondary"
                 icon={<Icon name="edit" size={16} />}
-                onClick={() => navigate(`/customers/${customer.id}/edit`)}
+                onClick={() => setDialogOpen(true)}
               >
                 {t("common.edit")}
               </Button>
@@ -135,7 +152,7 @@ export default function CustomerHistoryPage() {
               <Button
                 variant="primary"
                 icon={<Icon name="plus" size={18} />}
-                onClick={() => navigate("/offers/new")}
+                onClick={() => navigate(`/offers/new?customerId=${customer.id}`)}
               >
                 {t("customers.newOffer")}
               </Button>
@@ -143,33 +160,42 @@ export default function CustomerHistoryPage() {
           </div>
         }
       />
+      {dialogOpen && customer && (
+        <CustomerDialog
+          key={customer.id}
+          open
+          customer={customer}
+          onClose={handleClose}
+          onSaved={handleSaved}
+        />
+      )}
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-3">
+      <div className="mb-6 grid gap-4 lg:grid-cols-12">
         <StatCard
           label={t("customers.offers")}
-          value={String(customer.offersCount ?? 0)}
+          value={String(offersCount)}
           icon="offers"
-          iconColor="text-blue-600"
-          bgColor="bg-blue-50"
+          isPrimary={false}
+          colSpan="lg:col-span-4"
         />
         <StatCard
           label={t("customers.totalValue")}
-          value={formatCurrency(customer.totalValue ?? 0, "EGP", locale)}
+          value={formatCurrency(totalValue, "EGP", locale)}
           icon="bank"
-          iconColor="text-emerald-600"
-          bgColor="bg-emerald-50"
+          isPrimary={true}
+          colSpan="lg:col-span-4"
         />
         <StatCard
           label={t("customers.lastOffer")}
-          value={customer.lastOfferDate ? formatIsoDay(customer.lastOfferDate, locale) : "—"}
+          value={lastOfferDate}
           icon="calendar"
-          iconColor="text-amber-600"
-          bgColor="bg-amber-50"
+          isPrimary={false}
+          colSpan="lg:col-span-4"
         />
       </div>
 
-      <Card className="mb-6 text-sm">
-        <h3 className="mb-3 text-sm font-semibold text-ink flex items-center gap-2">
+      <Card className="mb-6">
+        <h3 className="mb-4 text-sm font-semibold text-ink flex items-center gap-2">
           <Icon name="help" size={16} className="text-muted" />
           {t("customers.details")}
         </h3>
@@ -220,23 +246,25 @@ function StatCard({
   label,
   value,
   icon,
-  iconColor,
-  bgColor,
+  isPrimary,
+  colSpan = "lg:col-span-4",
 }: {
   label: string
   value: string
-  icon: IconName
-  iconColor: string
-  bgColor: string
+  icon: "offers" | "bank" | "calendar"
+  isPrimary: boolean
+  colSpan?: string
 }) {
   return (
-    <Card className="flex items-center gap-4 p-4 hover:shadow-md transition-shadow">
-      <div className={`flex-shrink-0 w-12 h-12 rounded-xl items-center justify-center ${bgColor} ${iconColor}`}>
+    <Card className={`${colSpan} flex items-start gap-4 p-4 ${isPrimary ? "bg-primary-soft" : ""}`}>
+      <div className="flex-shrink-0 w-12 h-12 rounded-xl items-center justify-center bg-surface-soft text-muted">
         <Icon name={icon} size={20} />
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-muted truncate">{label}</p>
-        <p className="mt-0.5 text-xl font-semibold text-ink truncate">{value}</p>
+        <p className="text-xs font-medium text-muted truncate">{label}</p>
+        <p className="mt-1 text-xl font-semibold text-ink truncate">
+          {isPrimary ? <span className="text-accent">{value}</span> : value}
+        </p>
       </div>
     </Card>
   )
@@ -245,8 +273,8 @@ function StatCard({
 function Detail({ label, value }: { label: string; value?: string }) {
   return (
     <div>
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-0.5 text-ink">{value || "—"}</p>
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className="mt-1 text-sm text-ink tabular-nums">{value || "—"}</p>
     </div>
   )
 }
