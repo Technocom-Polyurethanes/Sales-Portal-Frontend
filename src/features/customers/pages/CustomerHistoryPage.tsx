@@ -59,15 +59,19 @@ export default function CustomerHistoryPage() {
       {
         key: "reference",
         header: t("offers.list.reference"),
+        width: 180,
         render: (offer) => (
-          <span dir="ltr" className="font-medium text-ink">{offer.reference}</span>
+          <span dir="ltr" className="font-mono text-sm font-medium text-ink tabular-nums">
+            {offer.reference}
+          </span>
         ),
       },
       {
         key: "issueDate",
         header: t("offers.list.issueDate"),
+        width: 130,
         render: (offer) => (
-          <span className="text-muted" dir="ltr">
+          <span className="text-muted tabular-nums" dir="ltr">
             {formatIsoDay(offer.issueDate, locale)}
           </span>
         ),
@@ -76,8 +80,9 @@ export default function CustomerHistoryPage() {
         key: "total",
         header: t("offers.list.total"),
         align: "end",
+        width: 160,
         render: (offer) => (
-          <span className="font-medium text-ink">
+          <span className="font-mono text-sm font-medium text-ink tabular-nums">
             {formatCurrency(offer.total, offer.currency, locale)}
           </span>
         ),
@@ -85,8 +90,9 @@ export default function CustomerHistoryPage() {
       {
         key: "status",
         header: t("common.status"),
+        width: 120,
         render: (offer) => (
-          <Badge variant={offer.status}>
+          <Badge variant={offer.status} className="text-xs">
             {t(`offers.status.${offer.status}`)}
           </Badge>
         ),
@@ -110,11 +116,7 @@ export default function CustomerHistoryPage() {
         <PageHeader title={t("customers.title")} />
         <div className="rounded-lg border border-line bg-surface px-5 py-10 text-center">
           <p className="text-sm text-muted">{t("customers.notFound")}</p>
-          <Button
-            variant="secondary"
-            className="mt-4"
-            onClick={() => navigate("/customers")}
-          >
+          <Button variant="secondary" className="mt-4" onClick={() => navigate("/customers")}>
             {t("customers.backToCustomers")}
           </Button>
         </div>
@@ -140,11 +142,7 @@ export default function CustomerHistoryPage() {
               {t("customers.backToCustomers")}
             </Button>
             {can("catalog.edit") && (
-              <Button
-                variant="secondary"
-                icon={<Icon name="edit" size={16} />}
-                onClick={() => setDialogOpen(true)}
-              >
+              <Button variant="secondary" icon={<Icon name="edit" size={16} />} onClick={() => setDialogOpen(true)}>
                 {t("common.edit")}
               </Button>
             )}
@@ -161,70 +159,58 @@ export default function CustomerHistoryPage() {
         }
       />
       {dialogOpen && customer && (
-        <CustomerDialog
-          key={customer.id}
-          open
-          customer={customer}
-          onClose={handleClose}
-          onSaved={handleSaved}
-        />
+        <CustomerDialog key={customer.id} open customer={customer} onClose={handleClose} onSaved={handleSaved} />
       )}
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-12">
-        <StatCard
-          label={t("customers.offers")}
-          value={String(offersCount)}
-          icon="offers"
-          isPrimary={false}
-          colSpan="lg:col-span-4"
-        />
-        <StatCard
-          label={t("customers.totalValue")}
-          value={formatCurrency(totalValue, "EGP", locale)}
-          icon="bank"
-          isPrimary={true}
-          colSpan="lg:col-span-4"
-        />
-        <StatCard
-          label={t("customers.lastOffer")}
-          value={lastOfferDate}
-          icon="calendar"
-          isPrimary={false}
-          colSpan="lg:col-span-4"
-        />
+      {/* Key Metrics */}
+      <div className="mb-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-3">
+        <MetricCard label={t("customers.offers")} value={String(offersCount)} icon="offers" />
+        <MetricCard label={t("customers.totalValue")} value={formatCurrency(totalValue, "EGP", locale)} icon="bank" isPrimary />
+        <MetricCard label={t("customers.lastOffer")} value={lastOfferDate} icon="calendar" />
       </div>
 
+      {/* Customer Details */}
       <Card className="mb-6">
-        <h3 className="mb-4 text-sm font-semibold text-ink flex items-center gap-2">
-          <Icon name="help" size={16} className="text-muted" />
-          {t("customers.details")}
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Detail label={t("customers.code")} value={customer.customerCode ?? customer.code} />
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+            <Icon name="info" size={16} className="text-muted" />
+            {t("customers.details")}
+          </h3>
           {customer.erpNextId && (
-            <Detail label={t("customers.erpNextId")} value={customer.erpNextId} />
+            <span className="font-mono text-xs text-muted px-2 py-1 rounded bg-surface-soft">
+              ERP: {customer.erpNextId}
+            </span>
           )}
+        </div>
+        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Detail label={t("customers.code")} value={customer.customerCode ?? customer.code} monospace />
           <Detail label={t("customers.contact")} value={customer.contactPerson} />
           <Detail label={t("customers.email")} value={customer.email} />
           <Detail label={t("customers.phone")} value={customer.phone} />
           <Detail label={t("customers.cityEn")} value={customer.city} />
           <Detail label={t("customers.cityAr")} value={customer.cityAr} />
-          {customer.taxId && <Detail label={t("customers.taxId")} value={customer.taxId} />}
-          <div className="sm:col-span-2 lg:col-span-3">
+          {customer.taxId && <Detail label={t("customers.taxId")} value={customer.taxId} monospace />}
+          <div className="sm:col-span-2 lg:col-span-4">
             <Detail label={t("customers.address")} value={customer.address} />
           </div>
           {customer.addressAr && (
-            <div className="sm:col-span-2 lg:col-span-3">
+            <div className="sm:col-span-2 lg:col-span-4">
               <Detail label={t("customers.addressAr")} value={customer.addressAr} />
             </div>
           )}
-        </div>
+        </dl>
       </Card>
 
-      <h2 className="mb-3 text-sm font-semibold text-ink flex items-center gap-2">
-        <Icon name="clock" size={16} className="text-muted" />
-        {t("customers.history")}
-      </h2>
+      {/* Offer History */}
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
+          <Icon name="clock" size={16} className="text-muted" />
+          {t("customers.history")}
+        </h2>
+        <span className="font-mono text-xs text-muted">
+          {offers?.totalItems ?? 0} {t("customers.offers").toLowerCase()}
+        </span>
+      </div>
       <PagedTable
         data={offers}
         loading={offersLoading}
@@ -242,27 +228,25 @@ export default function CustomerHistoryPage() {
   )
 }
 
-function StatCard({
+function MetricCard({
   label,
   value,
   icon,
-  isPrimary,
-  colSpan = "lg:col-span-4",
+  isPrimary = false,
 }: {
   label: string
   value: string
   icon: "offers" | "bank" | "calendar"
-  isPrimary: boolean
-  colSpan?: string
+  isPrimary?: boolean
 }) {
   return (
-    <Card className={`${colSpan} flex items-start gap-4 p-4 ${isPrimary ? "bg-primary-soft" : ""}`}>
-      <div className="flex-shrink-0 w-12 h-12 rounded-xl items-center justify-center bg-surface-soft text-muted">
-        <Icon name={icon} size={20} />
+    <Card className={`flex items-center gap-4 p-4 ${isPrimary ? "bg-primary-soft border-primary" : ""}`}>
+      <div className="flex-shrink-0 w-10 h-10 rounded-lg items-center justify-center bg-surface-soft text-muted">
+        <Icon name={icon} size={18} />
       </div>
       <div className="min-w-0">
         <p className="text-xs font-medium text-muted truncate">{label}</p>
-        <p className="mt-1 text-xl font-semibold text-ink truncate">
+        <p className="mt-0.5 text-lg font-semibold text-ink truncate tabular-nums">
           {isPrimary ? <span className="text-accent">{value}</span> : value}
         </p>
       </div>
@@ -270,11 +254,21 @@ function StatCard({
   )
 }
 
-function Detail({ label, value }: { label: string; value?: string }) {
+function Detail({
+  label,
+  value,
+  monospace = false,
+}: {
+  label: string
+  value?: string
+  monospace?: boolean
+}) {
   return (
     <div>
-      <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="mt-1 text-sm text-ink tabular-nums">{value || "—"}</p>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
+      <dd className="mt-0.5 text-sm text-ink tabular-nums" style={monospace ? { fontFamily: "var(--font-mono)" } : undefined}>
+        {value || "—"}
+      </dd>
     </div>
   )
 }

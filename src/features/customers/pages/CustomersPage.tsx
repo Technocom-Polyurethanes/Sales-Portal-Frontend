@@ -58,8 +58,9 @@ export default function CustomersPage() {
       {
         key: "code",
         header: t("customers.code"),
+        width: 100,
         render: (customer) => (
-          <span dir="ltr" className="text-muted">
+          <span dir="ltr" className="font-mono text-sm text-muted tabular-nums">
             {customer.customerCode ?? customer.code}
           </span>
         ),
@@ -99,16 +100,20 @@ export default function CustomersPage() {
         key: "offers",
         header: t("customers.offers"),
         align: "end",
+        width: 80,
         render: (customer) => (
-          <span className="text-ink">{customer.offersCount ?? 0}</span>
+          <span className="font-mono text-sm text-ink tabular-nums">
+            {customer.offersCount ?? 0}
+          </span>
         ),
       },
       {
         key: "totalValue",
         header: t("customers.totalValue"),
         align: "end",
+        width: 160,
         render: (customer) => (
-          <span className="font-medium text-ink">
+          <span className="font-mono text-sm font-medium text-ink tabular-nums">
             {formatCurrency(customer.totalValue ?? 0, "EGP", locale)}
           </span>
         ),
@@ -117,8 +122,9 @@ export default function CustomersPage() {
         key: "lastOffer",
         header: t("customers.lastOffer"),
         secondary: true,
+        width: 120,
         render: (customer) => (
-          <span className="text-muted" dir="ltr">
+          <span className="text-muted tabular-nums" dir="ltr">
             {customer.lastOfferDate
               ? formatIsoDay(customer.lastOfferDate, locale)
               : "—"}
@@ -129,8 +135,9 @@ export default function CustomersPage() {
         key: "actions",
         header: t("common.actions"),
         align: "end",
+        width: 140,
         render: (customer) => (
-          <div className="flex flex-wrap justify-end gap-1">
+          <div className="flex items-center justify-end gap-2">
             {canEdit && (
               <Button
                 variant="ghost"
@@ -139,24 +146,24 @@ export default function CustomersPage() {
                   event.stopPropagation()
                   openEdit(customer)
                 }}
+                aria-label={t("common.edit", { name: customer.name })}
               >
-                <Icon name="edit" size={15} />
-                {t("common.edit")}
+                <Icon name="edit" size={16} />
               </Button>
             )}
             {canDelete && (
               <Button
-                variant="danger"
+                variant="ghost"
                 size="sm"
+                tone="danger"
                 data-testid="delete-button"
                 aria-label={t("common.deleteTitle", { name: customer.name })}
-                className="w-8 shrink-0 px-0!"
                 onClick={(event) => {
                   event.stopPropagation()
                   deletion.setTarget(customer)
                 }}
               >
-                <Icon name="trash" size={18} />
+                <Icon name="trash" size={16} />
               </Button>
             )}
           </div>
@@ -178,23 +185,18 @@ export default function CustomersPage() {
         subtitle={t("customers.subtitle")}
         action={
           canCreate ? (
-            <Button
-              variant="primary"
-              icon={<Icon name="plus" size={18} />}
-              onClick={openNew}
-            >
+            <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={openNew}>
               {t("customers.newCustomer")}
             </Button>
           ) : undefined
         }
       />
 
-      <div className="mb-4">
+      <div className="mb-6">
         <SearchField
           value={search}
           onChange={(value) => {
             setSearch(value)
-
             setPage(1)
           }}
           placeholder={t("customers.search")}
