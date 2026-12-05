@@ -443,6 +443,8 @@
     "created": "Material created",
     "updated": "Material updated",
     "codeNameCategoryRequired": "Code, name and category are required.",
+    "codeHint": "Auto-generated from the last used code. You can edit it if needed.",
+    "codeLoading": "Fetching next code…",
     "available": "Available for offers",
     "active": "Active",
     "inactive": "Inactive",
