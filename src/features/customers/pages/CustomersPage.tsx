@@ -153,9 +153,8 @@ export default function CustomersPage() {
             )}
             {canDelete && (
               <Button
-                variant="ghost"
+                variant="danger"
                 size="sm"
-                tone="danger"
                 data-testid="delete-button"
                 aria-label={t("common.deleteTitle", { name: customer.name })}
                 onClick={(event) => {

@@ -173,7 +173,7 @@ export default function CustomerHistoryPage() {
       <Card className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-            <Icon name="info" size={16} className="text-muted" />
+            <Icon name="help" size={16} className="text-muted" />
             {t("customers.details")}
           </h3>
           {customer.erpNextId && (
@@ -208,7 +208,7 @@ export default function CustomerHistoryPage() {
           {t("customers.history")}
         </h2>
         <span className="font-mono text-xs text-muted">
-          {offers?.totalItems ?? 0} {t("customers.offers").toLowerCase()}
+          {offers?.totalCount ?? 0} {t("customers.offers").toLowerCase()}
         </span>
       </div>
       <PagedTable
