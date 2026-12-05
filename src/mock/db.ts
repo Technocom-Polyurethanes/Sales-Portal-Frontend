@@ -123,16 +123,21 @@ export function sessionAccount(): UserRecord {
   )
 }
 
-/** Extracts the numeric sequence from a customer code like "C-1010". */
+/** Extracts the numeric sequence from a customer code like "100001". */
 function customerSequence(code: string): number | null {
-  const match = code.match(/^C-(\d+)$/i)
+  const match = code.match(/^(\d+)$/)
   return match ? Number.parseInt(match[1], 10) : null
 }
 
-/** The next available customer code sequence (e.g., 100279 for 100279). */
+/** The next available customer code sequence (e.g., 100279 for 100279).
+ * Follows the same logic as offers: finds the max sequence from existing
+ * customers and returns max + 1. This handles deletions correctly. */
 export function nextCustomerSequence(): number {
-  const count = db.customers.length
-  return count > 0 ? 100000 + count + 1 : 100001
+  const sequences = db.customers
+    .map((c) => customerSequence(c.code ?? c.customerCode ?? ""))
+    .filter((n): n is number => n !== null)
+
+  return sequences.length > 0 ? Math.max(...sequences) + 1 : 100001
 }
 
 /** Builds the next customer code (e.g., "100279"). */
