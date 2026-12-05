@@ -71,6 +71,11 @@ function toBody(product: Partial<Product>) {
 export const productsApi = {
   /** Cached: the builder reads every material each time an offer is started. */
 
+  async nextCode(): Promise<string> {
+    const response = await api.get<{ code: string }>("/products/next-code")
+    return response.code
+  },
+
   list(search = ""): Promise<Product[]> {
     return cached(
       `materials:list:${search.trim().toLowerCase()}`,

@@ -38,6 +38,7 @@ import {
   sessionAccount,
   updateOfferStatus,
   buildNextCustomerCode,
+  buildNextProductCode,
 } from "./db"
 
 import { commit, history, preview, template } from "./import"
@@ -229,6 +230,16 @@ const routes: Route[] = [
 
     handle: () => ({
       code: buildNextCustomerCode(),
+    }),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["products", "next-code"],
+
+    handle: () => ({
+      code: buildNextProductCode(),
     }),
   },
 
