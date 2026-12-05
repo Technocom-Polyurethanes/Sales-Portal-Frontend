@@ -31,6 +31,18 @@ const EMPTY = {
   taxId: "",
 }
 
+/** Generate a temporary code immediately so the field is never blank. */
+function generateTempCode(): string {
+  const now = new Date()
+  const year = String(now.getFullYear()).slice(-2)
+  const month = String(now.getMonth() + 1).padStart(2, "0")
+  const day = String(now.getDate()).padStart(2, "0")
+  const random = Math.floor(Math.random() * 1000)
+    .toString()
+    .padStart(3, "0")
+  return `${year}${month}${day}${random}`
+}
+
 /** Create or edit one customer. Mount with a key so the form resets per record. */
 export default function CustomerDialog({
   open,
@@ -56,7 +68,7 @@ export default function CustomerDialog({
           addressAr: customer.addressAr ?? "",
           taxId: customer.taxId ?? "",
         }
-      : EMPTY,
+      : { ...EMPTY, code: generateTempCode() },
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
@@ -140,12 +152,23 @@ export default function CustomerDialog({
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("customers.code")} required htmlFor="customer-code">
+        <Field
+          label={t("customers.code")}
+          required
+          htmlFor="customer-code"
+          hint={t("customers.codeHint")}
+        >
           <Input
             id="customer-code"
             value={form.code}
             onChange={(event) => set("code", event.target.value)}
+            disabled={loadingCode}
           />
+          {loadingCode && (
+            <span className="text-xs text-muted" aria-live="polite">
+              {t("customers.codeLoading")}
+            </span>
+          )}
         </Field>
         <Field label={t("customers.name")} required htmlFor="customer-name">
           <Input

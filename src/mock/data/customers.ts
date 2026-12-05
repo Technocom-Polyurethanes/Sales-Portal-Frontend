@@ -3,9 +3,9 @@ import type { Customer } from "../../features/customers/types"
 export const customers: Customer[] = [
   {
     id: "cust-1",
-    code: "C-1001",
-    customerCode: "C-1001",
-    erpNextId: "ERP-C-1001",
+    code: "100001",
+    customerCode: "100001",
+    erpNextId: "ERP-100001",
     name: "Duravit Egypt for Sanitary Ware",
     nameAr: "شركة ديورافيت إيجيبت لصناعة الأدوات الصحية",
     contactPerson: "Nader William",
@@ -22,7 +22,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-2",
-    code: "C-1002",
+    code: "100002",
+    customerCode: "100002",
     name: "El Nasr Foam Industries",
     nameAr: "مؤسسة النصر للمواد العازلة",
     contactPerson: "Ahmed Anwar",
@@ -38,7 +39,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-3",
-    code: "C-1003",
+    code: "100003",
+    customerCode: "100003",
     name: "Modern Comfort Furniture",
     nameAr: "مودرن كمفورت للأثاث",
     contactPerson: "Mohamed Hassan",
@@ -54,7 +56,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-4",
-    code: "C-1004",
+    code: "100004",
+    customerCode: "100004",
     name: "Al Amal for Polyurethane",
     nameAr: "الأمل للبوليوريثان",
     contactPerson: "Sara Mostafa",
@@ -70,7 +73,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-5",
-    code: "C-1005",
+    code: "100005",
+    customerCode: "100005",
     name: "Egyptian German Foam",
     contactPerson: "Karim Adel",
     email: "karim.adel@egfoam.example",
@@ -85,7 +89,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-6",
-    code: "C-1006",
+    code: "100006",
+    customerCode: "100006",
     name: "Royal Foam Industries",
     contactPerson: "Nour Hassan",
     email: "nour@royalfoam.example",
@@ -100,7 +105,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-7",
-    code: "C-1007",
+    code: "100007",
+    customerCode: "100007",
     name: "El Obour for Trading",
     contactPerson: "Hussein Adel",
     email: "hussein@elobour.example",
@@ -115,7 +121,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-8",
-    code: "C-1008",
+    code: "100008",
+    customerCode: "100008",
     name: "Delta Chemical Industries",
     contactPerson: "Mona Ashraf",
     email: "mona@delta-chemical.example",
@@ -130,7 +137,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-9",
-    code: "C-1009",
+    code: "100009",
+    customerCode: "100009",
     name: "United Insulation Solutions",
     contactPerson: "Tarek Emad",
     email: "tarek@united-insulation.example",
@@ -145,7 +153,8 @@ export const customers: Customer[] = [
   },
   {
     id: "cust-10",
-    code: "C-1010",
+    code: "100010",
+    customerCode: "100010",
     name: "Cairo Foam & Plastics",
     contactPerson: "Rania Fathy",
     email: "rania@cairofoam.example",

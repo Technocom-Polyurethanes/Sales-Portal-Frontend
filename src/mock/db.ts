@@ -129,16 +129,13 @@ function customerSequence(code: string): number | null {
   return match ? Number.parseInt(match[1], 10) : null
 }
 
-/** The next available customer code sequence (e.g., 1011 for C-1011). */
+/** The next available customer code sequence (e.g., 100279 for 100279). */
 export function nextCustomerSequence(): number {
-  const sequences = db.customers
-    .map((c) => customerSequence(c.code ?? c.customerCode ?? ""))
-    .filter((n): n is number => n !== null)
-
-  return sequences.length > 0 ? Math.max(...sequences) + 1 : 1001
+  const count = db.customers.length
+  return count > 0 ? 100000 + count + 1 : 100001
 }
 
-/** Builds the next customer code (e.g., "C-1011"). */
+/** Builds the next customer code (e.g., "100279"). */
 export function buildNextCustomerCode(): string {
-  return `C-${String(nextCustomerSequence()).padStart(4, "0")}`
+  return String(nextCustomerSequence())
 }
