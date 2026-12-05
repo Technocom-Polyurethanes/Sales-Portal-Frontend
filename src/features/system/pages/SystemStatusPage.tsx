@@ -13,6 +13,7 @@ import { live, LIVE_TOPICS } from "../../../lib/live"
 import { useOffers } from "../../offers/hooks/useOffers"
 
 import { systemApi } from "../api"
+import AdminJobsList from "../components/AdminJobsList"
 import ApplicationCard from "../components/ApplicationCard"
 import AuditCard from "../components/AuditCard"
 import DatabaseCard from "../components/DatabaseCard"
@@ -168,6 +169,9 @@ export default function SystemStatusPage() {
             now={now}
             locale={locale}
           />
+        </div>
+        <div className={`${TILE} sm:col-span-2 lg:col-span-12`}>
+          <AdminJobsList />
         </div>
         <div className={`${TILE} lg:col-span-5`}>
           <RealtimeCard realtime={data.realtime} locale={locale} />

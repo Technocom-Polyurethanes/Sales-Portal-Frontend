@@ -1,7 +1,7 @@
 import Badge from "../../../components/ui/Badge"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import type { Locale } from "../../../lib/formatters/locale"
-import { formatNumber, formatRelative } from "../../../lib/formatters/relative"
+import { formatNumber, formatRelative, formatDuration } from "../../../lib/formatters/relative"
 import type { SystemJob, SystemQueue } from "../types"
 
 import DetailRow from "./DetailRow"
@@ -61,6 +61,27 @@ export default function JobsCard({
               </span>
             }
           />
+          {queue.oldestQueuedAgeSeconds != null && (
+            <DetailRow
+              label={t("system.queue.oldestQueuedAge")}
+              value={formatDuration(queue.oldestQueuedAgeSeconds * 1000, locale, t)}
+            />
+          )}
+          {queue.lastWorkerHeartbeatAt && (
+            <DetailRow
+              label={t("system.queue.lastWorkerHeartbeat")}
+              value={
+                <>
+                  {formatRelative(queue.lastWorkerHeartbeatAt, now, locale)}
+                  {queue.workerDegraded && (
+                    <Badge variant="rejected" className="ml-2 text-xs">
+                      {t("system.queue.workerDegraded")}
+                    </Badge>
+                  )}
+                </>
+              }
+            />
+          )}
         </dl>
       )}
       {rows.length === 0 ? (
