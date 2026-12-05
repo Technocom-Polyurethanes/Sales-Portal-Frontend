@@ -149,6 +149,7 @@ export default function CustomersPage() {
                 aria-label={t("common.edit", { name: customer.name })}
               >
                 <Icon name="edit" size={16} />
+                {t("common.edit")}
               </Button>
             )}
             {canDelete && (
