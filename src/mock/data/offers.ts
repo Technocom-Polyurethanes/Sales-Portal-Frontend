@@ -5,7 +5,7 @@ const specs: OfferSpec[] = [
   {
     sequence: 3089,
     customerIndex: 0,
-    issueDate: "2026-10-21",
+    issueDate: "2026-12-03",
     status: "issued",
     version: 1,
     taxPercent: 14,
@@ -30,14 +30,14 @@ const specs: OfferSpec[] = [
     ],
     delivery: [
       {
-        date: "2026-10-25",
+        date: "2026-12-10",
         allocations: [
           { productId: "prod-1", packages: 10 } as any,
           { productId: "prod-2", packages: 8 } as any,
         ],
       },
       {
-        date: "2026-11-05",
+        date: "2026-12-20",
         allocations: [
           { productId: "prod-1", packages: 9 } as any,
           { productId: "prod-2", packages: 6 } as any,
@@ -49,7 +49,7 @@ const specs: OfferSpec[] = [
     sequence: 3088,
     createdByName: "Youssef Ali",
     customerIndex: 1,
-    issueDate: "2026-10-20",
+    issueDate: "2026-12-02",
     status: "draft",
     version: 1,
     lines: [
@@ -64,7 +64,7 @@ const specs: OfferSpec[] = [
     sequence: 3087,
     createdByName: "Youssef Ali",
     customerIndex: 2,
-    issueDate: "2026-10-18",
+    issueDate: "2026-12-01",
     status: "accepted",
     version: 2,
     lines: [
@@ -78,7 +78,7 @@ const specs: OfferSpec[] = [
   {
     sequence: 3086,
     customerIndex: 3,
-    issueDate: "2026-10-15",
+    issueDate: "2026-11-28",
     status: "issued",
     version: 1,
     lines: [
@@ -92,7 +92,7 @@ const specs: OfferSpec[] = [
   {
     sequence: 3085,
     customerIndex: 4,
-    issueDate: "2026-10-12",
+    issueDate: "2026-11-25",
     status: "rejected",
     version: 1,
     lines: [
@@ -107,7 +107,7 @@ const specs: OfferSpec[] = [
     sequence: 3084,
     createdByName: "Youssef Ali",
     customerIndex: 5,
-    issueDate: "2026-10-10",
+    issueDate: "2026-11-22",
     status: "accepted",
     version: 2,
     lines: [
@@ -121,7 +121,7 @@ const specs: OfferSpec[] = [
   {
     sequence: 3083,
     customerIndex: 6,
-    issueDate: "2026-10-08",
+    issueDate: "2026-11-20",
     status: "draft",
     version: 1,
     lines: [
@@ -135,7 +135,7 @@ const specs: OfferSpec[] = [
   {
     sequence: 3082,
     customerIndex: 7,
-    issueDate: "2026-10-05",
+    issueDate: "2026-11-18",
     status: "issued",
     version: 1,
     lines: [
