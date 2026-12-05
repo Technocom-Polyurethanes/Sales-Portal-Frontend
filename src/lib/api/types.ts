@@ -19,6 +19,9 @@ export type ApiRequestOptions = {
 
   signal?: AbortSignal
 
+  /** Extra request headers, for example an Idempotency-Key. */
+  headers?: Record<string, string>
+
   onProgress?: (progress: UploadProgress) => void
 
   responseType?: "blob"

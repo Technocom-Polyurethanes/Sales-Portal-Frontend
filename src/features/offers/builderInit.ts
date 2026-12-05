@@ -5,6 +5,7 @@ import {
   resolveInitials,
 } from "../../lib/calculations/reference"
 import type { AccountUser } from "../account/api"
+import { draftId } from "./draft"
 import {
   loadBuilderDraft,
   sanitizeRestoredDraft,
@@ -36,6 +37,8 @@ export function prepareBuilderDraft(
       base.issueDate,
     ),
     otherTaxPercent: base.otherTaxEnabled ? 1 : 0,
+    // Older saved copies have no key; give them one so retrying a save stays safe.
+    idempotencyKey: base.idempotencyKey ?? draftId("idem"),
   }
 }
 

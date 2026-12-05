@@ -30,6 +30,9 @@ type RawNextSequenceResponse = number | {
   serialNumber?: number
 }
 
+const idempotencyOptions = (key?: string) =>
+  key ? { headers: { "Idempotency-Key": key } } : undefined
+
 export const offersApi = {
   async list(
     params: OfferListParams & {
@@ -70,14 +73,16 @@ export const offersApi = {
     return mapOfferDetail(raw)
   },
 
-  create(offer: any): Promise<Offer> {
-    return api.post<any>("/offers", offer).then((res) => {
-      // Customer directory aggregates (offers count, total value, last offer) just changed.
+  create(offer: any, idempotencyKey?: string): Promise<Offer> {
+    return api
+      .post<any>("/offers", offer, idempotencyOptions(idempotencyKey))
+      .then((res) => {
+        // Customer directory aggregates (offers count, total value, last offer) just changed.
 
-      invalidate("customers")
+        invalidate("customers")
 
-      return mapOfferDetail(res)
-    })
+        return mapOfferDetail(res)
+      })
   },
 
   update(id: string, offer: any): Promise<Offer> {
@@ -90,14 +95,16 @@ export const offersApi = {
     })
   },
 
-  revise(id: string, data?: any): Promise<Offer> {
-    return api.post<any>(`/offers/${id}/revise`, data).then((res) => {
-      // Customer directory aggregates (offers count, total value, last offer) just changed.
+  revise(id: string, data?: any, idempotencyKey?: string): Promise<Offer> {
+    return api
+      .post<any>(`/offers/${id}/revise`, data, idempotencyOptions(idempotencyKey))
+      .then((res) => {
+        // Customer directory aggregates (offers count, total value, last offer) just changed.
 
-      invalidate("customers")
+        invalidate("customers")
 
-      return mapOfferDetail(res)
-    })
+        return mapOfferDetail(res)
+      })
   },
 
   setStatus(id: string, status: OfferStatus): Promise<Offer> {

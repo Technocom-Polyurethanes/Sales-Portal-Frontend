@@ -11,7 +11,11 @@ vi.mock("../../../components/ui/ToastProvider", () => ({
   useToast: () => ({ notify: () => {} }),
 }))
 
-const api = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }))
+const api = vi.hoisted(() => ({
+  create: vi.fn(),
+  update: vi.fn(),
+  nextCode: vi.fn().mockResolvedValue("C-1011"),
+}))
 vi.mock("../api", () => ({ customersApi: api }))
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

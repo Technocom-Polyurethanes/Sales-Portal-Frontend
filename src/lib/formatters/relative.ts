@@ -1,4 +1,5 @@
 import type { Locale } from "./locale"
+import type { TranslateFunction } from "../../i18n/I18nProvider"
 
 export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale).format(value)
@@ -83,4 +84,35 @@ export function formatClock(
     second: "2-digit",
     hour12: false,
   }).format(date)
+}
+
+/** Human-readable duration from milliseconds, e.g. "2m 30s". Uses the caller's i18n for units. */
+export function formatDuration(
+  ms: number,
+  locale: Locale,
+  t: TranslateFunction,
+): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000))
+  if (totalSeconds < 60) {
+    return `${totalSeconds}${t("system.units.s")}`
+  }
+  if (totalSeconds < 3600) {
+    const minutes = Math.floor(totalSeconds / 60)
+    const seconds = totalSeconds % 60
+    return seconds > 0
+      ? `${minutes}${t("system.units.m")} ${seconds}${t("system.units.s")}`
+      : `${minutes}${t("system.units.m")}`
+  }
+  if (totalSeconds < 86400) {
+    const hours = Math.floor(totalSeconds / 3600)
+    const minutes = Math.floor((totalSeconds % 3600) / 60)
+    return minutes > 0
+      ? `${hours}${t("system.units.h")} ${minutes}${t("system.units.m")}`
+      : `${hours}${t("system.units.h")}`
+  }
+  const days = Math.floor(totalSeconds / 86400)
+  const hours = Math.floor((totalSeconds % 86400) / 3600)
+  return hours > 0
+    ? `${days}${t("system.units.d")} ${hours}${t("system.units.h")}`
+    : `${days}${t("system.units.d")}`
 }

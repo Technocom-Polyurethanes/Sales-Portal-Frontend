@@ -7,7 +7,7 @@ import Badge from "../../../components/ui/Badge"
 import Button from "../../../components/ui/Button"
 import Card from "../../../components/ui/Card"
 import type { Column } from "../../../components/ui/DataTable"
-import Icon from "../../../components/ui/Icon"
+import Icon, { type IconName } from "../../../components/ui/Icon"
 import TableSkeleton from "../../../components/ui/TableSkeleton"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import { formatIsoDay } from "../../../lib/formatters/date"
@@ -122,6 +122,15 @@ export default function CustomerHistoryPage() {
             <Button variant="secondary" onClick={() => navigate("/customers")}>
               {t("customers.backToCustomers")}
             </Button>
+            {can("catalog.edit") && (
+              <Button
+                variant="secondary"
+                icon={<Icon name="edit" size={16} />}
+                onClick={() => navigate(`/customers/${customer.id}/edit`)}
+              >
+                {t("common.edit")}
+              </Button>
+            )}
             {can("offers.write") && (
               <Button
                 variant="primary"
@@ -136,51 +145,58 @@ export default function CustomerHistoryPage() {
       />
 
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <Card>
-          <p className="text-xs font-semibold text-muted">
-            {t("customers.offers")}
-          </p>
-          <p className="mt-1 text-2xl font-semibold text-ink">
-            {customer.offersCount ?? 0}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs font-semibold text-muted">
-            {t("customers.totalValue")}
-          </p>
-          <p className="mt-1 text-2xl font-semibold text-ink">
-            {formatCurrency(customer.totalValue ?? 0, "EGP", locale)}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs font-semibold text-muted">
-            {t("customers.lastOffer")}
-          </p>
-          <p className="mt-1 text-2xl font-semibold text-ink">
-            {customer.lastOfferDate
-              ? formatIsoDay(customer.lastOfferDate, locale)
-              : "—"}
-          </p>
-        </Card>
+        <StatCard
+          label={t("customers.offers")}
+          value={String(customer.offersCount ?? 0)}
+          icon="offers"
+          iconColor="text-blue-600"
+          bgColor="bg-blue-50"
+        />
+        <StatCard
+          label={t("customers.totalValue")}
+          value={formatCurrency(customer.totalValue ?? 0, "EGP", locale)}
+          icon="bank"
+          iconColor="text-emerald-600"
+          bgColor="bg-emerald-50"
+        />
+        <StatCard
+          label={t("customers.lastOffer")}
+          value={customer.lastOfferDate ? formatIsoDay(customer.lastOfferDate, locale) : "—"}
+          icon="calendar"
+          iconColor="text-amber-600"
+          bgColor="bg-amber-50"
+        />
       </div>
 
       <Card className="mb-6 text-sm">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Detail
-            label={t("customers.contact")}
-            value={customer.contactPerson}
-          />
+        <h3 className="mb-3 text-sm font-semibold text-ink flex items-center gap-2">
+          <Icon name="help" size={16} className="text-muted" />
+          {t("customers.details")}
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Detail label={t("customers.code")} value={customer.customerCode ?? customer.code} />
+          {customer.erpNextId && (
+            <Detail label={t("customers.erpNextId")} value={customer.erpNextId} />
+          )}
+          <Detail label={t("customers.contact")} value={customer.contactPerson} />
           <Detail label={t("customers.email")} value={customer.email} />
           <Detail label={t("customers.phone")} value={customer.phone} />
           <Detail label={t("customers.cityEn")} value={customer.city} />
           <Detail label={t("customers.cityAr")} value={customer.cityAr} />
-          <div className="sm:col-span-2">
+          {customer.taxId && <Detail label={t("customers.taxId")} value={customer.taxId} />}
+          <div className="sm:col-span-2 lg:col-span-3">
             <Detail label={t("customers.address")} value={customer.address} />
           </div>
+          {customer.addressAr && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <Detail label={t("customers.addressAr")} value={customer.addressAr} />
+            </div>
+          )}
         </div>
       </Card>
 
-      <h2 className="mb-3 text-sm font-semibold text-ink">
+      <h2 className="mb-3 text-sm font-semibold text-ink flex items-center gap-2">
+        <Icon name="clock" size={16} className="text-muted" />
         {t("customers.history")}
       </h2>
       <PagedTable
@@ -197,6 +213,32 @@ export default function CustomerHistoryPage() {
         skeletonColumns={4}
       />
     </>
+  )
+}
+
+function StatCard({
+  label,
+  value,
+  icon,
+  iconColor,
+  bgColor,
+}: {
+  label: string
+  value: string
+  icon: IconName
+  iconColor: string
+  bgColor: string
+}) {
+  return (
+    <Card className="flex items-center gap-4 p-4 hover:shadow-md transition-shadow">
+      <div className={`flex-shrink-0 w-12 h-12 rounded-xl items-center justify-center ${bgColor} ${iconColor}`}>
+        <Icon name={icon} size={20} />
+      </div>
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-muted truncate">{label}</p>
+        <p className="mt-0.5 text-xl font-semibold text-ink truncate">{value}</p>
+      </div>
+    </Card>
   )
 }
 

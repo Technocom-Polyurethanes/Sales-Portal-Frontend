@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { registerTransport } from "../../lib/api/transport"
 import { rememberFailedLogin } from "../../lib/failedLogin"
@@ -261,5 +261,95 @@ describe("auditApi", () => {
       responseType: "blob",
     })
     expect(result).toEqual({ blob, filename: "audit.csv" })
+  })
+
+  describe("a queued export", () => {
+    const accepted = () => ({
+      blob: new Blob([JSON.stringify({ jobId: "job-9", status: "Queued" })], {
+        type: "application/json",
+      }),
+      filename: "download",
+    })
+    const csv = { blob: new Blob(["id\n"], { type: "text/csv" }), filename: "audit-log.csv" }
+    const job = (status: string) => ({ id: "job-9", status })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it("waits for the job, then downloads the file", async () => {
+      vi.useFakeTimers()
+      let polls = 0
+      const transport = vi.fn(async (path: string) => {
+        if (path === "/audit-logs/export") return accepted()
+        if (path === "/jobs/job-9") return job(++polls < 2 ? "Running" : "Succeeded")
+        if (path === "/audit-logs/export/job-9/download") return csv
+        throw new Error(`unexpected ${path}`)
+      })
+      registerTransport(transport as never)
+      const onQueued = vi.fn()
+
+      const pending = auditApi.exportCsv({}, { onQueued })
+      await vi.advanceTimersByTimeAsync(5_000)
+
+      expect(await pending).toEqual(csv)
+      expect(onQueued).toHaveBeenCalledTimes(1)
+      expect(transport.mock.calls.map(([path]) => path)).toEqual([
+        "/audit-logs/export",
+        "/jobs/job-9",
+        "/jobs/job-9",
+        "/audit-logs/export/job-9/download",
+      ])
+    })
+
+    it("fails when the job fails, without trying to download", async () => {
+      vi.useFakeTimers()
+      const transport = vi.fn(async (path: string) =>
+        path === "/audit-logs/export" ? accepted() : job("Failed"),
+      )
+      registerTransport(transport as never)
+
+      const pending = auditApi.exportCsv()
+      const outcome = expect(pending).rejects.toThrow("did not finish")
+      await vi.advanceTimersByTimeAsync(3_000)
+      await outcome
+
+      expect(transport.mock.calls.map(([path]) => path)).not.toContain(
+        "/audit-logs/export/job-9/download",
+      )
+    })
+
+    it("keeps waiting when a status check cannot reach the server", async () => {
+      vi.useFakeTimers()
+      let polls = 0
+      const transport = vi.fn(async (path: string) => {
+        if (path === "/audit-logs/export") return accepted()
+        if (path === "/jobs/job-9") {
+          if (++polls === 1) throw new TypeError("Failed to fetch")
+          return job("Succeeded")
+        }
+        return csv
+      })
+      registerTransport(transport as never)
+
+      const pending = auditApi.exportCsv()
+      await vi.advanceTimersByTimeAsync(5_000)
+
+      expect(await pending).toEqual(csv)
+      expect(polls).toBe(2)
+    })
+
+    it("gives up after the time limit instead of waiting forever", async () => {
+      vi.useFakeTimers()
+      const transport = vi.fn(async (path: string) =>
+        path === "/audit-logs/export" ? accepted() : job("Running"),
+      )
+      registerTransport(transport as never)
+
+      const pending = auditApi.exportCsv()
+      const outcome = expect(pending).rejects.toThrow("too long")
+      await vi.advanceTimersByTimeAsync(6 * 60_000)
+      await outcome
+    })
   })
 })

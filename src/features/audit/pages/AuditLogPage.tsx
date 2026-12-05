@@ -153,6 +153,7 @@ export default function AuditLogPage() {
     try {
       const { blob, filename } = await auditApi.exportCsv(
         auditFilterRequest(requestState),
+        { onQueued: () => notify(t("audit.exportPreparing")) },
       )
       const url = URL.createObjectURL(blob)
       const link = document.createElement("a")

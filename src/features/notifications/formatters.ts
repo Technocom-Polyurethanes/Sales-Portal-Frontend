@@ -91,6 +91,24 @@ const TYPE_KEYS: Record<NotificationType, {
     description: "notifications.types.importCommitted.description",
   },
 
+  "job.succeeded": {
+    title: "notifications.types.jobSucceeded.title",
+
+    description: "notifications.types.jobSucceeded.description",
+  },
+
+  "job.failed": {
+    title: "notifications.types.jobFailed.title",
+
+    description: "notifications.types.jobFailed.description",
+  },
+
+  "job.cancelled": {
+    title: "notifications.types.jobCancelled.title",
+
+    description: "notifications.types.jobCancelled.description",
+  },
+
   "user.created": {
     title: "notifications.types.userCreated.title",
 
@@ -180,13 +198,20 @@ function routeFor(notification: Notification): string | undefined {
   }
 }
 
-function paramsFor(notification: Notification): TranslationParams {
+function paramsFor(
+  notification: Notification,
+  t: TranslateFunction,
+): TranslationParams {
   const meta = notification.meta
+
+  const jobType = String(meta.jobType ?? notification.entityLabel ?? "")
 
   return {
     actorName: notification.actorName,
 
     entityLabel: notification.entityLabel,
+
+    job: jobType === "import.commit" ? t("jobs.types.importCommit") : jobType,
 
     from: String(meta.from ?? ""),
 
@@ -213,7 +238,7 @@ export function formatNotification(
 ): FormattedNotification {
   const keys = TYPE_KEYS[notification.type]
 
-  const params = paramsFor(notification)
+  const params = paramsFor(notification, t)
 
   const route = routeFor(notification)
 
