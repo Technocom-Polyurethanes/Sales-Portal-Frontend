@@ -58,14 +58,40 @@ function mount(record?: Customer) {
   })
 }
 
-async function save() {
-  const button = Array.from(document.querySelectorAll("button")).find(
+function saveButton() {
+  return Array.from(document.querySelectorAll("button")).find(
     (element) => element.textContent === "Save",
   )
+}
+
+async function save() {
   await act(async () => {
-    button!.click()
+    saveButton()!.click()
   })
 }
+
+describe("CustomerDialog code", () => {
+  it("stays empty and blocks Save while the next code loads", () => {
+    api.nextCode.mockReturnValueOnce(new Promise(() => {}))
+    mount()
+
+    expect((document.getElementById("customer-code") as HTMLInputElement).value).toBe("")
+    expect(saveButton()?.disabled).toBe(true)
+  })
+
+  it("shows an error instead of a placeholder when the next code fails", async () => {
+    api.nextCode.mockRejectedValueOnce(new Error("offline"))
+
+    await act(async () => {
+      mount()
+    })
+
+    expect((document.getElementById("customer-code") as HTMLInputElement).value).toBe("")
+    expect(document.body.textContent).toContain(
+      "Could not fetch the next code. Enter it manually.",
+    )
+  })
+})
 
 describe("CustomerDialog addresses", () => {
   it("marks the address required and offers an Arabic one", () => {

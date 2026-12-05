@@ -31,16 +31,6 @@ const EMPTY = {
   taxId: "",
 }
 
-/** Generate a temporary code immediately so the field is never blank.
- * Uses 100xxx format matching the backend. Since we can't know the exact
- * count without an API call, we generate a plausible sequential placeholder
- * (100001) that will be replaced by the real code once fetched. */
-function generateTempCode(): string {
-  // Start at 100001 - the first customer code. The real API will return
-  // the correct sequential code (100000 + count + 1) once fetched.
-  return "100001"
-}
-
 /** Create or edit one customer. Mount with a key so the form resets per record. */
 export default function CustomerDialog({
   open,
@@ -66,23 +56,25 @@ export default function CustomerDialog({
           addressAr: customer.addressAr ?? "",
           taxId: customer.taxId ?? "",
         }
-      : { ...EMPTY, code: generateTempCode() },
+      : { ...EMPTY },
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [loadingCode, setLoadingCode] = useState(false)
+  const [codeFailed, setCodeFailed] = useState(false)
 
   // Fetch next customer code when opening for a new customer
   useEffect(() => {
     if (open && !customer) {
       setLoadingCode(true)
+      setCodeFailed(false)
       customersApi
         .nextCode()
         .then((code) => {
           setForm((current) => ({ ...current, code }))
         })
         .catch(() => {
-          // Silently fail, user can still enter manually
+          setCodeFailed(true)
         })
         .finally(() => setLoadingCode(false))
     }
@@ -143,7 +135,12 @@ export default function CustomerDialog({
           <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" onClick={save} loading={saving}>
+          <Button
+            variant="primary"
+            onClick={save}
+            loading={saving}
+            disabled={loadingCode}
+          >
             {t("common.save")}
           </Button>
         </div>
@@ -167,6 +164,11 @@ export default function CustomerDialog({
           {loadingCode && (
             <span className="text-xs text-muted" aria-live="polite">
               {t("customers.codeLoading")}
+            </span>
+          )}
+          {codeFailed && (
+            <span className="text-xs text-danger" role="alert">
+              {t("customers.codeLoadFailed")}
             </span>
           )}
         </Field>

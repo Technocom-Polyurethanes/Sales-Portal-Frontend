@@ -236,7 +236,7 @@ const routes: Route[] = [
   {
     method: "GET",
 
-    segments: ["products", "next-code"],
+    segments: ["materials", "next-code"],
 
     handle: () => ({
       code: buildNextProductCode(),
@@ -310,6 +310,12 @@ const routes: Route[] = [
 
     handle: ({ body }) => {
       const input = body as any
+
+      const code = input.customerCode ?? input.code
+
+      if (code && db.customers.some((c) => (c.customerCode ?? c.code) === code)) {
+        throw new ApiError(`Customer code ${code} already exists.`, 409)
+      }
 
       const customer: Customer = {
         id: `cust-${Date.now()}`,
@@ -964,6 +970,12 @@ function listProducts(query: Query) {
 
 function createProduct(body: unknown): Product {
   const input = body as any
+
+  const code = input.itemCode ?? input.code ?? ""
+
+  if (code && db.products.some((p) => (p.itemCode ?? p.code) === code)) {
+    throw new ApiError(`Material code ${code} already exists.`, 409)
+  }
 
   const product: Product = {
     id: `prod-${Date.now()}`,

@@ -123,18 +123,17 @@ export function sessionAccount(): UserRecord {
   )
 }
 
-/** Extracts the numeric sequence from a customer code like "100001". */
-function customerSequence(code: string): number | null {
+/** Extracts the numeric sequence from a code like "100001". Non-numeric codes have none. */
+function codeSequence(code: string): number | null {
   const match = code.match(/^(\d+)$/)
   return match ? Number.parseInt(match[1], 10) : null
 }
 
-/** The next available customer code sequence (e.g., 100279 for 100279).
- * Follows the same logic as offers: finds the max sequence from existing
- * customers and returns max + 1. This handles deletions correctly. */
-export function nextCustomerSequence(): number {
-  const sequences = db.customers
-    .map((c) => customerSequence(c.code ?? c.customerCode ?? ""))
+/** The next code sequence: max existing numeric sequence + 1, or 100001 for the first.
+ * Used by both customers and materials so the two stay in sync. */
+export function nextSequence(codes: string[]): number {
+  const sequences = codes
+    .map(codeSequence)
     .filter((n): n is number => n !== null)
 
   return sequences.length > 0 ? Math.max(...sequences) + 1 : 100001
@@ -142,27 +141,14 @@ export function nextCustomerSequence(): number {
 
 /** Builds the next customer code (e.g., "100279"). */
 export function buildNextCustomerCode(): string {
-  return String(nextCustomerSequence())
+  return String(
+    nextSequence(db.customers.map((c) => c.code ?? c.customerCode ?? "")),
+  )
 }
 
-/** Extracts the numeric sequence from a product code like "100001". */
-function productSequence(code: string): number | null {
-  const match = code.match(/^(\d+)$/)
-  return match ? Number.parseInt(match[1], 10) : null
-}
-
-/** The next available product code sequence (e.g., 100005).
- * Follows the same logic as customers/offers: finds the max sequence from existing
- * product codes and returns max + 1. */
-export function nextProductSequence(): number {
-  const sequences = db.products
-    .map((p) => productSequence(p.code ?? p.itemCode ?? ""))
-    .filter((n): n is number => n !== null)
-
-  return sequences.length > 0 ? Math.max(...sequences) + 1 : 100001
-}
-
-/** Builds the next product code (e.g., "100005"). */
+/** Builds the next material code (e.g., "100005"). */
 export function buildNextProductCode(): string {
-  return String(nextProductSequence())
+  return String(
+    nextSequence(db.products.map((p) => p.code ?? p.itemCode ?? "")),
+  )
 }

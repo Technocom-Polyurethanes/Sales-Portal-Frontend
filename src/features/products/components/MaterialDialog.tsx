@@ -22,13 +22,6 @@ export type MaterialDialogProps = {
   onSaved: () => void
 }
 
-/** Generate a temporary code immediately so the field is never blank.
- * Uses 100xxx format matching the backend. The real API will return
- * the correct sequential code once fetched. */
-function generateTempCode(): string {
-  return "100001"
-}
-
 /** Create or edit one material. Mount with a key so the form resets per record. */
 export default function MaterialDialog({
   open,
@@ -50,23 +43,25 @@ export default function MaterialDialog({
           defaultWeightKg: String(product.defaultWeightKg ?? ""),
           isActive: product.isActive ?? true,
         }
-      : { code: generateTempCode(), name: "", category: "", referencePrice: "", defaultPackageTypeId: "", defaultWeightKg: "", isActive: true },
+      : { code: "", name: "", category: "", referencePrice: "", defaultPackageTypeId: "", defaultWeightKg: "", isActive: true },
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [loadingCode, setLoadingCode] = useState(false)
+  const [codeFailed, setCodeFailed] = useState(false)
 
-  // Fetch next product code when opening for a new product
+  // Fetch next material code when opening for a new material
   useEffect(() => {
     if (open && !product) {
       setLoadingCode(true)
+      setCodeFailed(false)
       productsApi
         .nextCode()
         .then((code) => {
           setForm((current) => ({ ...current, code }))
         })
         .catch(() => {
-          // Silently fail, user can still enter manually
+          setCodeFailed(true)
         })
         .finally(() => setLoadingCode(false))
     }
@@ -129,7 +124,12 @@ export default function MaterialDialog({
           <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" onClick={save} loading={saving}>
+          <Button
+            variant="primary"
+            onClick={save}
+            loading={saving}
+            disabled={loadingCode}
+          >
             {t("common.save")}
           </Button>
         </>
@@ -152,6 +152,11 @@ export default function MaterialDialog({
           {loadingCode && (
             <span className="text-xs text-muted" aria-live="polite">
               {t("products.codeLoading")}
+            </span>
+          )}
+          {codeFailed && (
+            <span className="text-xs text-danger" role="alert">
+              {t("products.codeLoadFailed")}
             </span>
           )}
         </Field>
