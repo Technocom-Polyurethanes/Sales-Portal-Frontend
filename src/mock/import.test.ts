@@ -15,7 +15,7 @@ describe("mock import", () => {
 
     const result = await preview(
       "prices",
-      form("itemCode,referencePricePerKg\r\nPOL-001,12.5\r\n"),
+      form("itemCode,referencePricePerKg\r\n100001,12.5\r\n"),
     )
 
     expect(result.summary.update).toBe(1)
@@ -28,7 +28,7 @@ describe("mock import", () => {
     const committed = commit(result.importId)
     expect(committed.updated).toBe(1)
     expect(
-      db.products.find((product) => product.code === "POL-001")?.referencePrice,
+      db.products.find((product) => product.code === "100001")?.referencePrice,
     ).toBe(12.5)
 
     expect(commit(result.importId)).toEqual(committed)
