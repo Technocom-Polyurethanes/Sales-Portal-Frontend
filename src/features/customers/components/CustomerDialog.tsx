@@ -33,13 +33,12 @@ const EMPTY = {
 
 /** Generate a temporary code immediately so the field is never blank.
  * Uses 100xxx format matching the backend. Since we can't know the exact
- * count without an API call, we generate a plausible 100xxx placeholder.
- * The real code from the API will replace this once fetched. */
+ * count without an API call, we generate a plausible sequential placeholder
+ * (100001) that will be replaced by the real code once fetched. */
 function generateTempCode(): string {
-  // Generate a plausible 100xxx code (100000-109999 range)
-  const base = 100000
-  const random = Math.floor(Math.random() * 10000)
-  return String(base + random).padStart(6, "0")
+  // Start at 100001 - the first customer code. The real API will return
+  // the correct sequential code (100000 + count + 1) once fetched.
+  return "100001"
 }
 
 /** Create or edit one customer. Mount with a key so the form resets per record. */
