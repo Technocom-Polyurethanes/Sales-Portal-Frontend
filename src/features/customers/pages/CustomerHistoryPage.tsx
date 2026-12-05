@@ -173,7 +173,7 @@ export default function CustomerHistoryPage() {
       <Card className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-            <Icon name="help" size={16} className="text-muted" />
+            <Icon name="user" size={16} className="text-muted" />
             {t("customers.details")}
           </h3>
           {customer.erpNextId && (
@@ -222,6 +222,7 @@ export default function CustomerHistoryPage() {
         onPageChange={setPage}
         onRetry={reloadOffers}
         emptyTitle={t("customers.noHistory")}
+        emptyDescription={t("customers.noHistoryHint")}
         skeletonColumns={4}
       />
     </>
@@ -241,7 +242,7 @@ function MetricCard({
 }) {
   return (
     <Card className={`flex items-center gap-4 p-4 ${isPrimary ? "bg-primary-soft border-primary" : ""}`}>
-      <div className="flex-shrink-0 w-10 h-10 rounded-lg items-center justify-center bg-surface-soft text-muted">
+      <div className="flex flex-shrink-0 w-10 h-10 rounded-lg items-center justify-center bg-surface-soft text-muted">
         <Icon name={icon} size={18} />
       </div>
       <div className="min-w-0">

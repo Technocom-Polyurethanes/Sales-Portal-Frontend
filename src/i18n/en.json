@@ -404,6 +404,7 @@
     "newCustomer": "New customer",
     "empty": "No customers yet. Add your first customer to start quoting.",
     "noHistory": "No offers for this customer yet.",
+    "noHistoryHint": "Create a new offer for this customer and it will appear here.",
     "code": "Code",
     "nameAr": "Customer (Arabic)",
     "taxId": "Tax ID",
