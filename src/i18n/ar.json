@@ -863,6 +863,7 @@
       "userManagement": "إدارة المستخدمين"
     },
     "exportCsv": "تصدير CSV",
+    "exportPreparing": "جارٍ تجهيز الملف. سيتم تنزيله عند اكتماله.",
     "exportDone": "تم تصدير الملف.",
     "exportEmpty": "لا يوجد ما يمكن تصديره بهذه الفلاتر",
     "exportFailed": "تعذّر تصدير سجل النشاط",

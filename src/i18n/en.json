@@ -863,6 +863,7 @@
       "userManagement": "User management"
     },
     "exportCsv": "Export CSV",
+    "exportPreparing": "Preparing your export. It will download when it's ready.",
     "exportDone": "CSV exported.",
     "exportEmpty": "Nothing to export for these filters",
     "exportFailed": "Could not export the activity log",
