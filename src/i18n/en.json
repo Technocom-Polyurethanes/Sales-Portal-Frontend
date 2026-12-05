@@ -421,7 +421,9 @@
     "search": "Search name, code or city",
     "notFound": "This customer could not be found.",
     "newOffer": "New offer",
-    "backToCustomers": "All customers"
+    "backToCustomers": "All customers",
+    "details": "Details",
+    "erpNextId": "ERP Next ID"
   },
   "products": {
     "title": "Materials & Products",
@@ -771,11 +773,33 @@
       "queued": "Waiting",
       "running": "Running now",
       "retrying": "Waiting to retry",
-      "failed": "Failed"
+      "failed": "Failed",
+      "oldestQueuedAge": "Oldest queued age",
+      "lastWorkerHeartbeat": "Last worker heartbeat",
+      "workerDegraded": "Worker degraded"
     },
     "results": {
       "success": "Success",
       "failure": "Failure"
+    },
+    "jobs": {
+      "title": "All background jobs",
+      "allStatuses": "All statuses",
+      "loading": "Loading jobs…",
+      "loadFailed": "Could not load jobs",
+      "empty": "No jobs found",
+      "loadMore": "Load more",
+      "columns": {
+        "type": "Type",
+        "user": "User",
+        "status": "Status",
+        "attempt": "Attempt",
+        "started": "Started",
+        "finished": "Finished",
+        "nextAttempt": "Next attempt",
+        "error": "Error",
+        "actions": "Actions"
+      }
     },
     "cards": {
       "database": "Database",
@@ -791,6 +815,7 @@
       "d": "d",
       "h": "h",
       "m": "m",
+      "s": "s",
       "ms": "{count} ms"
     },
     "states": {

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import Button from "../../../components/ui/Button"
 import Dialog from "../../../components/ui/Dialog"
@@ -60,6 +60,23 @@ export default function CustomerDialog({
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
+  const [loadingCode, setLoadingCode] = useState(false)
+
+  // Fetch next customer code when opening for a new customer
+  useEffect(() => {
+    if (open && !customer) {
+      setLoadingCode(true)
+      customersApi
+        .nextCode()
+        .then((code) => {
+          setForm((current) => ({ ...current, code }))
+        })
+        .catch(() => {
+          // Silently fail, user can still enter manually
+        })
+        .finally(() => setLoadingCode(false))
+    }
+  }, [open, customer])
 
   const set = (field: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [field]: value }))

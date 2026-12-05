@@ -37,6 +37,7 @@ import {
   offerVersions,
   sessionAccount,
   updateOfferStatus,
+  buildNextCustomerCode,
 } from "./db"
 
 import { commit, history, preview, template } from "./import"
@@ -219,6 +220,16 @@ const routes: Route[] = [
     segments: ["jobs", ":id", "retry"],
 
     handle: ({ params }) => retryJob(params[0]),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["customers", "next-code"],
+
+    handle: () => ({
+      code: buildNextCustomerCode(),
+    }),
   },
 
   {

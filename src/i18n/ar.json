@@ -421,7 +421,9 @@
     "search": "ابحث بالاسم أو الكود أو المدينة",
     "notFound": "تعذّر العثور على هذا العميل.",
     "newOffer": "عرض جديد",
-    "backToCustomers": "كل العملاء"
+    "backToCustomers": "كل العملاء",
+    "details": "التفاصيل",
+    "erpNextId": "معرف ERP Next"
   },
   "products": {
     "title": "الخامات والمنتجات",
@@ -771,11 +773,33 @@
       "queued": "في الانتظار",
       "running": "قيد التنفيذ الآن",
       "retrying": "بانتظار إعادة المحاولة",
-      "failed": "فاشلة"
+      "failed": "فاشلة",
+      "oldestQueuedAge": "أقدم مهمة في الانتظار",
+      "lastWorkerHeartbeat": "آخر نبض للعامل",
+      "workerDegraded": "العامل متدنٍ"
     },
     "results": {
       "success": "نجاح",
       "failure": "فشل"
+    },
+    "jobs": {
+      "title": "كل المهام في الخلفية",
+      "allStatuses": "كل الحالات",
+      "loading": "جاري تحميل المهام…",
+      "loadFailed": "تعذر تحميل المهام",
+      "empty": "لا توجد مهام",
+      "loadMore": "تحميل المزيد",
+      "columns": {
+        "type": "النوع",
+        "user": "المستخدم",
+        "status": "الحالة",
+        "attempt": "المحاولة",
+        "started": "بدأ في",
+        "finished": "انتهى في",
+        "nextAttempt": "المحاولة التالية",
+        "error": "الخطأ",
+        "actions": "إجراءات"
+      }
     },
     "cards": {
       "database": "قاعدة البيانات",
@@ -791,6 +815,7 @@
       "d": "ي",
       "h": "س",
       "m": "د",
+      "s": "ث",
       "ms": "{count} مللي ثانية"
     },
     "states": {
