@@ -526,7 +526,13 @@ const routes: Route[] = [
 
       const pageSize = Math.max(1, Number(query.pageSize ?? 20))
 
-      const matches = db.offers.filter((offer) => {
+      const latestOnly = String(query.latestOnly ?? "").toLowerCase() === "true"
+
+      const sortBy = String(query.sortBy ?? "")
+
+      const sortDir = String(query.sortDir ?? "desc")
+
+      let matches = db.offers.filter((offer) => {
         const matchesStatus =
           !status || status === "all" || offer.status === status
 
@@ -540,6 +546,32 @@ const routes: Route[] = [
 
         return matchesStatus && matchesSearch
       })
+
+      if (latestOnly) {
+        const latestByRoot = new Map<string, Offer>()
+        for (const offer of matches) {
+          const versions = offerVersions(offer.id)
+          const latest = versions[versions.length - 1]
+          const rootId = latest.id
+          const existing = latestByRoot.get(rootId)
+          if (!existing || (latest.updatedAt ?? latest.createdAt) > (existing.updatedAt ?? existing.createdAt)) {
+            latestByRoot.set(rootId, latest)
+          }
+        }
+        matches = Array.from(latestByRoot.values())
+      }
+
+      if (sortBy) {
+        matches.sort((a, b) => {
+          const aVal = (a as any)[sortBy]
+          const bVal = (b as any)[sortBy]
+          if (aVal === undefined && bVal === undefined) return 0
+          if (aVal === undefined) return sortDir === "asc" ? 1 : -1
+          if (bVal === undefined) return sortDir === "asc" ? -1 : 1
+          const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0
+          return sortDir === "asc" ? cmp : -cmp
+        })
+      }
 
       // Same envelope the real API sends.
 

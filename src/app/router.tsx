@@ -24,9 +24,6 @@ const CustomersPage = lazy(
 const CustomerHistoryPage = lazy(
   () => import("../features/customers/pages/CustomerHistoryPage"),
 )
-const CustomerEditPage = lazy(
-  () => import("../features/customers/pages/CustomerEditPage"),
-)
 const ImportPage = lazy(() => import("../features/import/pages/ImportPage"))
 const OfferBuilderPage = lazy(
   () => import("../features/offers/pages/OfferBuilderPage"),
@@ -103,14 +100,6 @@ export function AppRouter() {
         <Route path="offers/:id" element={<OfferDetailsPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/:id" element={<CustomerHistoryPage />} />
-        <Route
-          path="customers/:id/edit"
-          element={
-            <RequirePermission permission="catalog.edit">
-              <CustomerEditPage />
-            </RequirePermission>
-          }
-        />
         <Route path="products" element={<ProductsPage />} />
         <Route path="banks" element={<BanksPage />} />
         <Route

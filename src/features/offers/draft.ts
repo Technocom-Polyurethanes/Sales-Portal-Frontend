@@ -283,13 +283,11 @@ export function offerToDraft(
     reference: offer.reference,
     customerId: offer.customerId,
     // A new version starts with the customer's contact person when the source
-    // offer left the attention line blank.
-    attention: offer.attention || customer?.contactPerson || "",
+    // offer left the attention line blank. Fall back to the other language's
+    // attention value first so the user's input persists across document languages.
+    attention: offer.attention ?? offer.attentionAr ?? customer?.contactPerson ?? "",
     attentionAr:
-      offer.attentionAr ||
-      customer?.contactPersonAr ||
-      customer?.contactPerson ||
-      "",
+      offer.attentionAr ?? offer.attention ?? customer?.contactPersonAr ?? customer?.contactPerson ?? "",
     taxId: offer.taxId ?? "",
     issueDate: offer.issueDate,
     currency: offer.currency,

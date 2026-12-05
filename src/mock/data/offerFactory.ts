@@ -146,6 +146,12 @@ export function buildOffer(spec: OfferSpec): Offer {
 
   const delivery = buildDelivery(spec.issueDate, spec.delivery, lines)
 
+  // For non-draft offers, set updatedAt to a date in the current month (December 2026)
+  // to simulate when they were accepted/issued
+  const issueDateTime = `${spec.issueDate}T09:30:00Z`
+  const updatedAt =
+    spec.status !== "draft" ? "2026-12-03T14:22:00Z" : issueDateTime
+
   return {
     id: `offer-${spec.sequence}`,
     reference: buildOfferReference("Loc", spec.sequence, "AA", spec.issueDate),
@@ -173,6 +179,7 @@ export function buildOffer(spec: OfferSpec): Offer {
     totals,
     documentLanguage: spec.documentLanguage ?? "en",
     createdByName: spec.createdByName ?? "Amgad Anwar",
-    createdAt: `${spec.issueDate}T09:30:00Z`,
+    createdAt: issueDateTime,
+    updatedAt,
   }
 }
