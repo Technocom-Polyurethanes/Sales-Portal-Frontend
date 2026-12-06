@@ -874,6 +874,7 @@
     "exportDone": "CSV exported.",
     "exportEmpty": "Nothing to export for these filters",
     "exportFailed": "Could not export the activity log",
+    "exportExpired": "This export has expired. Run it again.",
     "refresh": "Refresh",
     "chips": {
       "user": "User",
