@@ -14,7 +14,7 @@ import { useToast } from "../../components/ui/ToastProvider"
 import { useTranslation } from "../../i18n/I18nProvider"
 import { openChatDb, wipeChatDb } from "./db"
 import { ChatEngine } from "./engine"
-import { createChatStore, unreadTotal, useChatSelector, useChatState, useAnnouncements, usePresence, type ChatStore } from "./store"
+import { createChatStore, initialState, unreadTotal, useChatSelector, useChatState, useAnnouncements, usePresence, type ChatStore } from "./store"
 import {
   createSignalRChatTransport,
   getChatTransport,
@@ -51,11 +51,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const previous = previousUser.current
     previousUser.current = authenticated ? userId : undefined
 
-    // Logout or account switch: the other account's cache must not survive.
-    if (previous && (!authenticated || previous !== userId) && typeof indexedDB !== "undefined") {
-      void wipeChatDb(previous).catch(() => {
-        // Another tab may hold the database open; it is wiped the next time it opens.
-      })
+    // Another account (or a logout): nothing of the previous user may stay in memory.
+    if (previous && (!authenticated || previous !== userId)) {
+      store.setState(initialState)
+      if (typeof indexedDB !== "undefined") {
+        void wipeChatDb(previous).catch(() => {
+          // Another tab may hold the database open; it is retried the next time it opens.
+        })
+      }
     }
 
     if (!authenticated || !userId) {

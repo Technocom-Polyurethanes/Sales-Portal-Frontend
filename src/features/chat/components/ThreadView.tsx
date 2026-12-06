@@ -32,7 +32,7 @@ function lightboxUrl(id: string): string {
  */
 export default function ThreadView({ conversationId, peer, onBack }: ThreadViewProps) {
   const { t, language } = useTranslation()
-  const { engine, userId } = useChat()
+  const { engine, userId, store } = useChat()
   const {
     conversations,
     messages,
@@ -97,6 +97,28 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
     void engine.openConversation(conversationId)
   }, [engine, conversationId])
 
+  // Leaving the thread means Read must stop being sent for it.
+  useEffect(
+    () => () => {
+      store.setState({ activeConversationId: undefined })
+    },
+    [store],
+  )
+
+  // Only hub arrivals are announced, never a history page: the log itself is not a live region.
+  const [announcement, setAnnouncement] = useState("")
+  const newestIncoming = useRef<string | null>(null)
+  const lastIncoming = [...stored].reverse().find((message) => message.senderId !== userId)
+  useEffect(() => {
+    if (!lastIncoming) return
+    if (newestIncoming.current === null || lastIncoming.id === newestIncoming.current) {
+      newestIncoming.current = lastIncoming.id
+      return
+    }
+    newestIncoming.current = lastIncoming.id
+    setAnnouncement(lastIncoming.body ?? t("chat.lastMessage.document"))
+  }, [lastIncoming, t])
+
   useEffect(() => {
     if (!typing || typing.until <= Date.now()) return
     const timer = setInterval(() => setNow(Date.now()), 2000)
@@ -152,6 +174,7 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
     kind: message.kind,
     body: message.body,
     attachment: message.attachment,
+    offers: message.offers,
     createdAt: message.createdAt,
     deliveredAt: message.deliveredAt,
     readAt: message.readAt,
@@ -182,6 +205,7 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
         }
       : null,
     createdAt: item.createdAt,
+    offers: item.offerLabels,
     state:
       item.state === "failed"
         ? "failed"
@@ -279,7 +303,7 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
           <p className="py-10 text-center text-sm text-muted">{t("chat.empty.thread")}</p>
         )}
 
-        <ol className="flex flex-col gap-2" aria-live="polite" aria-busy={historyLoading}>
+        <ol className="flex flex-col gap-2" aria-busy={historyLoading}>
           {all.map((message) => {
             const day = dayKey(message.createdAt)
             const separator = day !== previousDay
@@ -321,6 +345,10 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
           </button>
         </div>
       )}
+
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
 
       <Composer
         conversationId={conversationId}

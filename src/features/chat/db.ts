@@ -19,6 +19,9 @@ export type OutboxItem = {
   kind: "text" | "image" | "document"
   body?: string
   attachmentId?: string
+  /** Offers mentioned, with their labels for the optimistic bubble. */
+  offerIds?: string[]
+  offerLabels?: { id: string; reference: string }[]
   localFile?: { name: string; type: string; size: number }
   state: "queued" | "uploading" | "sending" | "sent" | "delivered" | "read" | "failed"
   attempts: number
@@ -92,7 +95,11 @@ export function conversationMessages(
 }
 
 /** Merges by seq, keeps the newest receipt data and caps the cache at 200. */
-export function mergeMessages(base: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
+export function mergeMessages(
+  base: ChatMessage[],
+  incoming: ChatMessage[],
+  trim: "oldest" | "newest" = "oldest",
+): ChatMessage[] {
   const bySeq = new Map(base.map((message) => [message.seq, message]))
   for (const message of incoming) {
     const previous = bySeq.get(message.seq)
@@ -113,29 +120,47 @@ export function mergeMessages(base: ChatMessage[], incoming: ChatMessage[]): Cha
 
   const merged = [...bySeq.values()].sort((a, b) => a.seq - b.seq)
   const overflow = Math.max(0, merged.length - MAX_MESSAGES_PER_CONVERSATION)
-  return overflow > 0 ? merged.slice(overflow) : merged
+  if (overflow === 0) return merged
+  return trim === "newest"
+    ? merged.slice(0, MAX_MESSAGES_PER_CONVERSATION)
+    : merged.slice(overflow)
+}
+
+/** Writes of one conversation run one at a time: a read-modify-write must not interleave. */
+const writeChains = new Map<string, Promise<unknown>>()
+
+function serialized<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const previous = writeChains.get(key) ?? Promise.resolve()
+  const next = previous.then(task, task)
+  writeChains.set(
+    key,
+    next.catch(() => {}),
+  )
+  return next
 }
 
 /** Merges by seq and keeps the newest {@link MAX_MESSAGES_PER_CONVERSATION}. */
-export async function cacheMessages(
+export function cacheMessages(
   db: ChatDatabase,
   conversationId: string,
   incoming: ChatMessage[],
+  options: { trim?: "oldest" | "newest" } = {},
 ): Promise<ChatMessage[]> {
-  const existing = await conversationMessages(db, conversationId)
-  const kept = mergeMessages(existing, incoming)
-  const trimmed = existing.filter(
-    (message) => !kept.some((keptMessage) => keptMessage.seq === message.seq),
-  )
+  return serialized(conversationId, async () => {
+    const existing = await conversationMessages(db, conversationId)
+    const kept = mergeMessages(existing, incoming, options.trim)
+    const keptSeqs = new Set(kept.map((message) => message.seq))
+    const removed = existing.filter((message) => !keptSeqs.has(message.seq))
 
-  const tx = db.transaction("messages", "readwrite")
-  await Promise.all([
-    ...trimmed.map((message) => tx.store.delete([conversationId, message.seq])),
-    ...kept.map((message) => tx.store.put(message)),
-    tx.done,
-  ])
+    const tx = db.transaction("messages", "readwrite")
+    await Promise.all([
+      ...removed.map((message) => tx.store.delete([conversationId, message.seq])),
+      ...kept.map((message) => tx.store.put(message)),
+      tx.done,
+    ])
 
-  return kept
+    return kept
+  })
 }
 
 export async function readOutbox(db: ChatDatabase): Promise<OutboxItem[]> {

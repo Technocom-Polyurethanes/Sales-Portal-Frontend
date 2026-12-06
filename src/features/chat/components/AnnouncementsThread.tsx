@@ -93,6 +93,7 @@ export function AnnouncementComposer({ onSent }: { onSent?: (announcement: Annou
 /** The pinned read-only Announcements thread. Admins also get the composer and "Seen by". */
 export default function AnnouncementsThread({ onBack }: { onBack?: () => void }) {
   const { t, language } = useTranslation()
+  const { notify } = useToast()
   const { engine } = useChat()
   const { announcements, unread } = useChatAnnouncements()
   const { can } = usePermissions()
@@ -122,7 +123,13 @@ export default function AnnouncementsThread({ onBack }: { onBack?: () => void })
       return
     }
     setReceiptsFor(id)
-    setReceipts(await chatApi.announcementReceipts(id))
+    setReceipts(null)
+    try {
+      setReceipts(await chatApi.announcementReceipts(id))
+    } catch {
+      setReceiptsFor(null)
+      notify(t("common.somethingWrong"), "error")
+    }
   }
 
   const locale = language === "ar" ? "ar-EG" : "en-US"

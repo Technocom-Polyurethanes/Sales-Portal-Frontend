@@ -36,6 +36,7 @@ export default function ChatStoragePanel() {
   const [scopes, setScopes] = useState<("chat" | "announcement")[]>(["chat", "announcement"])
 
   const [preview, setPreview] = useState<ChatPurgePreview | null>(null)
+  const [previewCriteria, setPreviewCriteria] = useState<ChatPurgeCriteria | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [job, setJob] = useState<ChatPurgeJob | null>(null)
   const [starting, setStarting] = useState(false)
@@ -75,9 +76,18 @@ export default function ChatStoragePanel() {
     return Number.isFinite(days) && days >= 7
   })()
 
+  // The preview describes the criteria it was run with: changing any field invalidates it,
+  // so the irreversible purge can never delete more than what the admin saw.
+  useEffect(() => {
+    setPreview(null)
+    setPreviewCriteria(null)
+  }, [olderThanDays, customDays, kinds, minSizeMb, scopes])
+
   const runPreview = async () => {
+    const snapshot = criteria()
     try {
-      setPreview(await chatApi.purgePreview(criteria()))
+      setPreview(await chatApi.purgePreview(snapshot))
+      setPreviewCriteria(snapshot)
       setConfirmOpen(false)
     } catch (cause) {
       notify(cause instanceof Error ? cause.message : String(cause), "error")
@@ -85,10 +95,11 @@ export default function ChatStoragePanel() {
   }
 
   const startPurge = async () => {
-    if (!preview) return
+    const snapshot = previewCriteria
+    if (!snapshot) return
     setStarting(true)
     try {
-      const started = await chatApi.startPurge(criteria())
+      const started = await chatApi.startPurge(snapshot)
       setJob(started)
       setConfirmOpen(false)
       pollRef.current = setInterval(async () => {

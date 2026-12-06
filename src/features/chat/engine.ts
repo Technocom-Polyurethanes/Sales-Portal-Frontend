@@ -29,6 +29,7 @@ export type SendInput = {
   body: string
   file?: File
   kind?: "text" | "image" | "document"
+  offers?: { id: string; reference: string }[]
 }
 
 export type EngineDeps = {
@@ -85,7 +86,10 @@ export class ChatEngine {
     const transport = this.deps.transport
     this.unsubscribers.push(
       transport.onStatus((connection) => this.deps.store.setState({ connection })),
-      transport.onReconnected(() => void this.reconcile()),
+      transport.onReconnected(() => {
+        void this.refreshPresence()
+        void this.reconcile()
+      }),
       transport.on("MessageCreated", ({ message, conversation }) =>
         void this.onMessageCreated(message, conversation),
       ),
@@ -109,7 +113,10 @@ export class ChatEngine {
     await this.reconcile()
 
     const reconnect = () => {
-      if (!this.disposed) void this.reconcile()
+      if (this.disposed) return
+      // The snapshot is replaced on every reconnect: events missed while offline are lost.
+      void this.refreshPresence()
+      void this.reconcile()
     }
     const onVisibility = () => {
       if (document.visibilityState === "visible") reconnect()
@@ -245,14 +252,25 @@ export class ChatEngine {
         after: mode === "after" ? cursor : undefined,
         before: mode === "before" ? cursor : undefined,
       })
-      const kept = await cacheMessages(this.deps.db, conversationId, page.items)
+      const kept = await cacheMessages(this.deps.db, conversationId, page.items, {
+        // An older page must not be trimmed away immediately at the 200 cap.
+        trim: mode === "before" ? "newest" : "oldest",
+      })
       this.deps.store.setState((state) => ({
         // Merge, never replace: a message that arrived while this page was in flight stays.
         messages: {
           ...state.messages,
-          [conversationId]: mergeMessages(state.messages[conversationId] ?? [], kept),
+          [conversationId]: mergeMessages(
+            state.messages[conversationId] ?? [],
+            kept,
+            mode === "before" ? "newest" : "oldest",
+          ),
         },
-        hasMore: { ...state.hasMore, [conversationId]: page.hasMore },
+        // `hasMore` is about older pages: an `after` catch-up says nothing about them.
+        hasMore:
+          mode === "after"
+            ? state.hasMore
+            : { ...state.hasMore, [conversationId]: page.hasMore },
       }))
     } catch {
       this.deps.store.setState((state) => ({
@@ -287,9 +305,7 @@ export class ChatEngine {
 
     if (message.senderId !== this.deps.userId) {
       await this.ackDelivered(message.conversationId, message.seq)
-      if (this.state.activeConversationId === message.conversationId) {
-        this.maybeMarkRead(message.conversationId)
-      }
+      // Read is decided by ThreadView (thread open, visible, focused, scrolled into view).
     }
   }
 
@@ -348,12 +364,13 @@ export class ChatEngine {
 
   async ackDelivered(conversationId: string, seq: number): Promise<void> {
     if (seq <= 0) return
-    await writeMeta(this.deps.db, `acked:${conversationId}`, String(seq))
     await this.deps.transport.invoke("Ack", conversationId, seq)
     try {
       await this.api.ackDelivered(conversationId, seq)
+      // Only recorded once the server has it: a failure is replayed by the next reconcile.
+      await writeMeta(this.deps.db, `acked:${conversationId}`, String(seq))
     } catch {
-      // The hub already delivered it, or it is re-sent on the next reconcile.
+      // Offline: planReconcile sees ackedSeq < lastSeq and acks again.
     }
   }
 
@@ -397,7 +414,8 @@ export class ChatEngine {
     return saveDraft(this.deps.db, conversationId, text)
   }
 
-  async loadAnnouncements(): Promise<void> {    this.deps.store.setState({ announcementsLoading: true })
+  async loadAnnouncements(): Promise<void> {
+    this.deps.store.setState({ announcementsLoading: true })
     try {
       const list = await this.api.announcements()
       this.deps.store.setState({
@@ -411,7 +429,13 @@ export class ChatEngine {
   }
 
   async markAnnouncementsRead(ids?: string[]): Promise<void> {
-    await this.api.markAnnouncementsRead(ids ? { ids } : { upToCreatedAt: nowIso() })
+    try {
+      await this.api.markAnnouncementsRead(ids ? { ids } : { upToCreatedAt: nowIso() })
+    } catch {
+      // Offline: the thread marks them read again the next time it opens.
+      return
+    }
+
     this.deps.store.setState((state) => ({
       announcements: state.announcements.map((announcement) =>
         !ids || ids.includes(announcement.id)
@@ -435,6 +459,8 @@ export class ChatEngine {
       recipientUserId: input.recipientUserId,
       kind,
       body: input.body.trim() || undefined,
+      offerIds: input.offers?.map((offer) => offer.id),
+      offerLabels: input.offers,
       localFile: input.file
         ? { name: input.file.name, type: input.file.type, size: input.file.size }
         : undefined,
@@ -533,6 +559,7 @@ export class ChatEngine {
         kind: current.kind,
         body: current.body,
         attachmentId: current.attachmentId,
+        offerIds: current.offerIds,
       }
       const response = await this.api.send(request)
 
@@ -543,6 +570,8 @@ export class ChatEngine {
       this.deps.store.setState((state) => ({
         outbox: state.outbox.filter((entry) => entry.id !== current.id),
       }))
+      // Drain the rest of this conversation in order instead of waiting for the next trigger.
+      this.flushAgain = true
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0
       const code = error instanceof ApiError ? error.code : undefined
