@@ -63,6 +63,9 @@ export class ApiError extends Error {
 
   errors?: Record<string, string[]>
 
+  /** The stable machine readable code of a ProblemDetails response (e.g. `chat.storage_full`). */
+  code?: string
+
   constructor(message: string, status = 404, extra?: Partial<ApiError>) {
     super(message)
 
@@ -76,6 +79,8 @@ export class ApiError extends Error {
       this.detail = extra.detail
 
       this.errors = extra.errors
+
+      this.code = extra.code
     }
   }
 }

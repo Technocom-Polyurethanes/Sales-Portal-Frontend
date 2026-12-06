@@ -1,0 +1,144 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
+
+import { useSession } from "../account/hooks/useSession"
+import { buildApiUrl, readAuthToken } from "../../lib/api/transport"
+import { openChatDb, wipeChatDb } from "./db"
+import { ChatEngine } from "./engine"
+import { createChatStore, unreadTotal, useChatSelector, useChatState, useAnnouncements, usePresence, type ChatStore } from "./store"
+import {
+  createSignalRChatTransport,
+  getChatTransport,
+} from "./transport"
+
+export type ChatContextValue = {
+  store: ChatStore
+  engine?: ChatEngine
+  userId?: string
+}
+
+const ChatContext = createContext<ChatContextValue | null>(null)
+
+/** The hub lives next to the API origin, whatever base URL the API uses. */
+export function chatHubUrl(origin: string = window.location.origin): string {
+  const apiUrl = new URL(buildApiUrl(""), origin)
+  return `${apiUrl.origin}/hubs/chat`
+}
+
+/**
+ * Owns the chat store, the offline database and the engine for the signed-in user. The database
+ * is per user and deleted on logout and on account switch (shared computers).
+ */
+export function ChatProvider({ children }: { children: ReactNode }) {
+  const { authenticated, user } = useSession()
+  const userId = user?.id
+  const [store] = useState(createChatStore)
+  const [engine, setEngine] = useState<ChatEngine>()
+  const previousUser = useRef<string | undefined>(undefined)
+
+  useEffect(() => {
+    let disposed = false
+    let created: ChatEngine | undefined
+    const previous = previousUser.current
+    previousUser.current = authenticated ? userId : undefined
+
+    // Logout or account switch: the other account's cache must not survive.
+    if (previous && (!authenticated || previous !== userId) && typeof indexedDB !== "undefined") {
+      void wipeChatDb(previous).catch(() => {
+        // Another tab may hold the database open; it is wiped the next time it opens.
+      })
+    }
+
+    if (!authenticated || !userId) {
+      setEngine(undefined)
+      return
+    }
+
+    // No IndexedDB (tests, very old browsers): the app still runs, without offline history.
+    if (typeof indexedDB === "undefined") return
+
+    void (async () => {
+      const db = await openChatDb(userId)
+      if (disposed) {
+        db.close()
+        return
+      }
+
+      const transport =
+        getChatTransport() ??
+        createSignalRChatTransport({ hubUrl: chatHubUrl(), getToken: readAuthToken })
+      created = new ChatEngine({ userId, store, db, transport })
+      await created.init()
+      if (disposed) {
+        created.dispose()
+        return
+      }
+      setEngine(created)
+    })().catch((error: unknown) => {
+      // A closed or blocked database must not break the app; it just has no offline history.
+      if (!disposed && import.meta.env.DEV) console.warn("Chat is unavailable", error)
+    })
+
+    return () => {
+      disposed = true
+      created?.dispose()
+      setEngine(undefined)
+    }
+  }, [authenticated, userId, store])
+
+  const unread = useChatUnread(store)
+
+  // The tab title carries the unread count, like the badge.
+  const baseTitle = useRef(typeof document === "undefined" ? "" : document.title)
+  useEffect(() => {
+    if (typeof document === "undefined") return
+    const badge = unread > 0 ? `(${unread > 99 ? "99+" : unread}) ` : ""
+    document.title = `${badge}${baseTitle.current}`
+  }, [unread])
+
+  const value = useMemo(() => ({ store, engine, userId }), [store, engine, userId])
+  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>
+}
+
+export function useChat(): ChatContextValue {
+  const context = useContext(ChatContext)
+  if (!context) throw new Error("useChat must be used inside <ChatProvider>")
+  return context
+}
+
+export function useChatUnread(store: ChatStore): number {
+  return useChatSelector(store, unreadTotal)
+}
+
+export function useChatUnreadTotal(): number {
+  return useChatUnread(useChat().store)
+}
+
+/** The engine of the signed-in user, or undefined while the database opens. */
+export function useChatEngine(): ChatEngine | undefined {
+  return useChat().engine
+}
+
+export function useChatUserId(): string | undefined {
+  return useChat().userId
+}
+
+/** Messages, connection and paging state of one thread (or of the list when id is omitted). */
+export function useChatConversation(conversationId?: string) {
+  return useChatState(useChat().store, conversationId)
+}
+
+export function useChatPresence(userId?: string): boolean {
+  return usePresence(useChat().store, userId)
+}
+
+export function useChatAnnouncements() {
+  return useAnnouncements(useChat().store)
+}
