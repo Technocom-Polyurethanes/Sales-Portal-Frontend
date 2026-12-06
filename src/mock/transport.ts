@@ -37,9 +37,19 @@ import {
   offerVersions,
   sessionAccount,
   updateOfferStatus,
+  buildNextCustomerCode,
+  buildNextProductCode,
 } from "./db"
 
 import { commit, history, preview, template } from "./import"
+
+import {
+  cancelJob,
+  getJob,
+  listJobs,
+  queueImportCommit,
+  retryJob,
+} from "./jobs"
 
 import { userRoutes } from "./users"
 
@@ -166,7 +176,10 @@ const routes: Route[] = [
 
     segments: ["import", ":id", "commit"],
 
-    handle: ({ params }) => commit(params[0]),
+    handle: ({ params, query }) =>
+      query.async === true
+        ? queueImportCommit(params[0])
+        : commit(params[0]),
   },
 
   {
@@ -176,6 +189,58 @@ const routes: Route[] = [
 
     handle: ({ query }) =>
       history(Number(query.page ?? 1), Number(query.pageSize ?? 10)),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["jobs"],
+
+    handle: ({ query }) => listJobs(Number(query.limit ?? 20)),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["jobs", ":id"],
+
+    handle: ({ params }) => getJob(params[0]),
+  },
+
+  {
+    method: "POST",
+
+    segments: ["jobs", ":id", "cancel"],
+
+    handle: ({ params }) => cancelJob(params[0]),
+  },
+
+  {
+    method: "POST",
+
+    segments: ["jobs", ":id", "retry"],
+
+    handle: ({ params }) => retryJob(params[0]),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["customers", "next-code"],
+
+    handle: () => ({
+      code: buildNextCustomerCode(),
+    }),
+  },
+
+  {
+    method: "GET",
+
+    segments: ["materials", "next-code"],
+
+    handle: () => ({
+      code: buildNextProductCode(),
+    }),
   },
 
   {
@@ -245,6 +310,12 @@ const routes: Route[] = [
 
     handle: ({ body }) => {
       const input = body as any
+
+      const code = input.customerCode ?? input.code
+
+      if (code && db.customers.some((c) => (c.customerCode ?? c.code) === code)) {
+        throw new ApiError(`Customer code ${code} already exists.`, 409)
+      }
 
       const customer: Customer = {
         id: `cust-${Date.now()}`,
@@ -472,7 +543,13 @@ const routes: Route[] = [
 
       const pageSize = Math.max(1, Number(query.pageSize ?? 20))
 
-      const matches = db.offers.filter((offer) => {
+      const latestOnly = String(query.latestOnly ?? "").toLowerCase() === "true"
+
+      const sortBy = String(query.sortBy ?? "")
+
+      const sortDir = String(query.sortDir ?? "desc")
+
+      let matches = db.offers.filter((offer) => {
         const matchesStatus =
           !status || status === "all" || offer.status === status
 
@@ -486,6 +563,32 @@ const routes: Route[] = [
 
         return matchesStatus && matchesSearch
       })
+
+      if (latestOnly) {
+        const latestByRoot = new Map<string, Offer>()
+        for (const offer of matches) {
+          const versions = offerVersions(offer.id)
+          const latest = versions[versions.length - 1]
+          const rootId = latest.id
+          const existing = latestByRoot.get(rootId)
+          if (!existing || (latest.updatedAt ?? latest.createdAt) > (existing.updatedAt ?? existing.createdAt)) {
+            latestByRoot.set(rootId, latest)
+          }
+        }
+        matches = Array.from(latestByRoot.values())
+      }
+
+      if (sortBy) {
+        matches.sort((a, b) => {
+          const aVal = (a as any)[sortBy]
+          const bVal = (b as any)[sortBy]
+          if (aVal === undefined && bVal === undefined) return 0
+          if (aVal === undefined) return sortDir === "asc" ? 1 : -1
+          if (bVal === undefined) return sortDir === "asc" ? -1 : 1
+          const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0
+          return sortDir === "asc" ? cmp : -cmp
+        })
+      }
 
       // Same envelope the real API sends.
 
@@ -867,6 +970,12 @@ function listProducts(query: Query) {
 
 function createProduct(body: unknown): Product {
   const input = body as any
+
+  const code = input.itemCode ?? input.code ?? ""
+
+  if (code && db.products.some((p) => (p.itemCode ?? p.code) === code)) {
+    throw new ApiError(`Material code ${code} already exists.`, 409)
+  }
 
   const product: Product = {
     id: `prod-${Date.now()}`,

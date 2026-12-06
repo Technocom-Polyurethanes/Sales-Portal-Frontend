@@ -6,6 +6,7 @@ import Button from "../../../components/ui/Button"
 import { useToast } from "../../../components/ui/ToastProvider"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import { useAsyncData } from "../../../lib/hooks/useAsyncData"
+import { isApiError } from "../../../lib/api/errors"
 import { localeForLanguage } from "../../../lib/formatters/locale"
 import { useNow } from "../../../lib/hooks/useNow"
 import { useDebouncedValue } from "../../../lib/hooks/useDebouncedValue"
@@ -153,6 +154,7 @@ export default function AuditLogPage() {
     try {
       const { blob, filename } = await auditApi.exportCsv(
         auditFilterRequest(requestState),
+        { onQueued: () => notify(t("audit.exportPreparing")) },
       )
       const url = URL.createObjectURL(blob)
       const link = document.createElement("a")
@@ -163,8 +165,13 @@ export default function AuditLogPage() {
       link.remove()
       URL.revokeObjectURL?.(url)
       notify(t("audit.exportDone"))
-    } catch {
-      notify(t("audit.exportFailed"), "error")
+    } catch (error) {
+      notify(
+        isApiError(error) && error.status === 410
+          ? t("audit.exportExpired")
+          : t("audit.exportFailed"),
+        "error",
+      )
     }
   }
 

@@ -76,13 +76,12 @@ export default function StepBasics({
   // The attention field edits the name printed on the document language that
   // is selected: the Arabic name on the Arabic document, the English name on
   // the English one. Both come from the customer record and both stay editable.
+  // When one language's field is empty, fall back to the other language's value
+  // so the user's input persists across document language switches.
   const arabicDocument = draft.documentLanguage === "ar"
   const attentionValue = arabicDocument
-    ? (draft.attentionAr ??
-      selected?.contactPersonAr ??
-      selected?.contactPerson ??
-      "")
-    : (draft.attention ?? "")
+    ? (draft.attentionAr ?? draft.attention ?? selected?.contactPersonAr ?? selected?.contactPerson ?? "")
+    : (draft.attention ?? draft.attentionAr ?? "")
   const validityDays = normalizeValidityDays(draft.validityDays)
   const minSequence = Math.max(1, nextSequence)
 

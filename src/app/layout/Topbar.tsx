@@ -5,6 +5,7 @@ import Icon from "../../components/ui/Icon"
 import { labelForPath } from "../navigation"
 import { useTranslation } from "../../i18n/I18nProvider"
 import NotificationBell from "../../features/notifications/NotificationBell"
+import JobsIndicator from "../../features/jobs/JobsIndicator"
 import AccountMenu from "./AccountMenu"
 
 export type TopbarProps = {
@@ -64,6 +65,8 @@ export default function Topbar({ onOpenMenu, onOpenHelp }: TopbarProps) {
         </div>
 
         <NotificationBell />
+
+        <JobsIndicator />
 
         <button
           type="button"

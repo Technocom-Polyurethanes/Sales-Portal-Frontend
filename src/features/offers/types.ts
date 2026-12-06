@@ -99,6 +99,8 @@ export type OfferDraft = {
   paymentTermsText: string
   notes: string
   documentLanguage: DocumentLanguage
+  /** Sent once per draft so a retried save cannot create a second offer. */
+  idempotencyKey?: string
 }
 
 /** Packages of one material scheduled in a delivery batch. */

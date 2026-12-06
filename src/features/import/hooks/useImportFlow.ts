@@ -1,6 +1,14 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
+import { invalidate } from "../../../lib/cache/queryCache"
 import { downloadCsv } from "../../../lib/import/csv"
+import { jobsApi } from "../../jobs/api"
+import {
+  isImportCommitResult,
+  isTerminalJob,
+  pendingJob,
+  type Job,
+} from "../../jobs/types"
 import { importApi } from "../api"
 import type { ImportPreview, ImportResult, ImportSource } from "../types"
 import { uploadProgressView, type UploadProgressView } from "../uploadProgress"
@@ -12,15 +20,18 @@ export function useImportFlow() {
   const [source, setSourceState] = useState<ImportSource | null>(null)
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [result, setResult] = useState<ImportResult | null>(null)
-  const [busy, setBusy] = useState<"template" | "preview" | "commit" | null>(
-    null,
-  )
+  const [job, setJob] = useState<Job | null>(null)
+  // True while status refreshes fail; the job itself may be running fine on the server.
+  const [unreachable, setUnreachable] = useState(false)
+  const [busy, setBusy] = useState<
+    "template" | "preview" | "commit" | "job" | null
+  >(null)
   const [error, setError] = useState<Error | null>(null)
   const [fileName, setFileName] = useState("")
   const [progress, setProgress] = useState<UploadProgressView | null>(null)
   const uploadStartedAt = useRef(0)
 
-  const step: ImportStep = result ? 3 : preview ? 2 : 1
+  const step: ImportStep = result || job ? 3 : preview ? 2 : 1
 
   const chooseSource = useCallback((next: ImportSource) => {
     setSourceState(next)
@@ -72,13 +83,76 @@ export function useImportFlow() {
     setBusy("commit")
     setError(null)
     try {
-      setResult(await importApi.commit(preview.importId))
+      const response = await importApi.commit(preview.importId, true)
+      if ("jobId" in response) {
+        try {
+          setJob(await jobsApi.get(response.jobId))
+        } catch {
+          // The server accepted the job but we could not read it yet. Track it by id
+          // and keep polling instead of showing an error the user might answer by
+          // committing a second time.
+          setJob(pendingJob(response, "import.commit"))
+          setUnreachable(true)
+        }
+      } else {
+        setResult(response)
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause : new Error(String(cause)))
     } finally {
       setBusy(null)
     }
   }, [preview])
+
+  // Follow a queued job until it finishes; the terminal result fills the summary.
+  useEffect(() => {
+    if (!job || isTerminalJob(job)) return
+    const timer = setInterval(async () => {
+      try {
+        const next = await jobsApi.get(job.id)
+        setUnreachable(false)
+        setJob(next)
+      } catch {
+        // Keep polling and say so: a dropped refresh is not a failed job.
+        setUnreachable(true)
+      }
+    }, 2_000)
+    return () => clearInterval(timer)
+  }, [job])
+
+  useEffect(() => {
+    if (!job || job.status !== "Succeeded") return
+    if (!isImportCommitResult(job.result)) return
+    invalidate("customers", "materials", "banks", "catalog")
+    setResult(job.result)
+    setJob(null)
+  }, [job])
+
+  const cancelJob = useCallback(async () => {
+    if (!job || busy) return
+    setBusy("job")
+    setError(null)
+    try {
+      setJob(await jobsApi.cancel(job.id))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause : new Error(String(cause)))
+    } finally {
+      setBusy(null)
+    }
+  }, [busy, job])
+
+  const retryJob = useCallback(async () => {
+    if (!job || busy) return
+    setBusy("job")
+    setError(null)
+    try {
+      setJob(await jobsApi.retry(job.id))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause : new Error(String(cause)))
+    } finally {
+      setBusy(null)
+    }
+  }, [busy, job])
 
   const back = useCallback(() => {
     setError(null)
@@ -94,6 +168,8 @@ export function useImportFlow() {
     setSourceState(null)
     setPreview(null)
     setResult(null)
+    setJob(null)
+    setUnreachable(false)
     setFileName("")
     setError(null)
     setProgress(null)
@@ -104,6 +180,8 @@ export function useImportFlow() {
     step,
     preview,
     result,
+    job,
+    unreachable,
     busy,
     error,
     fileName,
@@ -112,6 +190,8 @@ export function useImportFlow() {
     downloadTemplate,
     upload,
     commit,
+    cancelJob,
+    retryJob,
     back,
     reset,
   }

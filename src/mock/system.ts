@@ -3,6 +3,7 @@ import { ApiError } from "../lib/api/types"
 import type { SystemStatus } from "../features/system/types"
 
 import { sessionAccount } from "./db"
+import { queueCounts } from "./jobs"
 import type { Route } from "./transport"
 
 /** Demo scenarios for screenshots and local QA; the real API ignores this query param. */
@@ -80,6 +81,7 @@ function status(): SystemStatus {
         nextRunAt: new Date(Date.now() + 7_200_000).toISOString(),
       },
     ],
+    queue: queueCounts(),
     security: {
       failedSignIns24h: 6,
       lastFailedSignInAt: new Date(Date.now() - 1_800_000).toISOString(),

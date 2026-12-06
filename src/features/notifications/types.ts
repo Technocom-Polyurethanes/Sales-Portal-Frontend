@@ -1,6 +1,6 @@
 import type { LiveNotification } from "../../lib/live"
 
-/** The 14 event types shared with the backend. */
+/** The event types shared with the backend. */
 export const NOTIFICATION_TYPES = [
   "offer.created",
   "offer.revised",
@@ -13,6 +13,9 @@ export const NOTIFICATION_TYPES = [
   "bank.created",
   "bank.deleted",
   "import.committed",
+  "job.succeeded",
+  "job.failed",
+  "job.cancelled",
   "user.created",
   "user.deactivated",
   "user.role_changed",

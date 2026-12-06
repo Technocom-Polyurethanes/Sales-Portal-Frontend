@@ -95,8 +95,12 @@ function toBody(customer: Partial<Customer>) {
 }
 
 export const customersApi = {
-  /** Cached: the builder reads the whole directory every time an offer is started. */
+  async nextCode(): Promise<string> {
+    const response = await api.get<{ code: string }>("/customers/next-code")
+    return response.code
+  },
 
+  /** Cached: the builder reads the whole directory every time an offer is started. */
   list(search = ""): Promise<Customer[]> {
     return cached(
       `customers:list:${search.trim().toLowerCase()}`,

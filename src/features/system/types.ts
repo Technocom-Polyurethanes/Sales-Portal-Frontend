@@ -48,6 +48,17 @@ export type SystemJob = {
   nextRunAt?: string | null
 }
 
+export type SystemQueue = {
+  queued?: number
+  running?: number
+  retrying?: number
+  failed?: number
+  succeeded?: number
+  oldestQueuedAgeSeconds?: number
+  lastWorkerHeartbeatAt?: string
+  workerDegraded?: boolean
+}
+
 export type SystemSecurity = {
   failedSignIns24h?: number
   lastFailedSignInAt?: string | null
@@ -60,6 +71,31 @@ export type SystemData = {
   customers?: number
   materials?: number
   activeUsers?: number
+}
+
+/** Job DTO for the admin job queue list. */
+export type AdminJobDto = {
+  id: string
+  type: string
+  status: "Queued" | "Running" | "Succeeded" | "Failed" | "Cancelled" | "Retrying" | "Interrupted"
+  progressPercent: number
+  progressMessage?: string | null
+  errorCode?: string | null
+  errorMessage?: string | null
+  attempt: number
+  maxAttempts: number
+  resumable: boolean
+  cancelRequested: boolean
+  canCancel: boolean
+  canRetry: boolean
+  result?: Record<string, unknown> | null
+  createdAt: string
+  queuedAt: string
+  startedAt?: string | null
+  finishedAt?: string | null
+  nextAttemptAt: string
+  userId: string
+  userName?: string
 }
 
 export type SystemStatus = {
@@ -76,6 +112,7 @@ export type SystemStatus = {
   realtime?: SystemRealtime
   audit?: SystemAudit
   jobs?: SystemJob[]
+  queue?: SystemQueue
   security?: SystemSecurity
   data?: SystemData
 }

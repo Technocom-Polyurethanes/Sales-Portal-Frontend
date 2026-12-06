@@ -6,7 +6,7 @@ import { useTranslation } from "../../../i18n/I18nProvider"
 import { useSession } from "../../../features/account/SessionProvider"
 import BuilderSkeleton from "../components/BuilderSkeleton"
 import BuilderWorkspace from "../components/builder/BuilderWorkspace"
-import { offerToDraft } from "../draft"
+import { offerToDraft, createEmptyDraft } from "../draft"
 import { useBuilderCatalog } from "../hooks/useBuilderCatalog"
 import { useOffer } from "../hooks/useOffer"
 
@@ -16,6 +16,7 @@ export default function OfferBuilderPage() {
   const { user } = useSession()
   const [searchParams] = useSearchParams()
   const sourceId = searchParams.get("from")
+  const customerId = searchParams.get("customerId")
 
   const { data: catalog, loading, error } = useBuilderCatalog()
   const { data: source, loading: sourceLoading } = useOffer(
@@ -24,14 +25,31 @@ export default function OfferBuilderPage() {
 
   const initialDraft = useMemo(
     () => {
-      if (!source) return undefined
-      return offerToDraft(source, catalog?.banks, {
-        products: catalog?.products,
-        packageTypes: catalog?.packageTypes,
-        customers: catalog?.customers,
-      })
+      if (source) {
+        return offerToDraft(source, catalog?.banks, {
+          products: catalog?.products,
+          packageTypes: catalog?.packageTypes,
+          customers: catalog?.customers,
+        })
+      }
+      if (customerId && catalog) {
+        const customer = catalog.customers.find((c) => c.id === customerId)
+        if (customer) {
+          return createEmptyDraft(
+            {
+              customerId: customer.id,
+              attention: customer.contactPerson,
+              taxId: customer.taxId ?? "",
+              paymentTermId: customer.paymentTermId,
+              documentLanguage: "en",
+            },
+            catalog.banks,
+          )
+        }
+      }
+      return undefined
     },
-    [source, catalog],
+    [source, catalog, customerId],
   )
 
   // The backend numbers a new version itself (highest version of the offer + 1) and keeps it in

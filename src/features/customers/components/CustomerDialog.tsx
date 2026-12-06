@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import Button from "../../../components/ui/Button"
 import Dialog from "../../../components/ui/Dialog"
@@ -56,10 +56,29 @@ export default function CustomerDialog({
           addressAr: customer.addressAr ?? "",
           taxId: customer.taxId ?? "",
         }
-      : EMPTY,
+      : { ...EMPTY },
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
+  const [loadingCode, setLoadingCode] = useState(false)
+  const [codeFailed, setCodeFailed] = useState(false)
+
+  // Fetch next customer code when opening for a new customer
+  useEffect(() => {
+    if (open && !customer) {
+      setLoadingCode(true)
+      setCodeFailed(false)
+      customersApi
+        .nextCode()
+        .then((code) => {
+          setForm((current) => ({ ...current, code }))
+        })
+        .catch(() => {
+          setCodeFailed(true)
+        })
+        .finally(() => setLoadingCode(false))
+    }
+  }, [open, customer])
 
   const set = (field: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [field]: value }))
@@ -112,83 +131,127 @@ export default function CustomerDialog({
       title={t(customer ? "customers.edit" : "customers.newCustomer")}
       onClose={onClose}
       footer={
-        <>
+        <div className="flex w-full items-center justify-end gap-3 pt-4 border-t border-line-soft">
           <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" onClick={save} loading={saving}>
+          <Button
+            variant="primary"
+            onClick={save}
+            loading={saving}
+            disabled={loadingCode}
+          >
             {t("common.save")}
           </Button>
-        </>
+        </div>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("customers.code")} required htmlFor="customer-code">
+      <div className="space-y-5">
+        {/* Code field - full width for prominence */}
+        <Field
+          label={t("customers.code")}
+          required
+          htmlFor="customer-code"
+          hint={t("customers.codeHint")}
+        >
           <Input
             id="customer-code"
             value={form.code}
             onChange={(event) => set("code", event.target.value)}
+            disabled={loadingCode}
+            className="font-mono text-sm tabular-nums"
           />
+          {loadingCode && (
+            <span className="text-xs text-muted" aria-live="polite">
+              {t("customers.codeLoading")}
+            </span>
+          )}
+          {codeFailed && (
+            <span className="text-xs text-danger" role="alert">
+              {t("customers.codeLoadFailed")}
+            </span>
+          )}
         </Field>
-        <Field label={t("customers.name")} required htmlFor="customer-name">
-          <Input
-            id="customer-name"
-            value={form.name}
-            onChange={(event) => set("name", event.target.value)}
-          />
-        </Field>
-        <Field label={t("customers.nameAr")} htmlFor="customer-name-ar">
-          <Input
-            id="customer-name-ar"
-            value={form.nameAr}
-            onChange={(event) => set("nameAr", event.target.value)}
-          />
-        </Field>
-        <Field label={t("customers.contact")} htmlFor="customer-contact">
-          <Input
-            id="customer-contact"
-            value={form.contactPerson}
-            onChange={(event) => set("contactPerson", event.target.value)}
-          />
-        </Field>
-        <Field label={t("customers.email")} htmlFor="customer-email">
-          <Input
-            id="customer-email"
-            type="email"
-            value={form.email}
-            onChange={(event) => set("email", event.target.value)}
-          />
-        </Field>
-        <Field label={t("customers.phone")} htmlFor="customer-phone">
-          <Input
-            id="customer-phone"
-            value={form.phone}
-            onChange={(event) => set("phone", event.target.value)}
-          />
-        </Field>
-        <Field label={t("customers.cityEn")} htmlFor="customer-city">
-          <Input
-            id="customer-city"
-            value={form.city}
-            onChange={(event) => set("city", event.target.value)}
-          />
-        </Field>
-        <Field label={t("customers.cityAr")} htmlFor="customer-city-ar">
-          <Input
-            id="customer-city-ar"
-            value={form.cityAr}
-            onChange={(event) => set("cityAr", event.target.value)}
-          />
-        </Field>
-        <div className="sm:col-span-2">
+
+        {/* Name fields - side by side */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("customers.name")} required htmlFor="customer-name">
+            <Input
+              id="customer-name"
+              value={form.name}
+              onChange={(event) => set("name", event.target.value)}
+              autoComplete="organization"
+            />
+          </Field>
+          <Field label={t("customers.nameAr")} htmlFor="customer-name-ar">
+            <Input
+              id="customer-name-ar"
+              value={form.nameAr}
+              onChange={(event) => set("nameAr", event.target.value)}
+              autoComplete="organization"
+            />
+          </Field>
+        </div>
+
+        {/* Contact fields - side by side */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("customers.contact")} htmlFor="customer-contact">
+            <Input
+              id="customer-contact"
+              value={form.contactPerson}
+              onChange={(event) => set("contactPerson", event.target.value)}
+              autoComplete="name"
+            />
+          </Field>
+          <Field label={t("customers.email")} htmlFor="customer-email">
+            <Input
+              id="customer-email"
+              type="email"
+              value={form.email}
+              onChange={(event) => set("email", event.target.value)}
+              autoComplete="email"
+            />
+          </Field>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("customers.phone")} htmlFor="customer-phone">
+            <Input
+              id="customer-phone"
+              value={form.phone}
+              onChange={(event) => set("phone", event.target.value)}
+              autoComplete="tel"
+            />
+          </Field>
           <Field label={t("customers.taxId")} htmlFor="customer-tax">
             <Input
               id="customer-tax"
               value={form.taxId}
               onChange={(event) => set("taxId", event.target.value)}
-              />
+            />
           </Field>
         </div>
+
+        {/* Address fields - full width */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("customers.cityEn")} htmlFor="customer-city">
+            <Input
+              id="customer-city"
+              value={form.city}
+              onChange={(event) => set("city", event.target.value)}
+              autoComplete="address-level2"
+            />
+          </Field>
+          <Field label={t("customers.cityAr")} htmlFor="customer-city-ar">
+            <Input
+              id="customer-city-ar"
+              value={form.cityAr}
+              onChange={(event) => set("cityAr", event.target.value)}
+              autoComplete="address-level2"
+            />
+          </Field>
+        </div>
+
         <Field
           label={t("customers.address")}
           required
@@ -198,21 +261,25 @@ export default function CustomerDialog({
             id="customer-address"
             value={form.address}
             onChange={(event) => set("address", event.target.value)}
+            autoComplete="street-address"
           />
         </Field>
+
         <Field label={t("customers.addressAr")} htmlFor="customer-address-ar">
           <Input
             id="customer-address-ar"
             value={form.addressAr}
             onChange={(event) => set("addressAr", event.target.value)}
+            autoComplete="street-address"
           />
         </Field>
+
+        {error && (
+          <div className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+            {error}
+          </div>
+        )}
       </div>
-      {error && (
-        <p className="mt-3 rounded border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-          {error}
-        </p>
-      )}
     </Dialog>
   )
 }

@@ -3,6 +3,8 @@ import type { Query } from "../../lib/api/types"
 import { failedLoginUsername } from "../../lib/failedLogin"
 
 import type { PaginatedResult } from "../../lib/api/lookup"
+import { jobsApi } from "../jobs/api"
+import { isTerminalJob } from "../jobs/types"
 
 import type {
   AuditFilterOptions,
@@ -163,26 +165,78 @@ export const auditApi = {
       .then(normalizeSummary)
   },
 
-  /** A blob download through the shared transport, so mock and HTTP agree. */
-  async exportCsv(params: AuditLogQuery = {}): Promise<{
+  /**
+   * A blob download through the shared transport, so mock and HTTP agree.
+   *
+   * A backend that queues the export answers with a job (202, JSON) instead of the file.
+   * This follows that job and downloads the result, so it also works against a backend that
+   * still returns the CSV directly, whichever of the two is deployed first.
+   */
+  async exportCsv(
+    params: AuditLogQuery = {},
+    options: { onQueued?: () => void } = {},
+  ): Promise<{
     blob: Blob
     filename: string
   }> {
-    const result = await api.request<unknown>("/audit-logs/export", {
-      method: "GET",
-      query: auditQuery(params),
-      responseType: "blob",
-    })
-    if (typeof result === "string") {
-      return {
-        blob: new Blob([result], { type: "text/csv" }),
-        filename: "audit-log.csv",
-      }
-    }
-    const payload = result as {
-      blob: Blob
-      filename?: string
-    }
-    return { blob: payload.blob, filename: payload.filename ?? "audit-log.csv" }
+    const first = toFile(
+      await api.request<unknown>("/audit-logs/export", {
+        method: "GET",
+        query: auditQuery(params),
+        responseType: "blob",
+      }),
+    )
+    if (!first.blob.type.includes("json")) return first
+
+    const accepted = JSON.parse(await first.blob.text()) as { jobId?: string }
+    if (!accepted.jobId) throw new Error("The export job has no id.")
+    options.onQueued?.()
+    await waitForExportJob(accepted.jobId)
+
+    return toFile(
+      await api.request<unknown>(`/audit-logs/export/${accepted.jobId}/download`, {
+        method: "GET",
+        responseType: "blob",
+      }),
+    )
   },
+}
+
+const EXPORT_POLL_MS = 1_500
+const EXPORT_TIMEOUT_MS = 5 * 60_000
+
+function toFile(result: unknown): { blob: Blob; filename: string } {
+  if (typeof result === "string") {
+    return {
+      blob: new Blob([result], { type: "text/csv" }),
+      filename: "audit-log.csv",
+    }
+  }
+  const payload = result as { blob: Blob; filename?: string }
+  return { blob: payload.blob, filename: payload.filename ?? "audit-log.csv" }
+}
+
+/** Resolves when the job succeeds; throws if it fails, is cancelled or takes too long. */
+async function waitForExportJob(jobId: string): Promise<void> {
+  const deadline = Date.now() + EXPORT_TIMEOUT_MS
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, EXPORT_POLL_MS))
+    try {
+      const job = await jobsApi.get(jobId)
+      if (isTerminalJob(job)) {
+        if (job.status === "Succeeded") return
+        throw new ExportJobError()
+      }
+    } catch (error) {
+      // A dropped poll is not a failed export; keep waiting until the deadline.
+      if (error instanceof ExportJobError) throw error
+    }
+  }
+  throw new Error("The export took too long.")
+}
+
+class ExportJobError extends Error {
+  constructor() {
+    super("The export did not finish.")
+  }
 }

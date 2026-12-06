@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import Button from "../../../components/ui/Button"
 import Dialog from "../../../components/ui/Dialog"
@@ -32,17 +32,40 @@ export default function MaterialDialog({
 }: MaterialDialogProps) {
   const { t } = useTranslation()
   const { notify } = useToast()
-  const [form, setForm] = useState({
-    code: product?.itemCode ?? product?.code ?? "",
-    name: product?.name ?? "",
-    category: product?.category ?? "",
-    referencePrice: String(product?.referencePrice ?? ""),
-    defaultPackageTypeId: product?.defaultPackageTypeId ?? "",
-    defaultWeightKg: String(product?.defaultWeightKg ?? ""),
-    isActive: product?.isActive ?? true,
-  })
+  const [form, setForm] = useState(
+    product
+      ? {
+          code: product.itemCode ?? product.code ?? "",
+          name: product.name ?? "",
+          category: product.category ?? "",
+          referencePrice: String(product.referencePrice ?? ""),
+          defaultPackageTypeId: product.defaultPackageTypeId ?? "",
+          defaultWeightKg: String(product.defaultWeightKg ?? ""),
+          isActive: product.isActive ?? true,
+        }
+      : { code: "", name: "", category: "", referencePrice: "", defaultPackageTypeId: "", defaultWeightKg: "", isActive: true },
+  )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
+  const [loadingCode, setLoadingCode] = useState(false)
+  const [codeFailed, setCodeFailed] = useState(false)
+
+  // Fetch next material code when opening for a new material
+  useEffect(() => {
+    if (open && !product) {
+      setLoadingCode(true)
+      setCodeFailed(false)
+      productsApi
+        .nextCode()
+        .then((code) => {
+          setForm((current) => ({ ...current, code }))
+        })
+        .catch(() => {
+          setCodeFailed(true)
+        })
+        .finally(() => setLoadingCode(false))
+    }
+  }, [open, product])
 
   const set = (field: keyof typeof form, value: string | boolean) =>
     setForm((current) => ({ ...current, [field]: value }))
@@ -101,19 +124,41 @@ export default function MaterialDialog({
           <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" onClick={save} loading={saving}>
+          <Button
+            variant="primary"
+            onClick={save}
+            loading={saving}
+            disabled={loadingCode}
+          >
             {t("common.save")}
           </Button>
         </>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("products.code")} required htmlFor="material-code">
+        <Field
+          label={t("products.code")}
+          required
+          htmlFor="material-code"
+          hint={t("products.codeHint")}
+        >
           <Input
             id="material-code"
             value={form.code}
             onChange={(event) => set("code", event.target.value)}
+            disabled={loadingCode}
+            className="font-mono text-sm tabular-nums"
           />
+          {loadingCode && (
+            <span className="text-xs text-muted" aria-live="polite">
+              {t("products.codeLoading")}
+            </span>
+          )}
+          {codeFailed && (
+            <span className="text-xs text-danger" role="alert">
+              {t("products.codeLoadFailed")}
+            </span>
+          )}
         </Field>
         <Field label={t("products.material")} required htmlFor="material-name">
           <Input

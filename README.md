@@ -170,11 +170,15 @@ page → feature api.ts → src/lib/api/client.ts → transport (mock | HTTP) �
 
 Endpoint groups (exact paths are in each `src/features/*/api.ts`): auth (`/auth/login`, `/auth/me`),
 offers (`/offers`, `/offers/calculate`, `/offers/next-sequence`, `/offers/:id/versions`,
-`POST /offers/:id/revise`, `PATCH /offers/:id/status`), customers (`/customers`, `/customers/:id/offers`,
-`/customers/lookup`), materials (`/materials`, `/materials/lookup`), banks, settings/catalog, users,
-and import (`/import/templates/:type`, `/import/:type/preview`, `/import/:id/commit`,
-`/import/history`). The mock implements most routes with simulated latency; server calculation,
-revise/update and lookup endpoints work against the backend only.
+`POST /offers/:id/revise`, `PATCH /offers/:id/status`), customers (`/customers`, `/customers/next-code`,
+`/customers/:id/offers`, `/customers/lookup`), materials (`/materials`, `/materials/next-code`,
+`/materials/lookup`), banks, settings/catalog, users, and import (`/import/templates/:type`,
+`/import/:type/preview`, `/import/:id/commit`, `/import/history`). The mock implements most routes
+with simulated latency; server calculation, revise/update and lookup endpoints work against the
+backend only.
+
+Customer and material codes are numeric `100xxx` sequences. `next-code` returns the highest existing
+numeric code plus one, starting at `100001`; non-numeric codes are ignored.
 
 **Backend field mapping:** backend `materialId` ↔ frontend `productId` / line `materialId`,
 `customerCode` ↔ `code`, `defaultPaymentTermId` ↔ `paymentTermId`, `itemCode` ↔ `code`,

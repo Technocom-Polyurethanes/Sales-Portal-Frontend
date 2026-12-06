@@ -9,6 +9,7 @@ export const LIVE_TOPICS = [
   "catalog",
   "offers",
   "imports",
+  "jobs",
 
   "audit",
 ] as const
@@ -31,6 +32,7 @@ const TAGS_BY_TOPIC: Record<LiveTopic, readonly CacheTag[]> = {
   catalog: ["catalog"],
   offers: ["customers"],
   imports: [],
+  jobs: [],
 
   audit: [],
 }

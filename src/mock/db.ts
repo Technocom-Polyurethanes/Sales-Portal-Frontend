@@ -122,3 +122,33 @@ export function sessionAccount(): UserRecord {
     db.accounts[0]
   )
 }
+
+/** Extracts the numeric sequence from a code like "100001". Non-numeric codes have none. */
+function codeSequence(code: string): number | null {
+  const match = code.match(/^(\d+)$/)
+  return match ? Number.parseInt(match[1], 10) : null
+}
+
+/** The next code sequence: max existing numeric sequence + 1, or 100001 for the first.
+ * Used by both customers and materials so the two stay in sync. */
+export function nextSequence(codes: string[]): number {
+  const sequences = codes
+    .map(codeSequence)
+    .filter((n): n is number => n !== null)
+
+  return sequences.length > 0 ? Math.max(...sequences) + 1 : 100001
+}
+
+/** Builds the next customer code (e.g., "100279"). */
+export function buildNextCustomerCode(): string {
+  return String(
+    nextSequence(db.customers.map((c) => c.code ?? c.customerCode ?? "")),
+  )
+}
+
+/** Builds the next material code (e.g., "100005"). */
+export function buildNextProductCode(): string {
+  return String(
+    nextSequence(db.products.map((p) => p.code ?? p.itemCode ?? "")),
+  )
+}
