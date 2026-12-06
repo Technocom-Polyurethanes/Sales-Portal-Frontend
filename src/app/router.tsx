@@ -44,6 +44,7 @@ const SettingsPage = lazy(
   () => import("../features/settings/pages/SettingsPage"),
 )
 const UsersPage = lazy(() => import("../features/users/pages/UsersPage"))
+const ChatPage = lazy(() => import("../features/chat/pages/ChatPage"))
 /** The short addresses keep their filters when they redirect to the canonical pages. */
 function AddressAlias({ to }: { to: string }) {
   const { search } = useLocation()
@@ -89,6 +90,9 @@ export function AppRouter() {
           }
         />
         <Route path="offers" element={<OffersListPage />} />
+        <Route path="chats" element={<ChatPage />} />
+        <Route path="chats/new/:peerId" element={<ChatPage />} />
+        <Route path="chats/:conversationId" element={<ChatPage />} />
         <Route
           path="offers/new"
           element={

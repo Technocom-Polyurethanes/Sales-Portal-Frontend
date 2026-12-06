@@ -10,6 +10,7 @@ import type { TranslationKey } from "../../i18n/types"
 import { useFocusTrap } from "../../lib/hooks/useFocusTrap"
 import RouteErrorBoundary from "../RouteErrorBoundary"
 import AppFooter from "./AppFooter"
+import ChatLauncher from "../../features/chat/ChatLauncher"
 import Sidebar from "./Sidebar"
 import Topbar from "./Topbar"
 
@@ -143,6 +144,8 @@ export default function AppShell() {
         </main>
         <AppFooter />
       </div>
+
+      <ChatLauncher />
 
       <Dialog
         open={helpOpen}

@@ -95,6 +95,7 @@
   },
   "nav": {
     "home": "Home",
+    "chats": "Chats",
     "offers": "Offers",
     "customers": "Customers",
     "products": "Materials & Products",
@@ -1104,6 +1105,143 @@
         "title": "User role changed",
         "description": "{actorName} changed {entityLabel} from {from} to {to}."
       }
+    }
+  },
+  "chat": {
+    "title": "Chats",
+    "online": "Online",
+    "typing": "typing…",
+    "newChat": "New chat",
+    "jumpToLatest": "Jump to latest",
+    "unreadDivider": "Unread messages",
+    "retry": "Retry",
+    "details": "Details",
+    "time": {
+      "yesterday": "Yesterday"
+    },
+    "lastMessage": {
+      "image": "Photo",
+      "document": "Document"
+    },
+    "search": {
+      "placeholder": "Search people by name",
+      "hint": "Type at least 2 characters to search.",
+      "noResults": "No one matches your search.",
+      "results": "Search results"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "subtitle": "Messages from the admin team",
+      "placeholder": "Write an announcement for everyone…",
+      "send": "Send to everyone",
+      "sent": "The announcement was sent.",
+      "sendFailed": "The announcement could not be sent.",
+      "markRead": "Mark all read",
+      "empty": "No announcements yet.",
+      "seenBy": "Seen by {read} of {total}",
+      "viewReceipts": "View who has seen it",
+      "read": "Read",
+      "delivered": "Delivered",
+      "notSeen": "Not seen",
+      "new": "New"
+    },
+    "empty": {
+      "list": "No conversations yet.",
+      "listHint": "Start one with New chat.",
+      "thread": "Say hello to start the conversation.",
+      "pick": "Pick a conversation",
+      "pickHint": "Choose one from the list or start a new chat."
+    },
+    "history": {
+      "loading": "Loading messages…",
+      "loadingEarlier": "Loading earlier messages…",
+      "failed": "Couldn't load messages."
+    },
+    "composer": {
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "remaining": "{count} characters left"
+    },
+    "attachment": {
+      "choose": "Attach a file",
+      "remove": "Remove the attachment",
+      "download": "Download",
+      "openImage": "Open the image {name}",
+      "removed": "File removed to free up storage",
+      "uploading": "Uploading… {percent}%"
+    },
+    "receipt": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "deliveredAt": "Delivered at {time}",
+      "read": "Read",
+      "readAt": "Read at {time}",
+      "failed": "Not sent",
+      "queued": "Waiting to send"
+    },
+    "connection": {
+      "connecting": "Connecting…",
+      "offline": "Offline, messages will send when you're back."
+    },
+    "dock": {
+      "open": "Open chat",
+      "expand": "Open the full page"
+    },
+    "lightbox": {
+      "close": "Close the image"
+    },
+    "errors": {
+      "recipient_not_found": "This user was not found.",
+      "recipient_inactive": "This user is not active.",
+      "cannot_message_self": "You cannot message yourself.",
+      "empty_message": "The message is empty.",
+      "message_too_long": "The message is too long (4000 characters at most).",
+      "attachment_too_large": "The file is larger than 10 MB.",
+      "attachment_type_not_allowed": "This file type is not allowed.",
+      "attachment_invalid": "The file is not valid.",
+      "attachment_not_found": "The attachment was not found.",
+      "attachment_purged": "The file was removed to free up storage.",
+      "storage_full": "The server is almost out of space; text messages still work.",
+      "purge_in_progress": "A cleanup is already running.",
+      "conversation_not_found": "The conversation was not found.",
+      "rate_limited": "Too many attempts. Wait a moment and try again.",
+      "announcement_forbidden": "You are not allowed to do that.",
+      "network": "Check your network connection.",
+      "unknown": "Something unexpected happened."
+    },
+    "storage": {
+      "title": "Chat storage",
+      "adminOnly": "Admin only",
+      "used": "Chat files",
+      "files": "{count} files",
+      "disk": "Disk",
+      "diskFree": "{free} free of {total}",
+      "byAge": "By age",
+      "byKind": "By type",
+      "images": "Images",
+      "documents": "Documents",
+      "cleanup": "Clean up old files",
+      "olderThan": "Delete files older than",
+      "days": "{count} days",
+      "custom": "Custom",
+      "customDays": "Days (custom)",
+      "minSize": "Minimum size (MB)",
+      "kinds": "Types",
+      "scopes": "Where",
+      "scopeChat": "Private chat files",
+      "scopeAnnouncement": "Announcement files",
+      "daysMin": "At least 7 days.",
+      "preview": "Preview",
+      "delete": "Delete {files} files",
+      "previewResult": "This will delete {files} files and free {size}.",
+      "done": "Finished: {files} files, {size} freed.",
+      "failed": "The cleanup failed: {error}",
+      "running": "Deleting… {done}/{total}",
+      "retry": "Run it again",
+      "empty": "No chat files yet.",
+      "confirmTitle": "Delete old chat files?",
+      "confirmBody": "This deletes {files} files and frees {size}. Messages stay, but their files become unavailable. This cannot be undone.",
+      "confirmAction": "Delete {files} files"
     }
   }
 }

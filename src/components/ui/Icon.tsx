@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-export type IconName = "home" | "offers" | "customers" | "products" | "bank" | "import" | "settings" | "search" | "plus" | "arrow" | "chevron" | "help" | "check" | "clock" | "logout" | "print" | "menu" | "close" | "package" | "calendar" | "trash" | "edit" | "download" | "upload" | "user" | "copy" | "bell" | "pulse"
+export type IconName = "home" | "offers" | "customers" | "products" | "bank" | "import" | "settings" | "search" | "plus" | "arrow" | "chevron" | "help" | "check" | "clock" | "logout" | "print" | "menu" | "close" | "package" | "calendar" | "trash" | "edit" | "download" | "upload" | "user" | "copy" | "bell" | "pulse" | "chat"
 
 const PATHS: Record<IconName, ReactNode> = {
   home: (
@@ -125,6 +125,13 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="M3 9h18M7 14h3l2-4 3 7 2-3h2" />
+    </>
+  ),
+
+  chat: (
+    <>
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 21l1.6-4.6A8.5 8.5 0 1 1 21 11.5Z" />
+      <path d="M8 10.5h8M8 14h5" />
     </>
   ),
 }
