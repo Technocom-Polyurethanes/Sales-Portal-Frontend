@@ -30,7 +30,11 @@ function lightboxUrl(id: string): string {
  * One 1:1 thread. History loads are independent of the composer: cached messages render on the
  * first frame, older pages load in the background without blocking sending or shifting scroll.
  */
-export default function ThreadView({ conversationId, peer, onBack }: ThreadViewProps) {
+export default function ThreadView({
+  conversationId,
+  peer,
+  onBack,
+}: ThreadViewProps) {
   const { t, language } = useTranslation()
   const { engine, userId, store } = useChat()
   const {
@@ -108,10 +112,15 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
   // Only hub arrivals are announced, never a history page: the log itself is not a live region.
   const [announcement, setAnnouncement] = useState("")
   const newestIncoming = useRef<string | null>(null)
-  const lastIncoming = [...stored].reverse().find((message) => message.senderId !== userId)
+  const lastIncoming = [...stored]
+    .reverse()
+    .find((message) => message.senderId !== userId)
   useEffect(() => {
     if (!lastIncoming) return
-    if (newestIncoming.current === null || lastIncoming.id === newestIncoming.current) {
+    if (
+      newestIncoming.current === null ||
+      lastIncoming.id === newestIncoming.current
+    ) {
       newestIncoming.current = lastIncoming.id
       return
     }
@@ -135,11 +144,15 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
 
   const atBottom = () => {
     const log = logRef.current
-    return !log || log.scrollHeight - log.scrollTop - log.clientHeight < NEAR_BOTTOM_PX
+    return (
+      !log ||
+      log.scrollHeight - log.scrollTop - log.clientHeight < NEAR_BOTTOM_PX
+    )
   }
 
   const markReadIfAtBottom = () => {
-    if (engine && conversationId && atBottom()) engine.maybeMarkRead(conversationId)
+    if (engine && conversationId && atBottom())
+      engine.maybeMarkRead(conversationId)
   }
 
   useEffect(() => {
@@ -165,7 +178,9 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
     initialReadSeq.current === null
       ? undefined
       : stored.find(
-          (message) => message.seq > initialReadSeq.current! && message.senderId !== userId,
+          (message) =>
+            message.seq > initialReadSeq.current! &&
+            message.senderId !== userId,
         )?.seq
 
   const bubbles: BubbleMessage[] = stored.map((message) => ({
@@ -209,7 +224,9 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
     state:
       item.state === "failed"
         ? "failed"
-        : item.state === "queued" || item.state === "sending" || item.state === "uploading"
+        : item.state === "queued" ||
+            item.state === "sending" ||
+            item.state === "uploading"
           ? "queued"
           : item.state,
     progress: item.uploadProgress,
@@ -223,8 +240,11 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
   let previousDay = ""
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-page" aria-label={peer.fullName}>
-      <header className="flex items-center gap-2 border-b border-line-soft bg-surface px-3 py-2 sm:px-4">
+    <section
+      className="flex h-full min-h-0 flex-col bg-page"
+      aria-label={peer.fullName}
+    >
+      <header className="flex h-14 items-center gap-2 border-b border-line-soft bg-surface px-3 sm:px-4">
         {onBack && (
           <button
             type="button"
@@ -237,7 +257,9 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
         )}
         <ChatAvatar initials={peer.initials} online={online} size="sm" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold text-ink">{peer.fullName}</h2>
+          <h2 className="truncate text-sm font-semibold text-ink">
+            {peer.fullName}
+          </h2>
           <p className="truncate text-xs text-muted" aria-live="polite">
             {peerTyping ? t("chat.typing") : online ? t("chat.online") : ""}
           </p>
@@ -247,7 +269,10 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
       <ConnectionBanner status={connection} />
 
       {historyLoading && (
-        <div aria-hidden="true" className="h-0.5 w-full overflow-hidden bg-primary-soft">
+        <div
+          aria-hidden="true"
+          className="h-0.5 w-full overflow-hidden bg-primary-soft"
+        >
           <span className="block h-full w-1/3 bg-primary motion-safe:animate-pulse motion-reduce:animate-none" />
         </div>
       )}
@@ -261,80 +286,105 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
         }}
         className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
       >
-        {historyLoading && stored.length === 0 && (
-          <div role="status" aria-busy="true" className="space-y-3 py-4">
-            {[0, 1, 2, 3].map((index) => (
-              <div key={index} className={`flex ${index % 2 ? "justify-end" : "justify-start"}`}>
-                <span className="h-10 w-48 animate-pulse rounded-2xl bg-line-soft motion-reduce:animate-none" />
-              </div>
-            ))}
-            <p className="text-center text-xs text-muted">{t("chat.history.loading")}</p>
-          </div>
-        )}
+        <div className="mx-auto flex w-full max-w-3xl flex-col">
+          {historyLoading && stored.length === 0 && (
+            <div role="status" aria-busy="true" className="space-y-3 py-4">
+              {[0, 1, 2, 3].map((index) => (
+                <div
+                  key={index}
+                  className={`flex ${
+                    index % 2 ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  <span className="h-10 w-48 animate-pulse rounded-2xl bg-line-soft motion-reduce:animate-none" />
+                </div>
+              ))}
+              <p className="text-center text-xs text-muted">
+                {t("chat.history.loading")}
+              </p>
+            </div>
+          )}
 
-        {historyLoading && stored.length > 0 && (
-          <p
-            role="status"
-            aria-busy="true"
-            className="flex items-center justify-center gap-2 py-2 text-xs text-muted"
-          >
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 rounded-full border-2 border-muted border-t-transparent motion-safe:animate-spin motion-reduce:animate-none"
-            />
-            {t("chat.history.loadingEarlier")}
-          </p>
-        )}
-
-        {historyError && (
-          <p role="alert" className="flex items-center justify-center gap-2 py-2 text-xs text-danger">
-            {t("chat.history.failed")}
-            <button
-              type="button"
-              onClick={() => conversationId && engine?.retryHistory(conversationId)}
-              className="font-semibold underline underline-offset-2"
+          {historyLoading && stored.length > 0 && (
+            <p
+              role="status"
+              aria-busy="true"
+              className="flex items-center justify-center gap-2 py-2 text-xs text-muted"
             >
-              {t("common.retry")}
-            </button>
-          </p>
-        )}
+              <span
+                aria-hidden="true"
+                className="h-3 w-3 rounded-full border-2 border-muted border-t-transparent motion-safe:animate-spin motion-reduce:animate-none"
+              />
+              {t("chat.history.loadingEarlier")}
+            </p>
+          )}
 
-        {all.length === 0 && !historyLoading && (
-          <p className="py-10 text-center text-sm text-muted">{t("chat.empty.thread")}</p>
-        )}
+          {historyError && (
+            <p
+              role="alert"
+              className="flex items-center justify-center gap-2 py-2 text-xs text-danger"
+            >
+              {t("chat.history.failed")}
+              <button
+                type="button"
+                onClick={() =>
+                  conversationId && engine?.retryHistory(conversationId)
+                }
+                className="font-semibold underline underline-offset-2"
+              >
+                {t("common.retry")}
+              </button>
+            </p>
+          )}
 
-        <ol className="flex flex-col gap-2" aria-busy={historyLoading}>
-          {all.map((message) => {
-            const day = dayKey(message.createdAt)
-            const separator = day !== previousDay
-            previousDay = day
-            return (
-              <Fragment key={message.id}>
-                {separator && (
-                  <li className="my-2 flex justify-center">
-                    <span className="rounded-full bg-surface-soft px-3 py-1 text-[11px] font-medium text-muted">
-                      {dayLabel(message.createdAt, language)}
-                    </span>
-                  </li>
-                )}
-                {firstUnreadSeq !== undefined && message.id === stored.find((m) => m.seq === firstUnreadSeq)?.id && (
-                  <li className="my-1 flex items-center gap-2" aria-label={t("chat.unreadDivider")}>
-                    <span className="h-px flex-1 bg-primary/30" />
-                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">
-                      {t("chat.unreadDivider")}
-                    </span>
-                    <span className="h-px flex-1 bg-primary/30" />
-                  </li>
-                )}
-                <MessageBubble message={message} language={language} onOpenImage={setLightbox} />
-              </Fragment>
-            )
-          })}
-        </ol>
+          {all.length === 0 && !historyLoading && (
+            <p className="py-10 text-center text-sm text-muted">
+              {t("chat.empty.thread")}
+            </p>
+          )}
+
+          <ol className="flex flex-col gap-2" aria-busy={historyLoading}>
+            {all.map((message) => {
+              const day = dayKey(message.createdAt)
+              const separator = day !== previousDay
+              previousDay = day
+              return (
+                <Fragment key={message.id}>
+                  {separator && (
+                    <li className="my-2 flex justify-center">
+                      <span className="rounded-full bg-surface-soft px-3 py-1 text-[11px] font-medium text-muted">
+                        {dayLabel(message.createdAt, language)}
+                      </span>
+                    </li>
+                  )}
+                  {firstUnreadSeq !== undefined &&
+                    message.id ===
+                      stored.find((m) => m.seq === firstUnreadSeq)?.id && (
+                      <li
+                        className="my-1 flex items-center gap-2"
+                        aria-label={t("chat.unreadDivider")}
+                      >
+                        <span className="h-px flex-1 bg-primary/30" />
+                        <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">
+                          {t("chat.unreadDivider")}
+                        </span>
+                        <span className="h-px flex-1 bg-primary/30" />
+                      </li>
+                    )}
+                  <MessageBubble
+                    message={message}
+                    language={language}
+                    onOpenImage={setLightbox}
+                  />
+                </Fragment>
+              )
+            })}
+          </ol>
+        </div>
       </div>
 
       {showJump && (
-        <div className="relative">
+        <div className="relative mx-auto w-full max-w-3xl">
           <button
             type="button"
             onClick={scrollToBottom}
@@ -358,7 +408,9 @@ export default function ThreadView({ conversationId, peer, onBack }: ThreadViewP
           setDraft(text)
           if (conversationId) void engine?.saveDraft(conversationId, text)
         }}
-        onTyping={(isTyping) => conversationId && engine?.setTyping(conversationId, isTyping)}
+        onTyping={(isTyping) =>
+          conversationId && engine?.setTyping(conversationId, isTyping)
+        }
         onSend={(input) => {
           if (input.body.length > MAX_BODY) return
           if (!engine) {

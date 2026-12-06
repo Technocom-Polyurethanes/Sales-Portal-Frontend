@@ -33,7 +33,7 @@ export default function ConversationList({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
+      <div className="flex h-14 items-center justify-between gap-2 border-b border-line-soft px-4">
         <h2 className="text-base font-semibold text-ink">{t("chat.title")}</h2>
         <button
           type="button"
@@ -46,7 +46,10 @@ export default function ConversationList({
         </button>
       </div>
 
-      <nav aria-label={t("chat.title")} className="min-h-0 flex-1 overflow-y-auto">
+      <nav
+        aria-label={t("chat.title")}
+        className="min-h-0 flex-1 overflow-y-auto"
+      >
         <button
           type="button"
           onClick={onOpenAnnouncements}
@@ -76,7 +79,7 @@ export default function ConversationList({
           <EmptyState
             title={t("chat.empty.list")}
             description={t("chat.empty.listHint")}
-            icon={<Icon name="offers" size={26} />}
+            icon={<Icon name="chat" size={26} />}
             action={
               <button
                 type="button"
@@ -92,7 +95,10 @@ export default function ConversationList({
             {conversations.map((conversation) => {
               const online = presence.includes(conversation.peer.id)
               const last = conversation.lastMessage
-              const mine = last !== null && last !== undefined && last.senderId === myUserId
+              const mine =
+                last !== null &&
+                last !== undefined &&
+                last.senderId === myUserId
               const receipt =
                 last && mine
                   ? conversation.peerReadSeq >= last.seq
@@ -106,19 +112,30 @@ export default function ConversationList({
                   <button
                     type="button"
                     onClick={() => onSelect(conversation.id)}
-                    aria-current={activeId === conversation.id ? "true" : undefined}
+                    aria-current={
+                      activeId === conversation.id ? "true" : undefined
+                    }
                     className={`flex w-full items-center gap-3 px-4 py-3 text-start transition-colors ${
-                      activeId === conversation.id ? "bg-primary-soft" : "hover:bg-page"
+                      activeId === conversation.id
+                        ? "bg-primary-soft"
+                        : "hover:bg-page"
                     }`}
                   >
-                    <ChatAvatar initials={conversation.peer.initials} online={online} />
+                    <ChatAvatar
+                      initials={conversation.peer.initials}
+                      online={online}
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="truncate text-sm font-semibold text-ink">
                           {conversation.peer.fullName}
                         </span>
                         <span className="shrink-0 text-[11px] text-muted">
-                          {chatTimeLabel(conversation.lastMessageAt, language, yesterday)}
+                          {chatTimeLabel(
+                            conversation.lastMessageAt,
+                            language,
+                            yesterday,
+                          )}
                         </span>
                       </span>
                       <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -136,7 +153,9 @@ export default function ConversationList({
                         </span>
                         {conversation.unreadCount > 0 && (
                           <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-on-primary">
-                            {conversation.unreadCount > 99 ? "99+" : conversation.unreadCount}
+                            {conversation.unreadCount > 99
+                              ? "99+"
+                              : conversation.unreadCount}
                           </span>
                         )}
                       </span>

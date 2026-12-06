@@ -5,7 +5,11 @@ import { useTranslation } from "../../../i18n/I18nProvider"
 import EmptyState from "../../../components/ui/EmptyState"
 import Icon from "../../../components/ui/Icon"
 import Dialog from "../../../components/ui/Dialog"
-import { useChat, useChatAnnouncements, useChatConversation } from "../ChatProvider"
+import {
+  useChat,
+  useChatAnnouncements,
+  useChatConversation,
+} from "../ChatProvider"
 import type { ChatPeer } from "../types"
 import AnnouncementsThread from "../components/AnnouncementsThread"
 import ConversationList from "../components/ConversationList"
@@ -33,8 +37,10 @@ export default function ChatPage() {
     ? conversations.find((item) => item.id === conversationId)
     : undefined
   const draftPeer = peerId
-    ? activeConversation?.peer ??
-      (peerFromState && peerFromState.id === peerId ? peerFromState : undefined)
+    ? (activeConversation?.peer ??
+      (peerFromState && peerFromState.id === peerId
+        ? peerFromState
+        : undefined))
     : undefined
 
   // /chats/new/:userId for an existing chat redirects to it.
@@ -56,7 +62,7 @@ export default function ChatPage() {
           <EmptyState
             title={t("chat.empty.pick")}
             description={t("chat.empty.pickHint")}
-            icon={<Icon name="offers" size={26} />}
+            icon={<Icon name="chat" size={26} />}
           />
         </div>
       )
@@ -73,7 +79,7 @@ export default function ChatPage() {
 
   return (
     <>
-      <div className="flex h-[calc(100dvh-10rem)] min-h-[28rem] overflow-hidden rounded-xl border border-line bg-surface shadow-bento">
+      <div className="flex min-h-[28rem] flex-1 overflow-hidden bg-surface">
         <div
           className={`w-full shrink-0 border-line-soft md:w-80 md:border-e ${
             threadOpen ? "hidden md:block" : "block"
@@ -90,7 +96,13 @@ export default function ChatPage() {
             onNewChat={() => setSearchOpen(true)}
           />
         </div>
-        <div className={`min-w-0 flex-1 ${threadOpen ? "block" : "hidden md:block"}`}>{thread}</div>
+        <div
+          className={`min-w-0 flex-1 ${
+            threadOpen ? "block" : "hidden md:block"
+          }`}
+        >
+          {thread}
+        </div>
       </div>
 
       <Dialog

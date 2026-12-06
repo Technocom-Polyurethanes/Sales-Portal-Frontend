@@ -26,6 +26,8 @@ const SIDEBAR_STORAGE_KEY = "sales_portal_sidebar_collapsed"
 export default function AppShell() {
   const { t } = useTranslation()
   const location = useLocation()
+  // The chat is an app-like workspace: it fills the canvas edge to edge, no page padding.
+  const flush = location.pathname.startsWith("/chats")
   const [menuOpen, setMenuOpen] = useState(false)
   const [drawerClosing, setDrawerClosing] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -123,8 +125,19 @@ export default function AppShell() {
           }}
           onOpenHelp={() => setHelpOpen(true)}
         />
-        <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-          <div key={location.pathname} className="mx-auto w-full max-w-[1500px] motion-safe:animate-fade-in">
+        <main
+          className={`w-full flex-1 ${
+            flush ? "flex min-h-0 flex-col" : "px-4 py-5 sm:px-6 lg:px-8 lg:py-7"
+          }`}
+        >
+          <div
+            key={location.pathname}
+            className={`motion-safe:animate-fade-in ${
+              flush
+                ? "flex min-h-0 w-full flex-1 flex-col"
+                : "mx-auto w-full max-w-[1500px]"
+            }`}
+          >
             <RouteErrorBoundary
               message={t("common.somethingWrong")}
               retryLabel={t("common.retry")}
