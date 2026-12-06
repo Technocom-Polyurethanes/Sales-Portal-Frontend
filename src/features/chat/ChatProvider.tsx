@@ -10,6 +10,8 @@ import {
 
 import { useSession } from "../account/hooks/useSession"
 import { buildApiUrl, readAuthToken } from "../../lib/api/transport"
+import { useToast } from "../../components/ui/ToastProvider"
+import { useTranslation } from "../../i18n/I18nProvider"
 import { openChatDb, wipeChatDb } from "./db"
 import { ChatEngine } from "./engine"
 import { createChatStore, unreadTotal, useChatSelector, useChatState, useAnnouncements, usePresence, type ChatStore } from "./store"
@@ -94,6 +96,26 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [authenticated, userId, store])
 
   const unread = useChatUnread(store)
+
+  // Announcement arrival reuses the existing toast system (nothing is restyled).
+  const { notify } = useToast()
+  const { t } = useTranslation()
+  const announcements = useChatSelector(store, (state) => state.announcements)
+  const newestSeen = useRef<string | null>(null)
+  useEffect(() => {
+    if (announcements.length === 0) return
+    const newest = announcements[0]
+    if (newestSeen.current === null) {
+      // The first list is history, not an arrival.
+      newestSeen.current = newest.createdAt
+      return
+    }
+    if (newest.createdAt <= newestSeen.current) return
+    newestSeen.current = newest.createdAt
+    if (newest.author.id !== userId) {
+      notify(t("chat.announcements.title"), "info", t("chat.announcements.arrived", { author: newest.author.fullName }))
+    }
+  }, [announcements, notify, t, userId])
 
   // The tab title carries the unread count, like the badge.
   const baseTitle = useRef(typeof document === "undefined" ? "" : document.title)
