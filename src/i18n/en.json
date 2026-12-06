@@ -1208,7 +1208,9 @@
       "rate_limited": "Too many attempts. Wait a moment and try again.",
       "announcement_forbidden": "You are not allowed to do that.",
       "network": "Check your network connection.",
-      "unknown": "Something unexpected happened."
+      "unknown": "Something unexpected happened.",
+      "offer_not_found": "One of the offers was not found.",
+      "too_many_offers": "A message can mention at most 5 offers."
     },
     "storage": {
       "title": "Chat storage",
@@ -1243,6 +1245,14 @@
       "confirmTitle": "Delete old chat files?",
       "confirmBody": "This deletes {files} files and frees {size}. Messages stay, but their files become unavailable. This cannot be undone.",
       "confirmAction": "Delete {files} files"
+    },
+    "offers": {
+      "attach": "Mention an offer",
+      "search": "Search offers by reference or customer",
+      "noResults": "No offers match.",
+      "remove": "Remove the offer {reference}",
+      "mentioned": "Mentioned offers",
+      "max": "You can mention up to 5 offers."
     }
   }
 }

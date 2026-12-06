@@ -43,6 +43,13 @@ export type ChatAttachmentMeta = {
   purged: boolean
 }
 
+/** An offer mentioned by a message: a chip that links to /offers/{id}. */
+export type ChatMessageOffer = {
+  id: string
+  reference: string
+  customerName: string
+}
+
 export type ChatMessage = {
   id: string
   conversationId: string
@@ -52,6 +59,7 @@ export type ChatMessage = {
   kind: ChatMessageKind
   body?: string | null
   attachment?: ChatAttachmentMeta | null
+  offers?: ChatMessageOffer[]
   createdAt: string
   deliveredAt?: string | null
   readAt?: string | null
@@ -69,6 +77,7 @@ export type SendMessageRequest = {
   kind: ChatMessageKind
   body?: string
   attachmentId?: string
+  offerIds?: string[]
 }
 
 export type SendMessageResponse = {

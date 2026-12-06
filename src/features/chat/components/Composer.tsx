@@ -4,6 +4,7 @@ import { useTranslation } from "../../../i18n/I18nProvider"
 import Icon from "../../../components/ui/Icon"
 import type { SendInput } from "../engine"
 import { formatFileSize } from "../format"
+import OfferMentionPicker, { type MentionedOffer } from "./OfferMentionPicker"
 
 export type ComposerProps = {
   conversationId?: string
@@ -20,6 +21,7 @@ export type ComposerProps = {
 
 export const MAX_BODY = 4000
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
+export const MAX_MENTIONED_OFFERS = 5
 const MAX_TEXTAREA_HEIGHT = 144
 const COUNTER_FROM = MAX_BODY - 200
 
@@ -44,6 +46,8 @@ export default function Composer({
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [offers, setOffers] = useState<MentionedOffer[]>([])
+  const [offerPickerOpen, setOfferPickerOpen] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -62,7 +66,11 @@ export default function Composer({
   }, [text])
 
   const remaining = MAX_BODY - text.length
-  const canSend = !disabled && !readOnly && (text.trim().length > 0 || file !== null) && remaining >= 0
+  const canSend =
+    !disabled &&
+    !readOnly &&
+    (text.trim().length > 0 || file !== null || offers.length > 0) &&
+    remaining >= 0
 
   if (readOnly) {
     return (
@@ -90,9 +98,10 @@ export default function Composer({
 
   const submit = () => {
     if (!canSend) return
-    onSend({ conversationId, recipientUserId, body: text, file: file ?? undefined })
+    onSend({ conversationId, recipientUserId, body: text, file: file ?? undefined, offers })
     setText("")
     setFile(null)
+    setOffers([])
     onDraftChange?.("")
     onTyping?.(false)
     textareaRef.current?.focus()
@@ -113,6 +122,49 @@ export default function Composer({
         pickFile(event.dataTransfer.files?.[0])
       }}
     >
+      {offerPickerOpen && (
+        <OfferMentionPicker
+          selected={offers}
+          onAdd={(offer) => {
+            setOffers((current) =>
+              current.some((item) => item.id === offer.id) ||
+              current.length >= MAX_MENTIONED_OFFERS
+                ? current
+                : [...current, offer],
+            )
+          }}
+          onClose={() => setOfferPickerOpen(false)}
+        />
+      )}
+
+      {offers.length > 0 && (
+        <ul className="mb-2 flex flex-wrap gap-1" aria-label={t("chat.offers.mentioned")}>
+          {offers.map((offer) => (
+            <li key={offer.id}>
+              <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-page px-2 py-0.5 text-[11px] text-ink">
+                <Icon name="offers" size={12} className="shrink-0 text-primary" />
+                <span className="shrink-0 font-semibold" dir="ltr">{offer.reference}</span>
+                <span className="min-w-0 truncate text-muted">{offer.customerName}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOffers((current) => current.filter((item) => item.id !== offer.id))
+                  }
+                  aria-label={t("chat.offers.remove", { reference: offer.reference })}
+                  className="rounded-full p-0.5 text-muted hover:text-danger"
+                >
+                  <Icon name="close" size={11} />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {offers.length >= MAX_MENTIONED_OFFERS && (
+        <p className="mb-2 text-[11px] text-muted">{t("chat.offers.max")}</p>
+      )}
+
       {file && (
         <div className="mb-2 flex items-center gap-2 rounded-lg border border-line-soft bg-page px-2 py-1.5 text-xs">
           <Icon name="package" size={15} />
@@ -157,6 +209,19 @@ export default function Composer({
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-page hover:text-ink"
         >
           <Icon name="upload" size={19} />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOfferPickerOpen((open) => !open)}
+          aria-label={t("chat.offers.attach")}
+          aria-expanded={offerPickerOpen}
+          title={t("chat.offers.attach")}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-page hover:text-ink ${
+            offerPickerOpen ? "bg-primary-soft text-primary" : "text-muted"
+          }`}
+        >
+          <Icon name="offers" size={19} />
         </button>
 
         <div className="min-w-0 flex-1">

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Link } from "react-router-dom"
 
 import { useTranslation } from "../../../i18n/I18nProvider"
 import type { TranslationKey } from "../../../i18n/types"
@@ -15,6 +16,7 @@ export type BubbleMessage = {
   kind: "text" | "image" | "document"
   body?: string | null
   attachment?: ChatAttachmentMeta | null
+  offers?: { id: string; reference: string; customerName?: string }[]
   createdAt: string
   state?: ReceiptState
   deliveredAt?: string | null
@@ -132,6 +134,25 @@ export default function MessageBubble({
           <div className="mb-1">
             <Attachment attachment={message.attachment} onOpenImage={onOpenImage} />
           </div>
+        )}
+        {message.offers && message.offers.length > 0 && (
+          <ul className="mb-1 flex flex-wrap gap-1">
+            {message.offers.map((offer) => (
+              <li key={offer.id} className="min-w-0">
+                <Link
+                  to={`/offers/${offer.id}`}
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-current/30 px-2 py-0.5 text-[11px] font-medium hover:underline"
+                  title={offer.customerName}
+                >
+                  <Icon name="offers" size={12} className="shrink-0" />
+                  <span className="shrink-0 font-semibold" dir="ltr">{offer.reference}</span>
+                  {offer.customerName && (
+                    <span className="min-w-0 truncate opacity-80">{offer.customerName}</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
         {message.body && (
           <p dir="auto" className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">

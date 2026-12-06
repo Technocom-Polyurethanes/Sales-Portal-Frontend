@@ -67,6 +67,9 @@ function seed() {
       id: "msg-seed-2", conversationId, seq: 2, senderId: sales.id,
       clientMessageId: "client-seed-2", kind: "text",
       body: "The offer for Cairo was sent.", createdAt: now(), deliveredAt: now(),
+      offers: db.offers[0]
+        ? [{ id: db.offers[0].id, reference: db.offers[0].reference, customerName: db.offers[0].customerName }]
+        : [],
     },
   )
   announcements.push({
@@ -109,6 +112,7 @@ function send(body: unknown): { message: ChatMessage; conversation: Conversation
     kind: "text" | "image" | "document"
     body?: string
     attachmentId?: string
+    offerIds?: string[]
   }
   const sender = me()
 
@@ -148,6 +152,12 @@ function send(body: unknown): { message: ChatMessage; conversation: Conversation
     kind: input.kind,
     body: input.body ?? null,
     attachment: input.attachmentId ? attachments.get(input.attachmentId) ?? null : null,
+    offers: (input.offerIds ?? []).flatMap((id) => {
+      const offer = db.offers.find((item) => item.id === id)
+      return offer
+        ? [{ id: offer.id, reference: offer.reference, customerName: offer.customerName }]
+        : []
+    }),
     createdAt: now(),
   }
   messages.push(message)

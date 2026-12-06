@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@/mock"
 import App from "../../../app/App"
 import { clearCache } from "../../../lib/cache/queryCache"
+import { db } from "../../../mock/db"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -102,8 +103,7 @@ describe("Chats page", () => {
     await waitFor("Reminder: the new offer template is available in Settings.")
   })
 
-  it("sends a message: the optimistic bubble is replaced by the server one", async () => {
-    await act(async () => root.render(<App />))
+  it("sends a message: the optimistic bubble is replaced by the server one", async () => {    await act(async () => root.render(<App />))
     await waitFor("Youssef Ali")
     await click("Youssef Ali")
     await waitFor("Good morning! Did the customer confirm the quantities?")
@@ -133,5 +133,35 @@ describe("Chats page", () => {
     const occurrences = (thread.textContent?.match(/Hello from the test/g) ?? []).length
     expect(occurrences).toBe(1)
     expect((container.querySelector("textarea") as HTMLTextAreaElement).value).toBe("")
+  })
+
+  it("renders a mentioned offer as a link to the offer", async () => {
+    await act(async () => root.render(<App />))
+    await waitFor("Youssef Ali")
+    await click("Youssef Ali")
+    await waitFor("The offer for Cairo was sent.")
+
+    const link = container.querySelector('a[href^="/offers/"]') as HTMLAnchorElement
+    expect(link).toBeTruthy()
+    expect(link.getAttribute("href")).toBe(`/offers/${db.offers[0].id}`)
+  })
+
+  it("searches offers from the composer", async () => {
+    await act(async () => root.render(<App />))
+    await waitFor("Youssef Ali")
+    await click("Youssef Ali")
+
+    const mention = container.querySelector(
+      'button[aria-label="Mention an offer"]',
+    ) as HTMLButtonElement
+    expect(mention).toBeTruthy()
+    await act(async () => mention.click())
+
+    // Debounce (300 ms) plus the mock latency (120 ms).
+    await pause(600)
+    const result = Array.from(container.querySelectorAll("button")).find((button) =>
+      button.textContent?.includes(db.offers[0].reference),
+    )
+    expect(result, "an offer result").toBeTruthy()
   })
 })
