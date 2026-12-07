@@ -289,6 +289,8 @@ export class ChatEngine {
     message: ChatMessage,
     conversation: ConversationSummary,
   ): Promise<void> {
+    // A malformed hub payload must never take the thread down; reconcile will fetch it.
+    if (!message?.conversationId || !conversation?.id) return
     const mine = this.state.outbox.find((item) => item.clientMessageId === message.clientMessageId)
     if (mine) await removeOutboxItem(this.deps.db, mine.id)
 
@@ -303,7 +305,7 @@ export class ChatEngine {
       outbox,
     }))
 
-    if (message.senderId !== this.deps.userId) {
+    if (message.senderId.toLowerCase() !== this.deps.userId.toLowerCase()) {
       await this.ackDelivered(message.conversationId, message.seq)
       // Read is decided by ThreadView (thread open, visible, focused, scrolled into view).
     }
@@ -316,7 +318,10 @@ export class ChatEngine {
     at: string,
   ): Promise<void> {
     const stored = await conversationMessages(this.deps.db, conversationId)
-    const updated = applyReceipt(stored, upToSeq, kind, at)
+    // Receipts describe the peer's progress on my messages; never stamp incoming ones.
+    const updated = applyReceipt(stored, upToSeq, kind, at, (message) =>
+      message.senderId.toLowerCase() === this.deps.userId.toLowerCase(),
+    )
     await cacheMessages(this.deps.db, conversationId, updated)
 
     this.deps.store.setState((state) => ({

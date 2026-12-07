@@ -98,7 +98,8 @@ export default function ConversationList({
               const mine =
                 last !== null &&
                 last !== undefined &&
-                last.senderId === myUserId
+                !!myUserId &&
+                last.senderId.toLowerCase() === myUserId.toLowerCase()
               const receipt =
                 last && mine
                   ? conversation.peerReadSeq >= last.seq

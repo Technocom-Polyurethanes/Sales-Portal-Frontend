@@ -66,6 +66,13 @@ export default function ThreadView({
   }, [engine])
 
   const stored: ChatMessage[] = messages ?? []
+  // Guids arrive lower-case from .NET and from /me; compare insensitively so an own message
+  // can never render as received (or vice versa) over a casing mismatch.
+  const isMineId = (id: string) =>
+    !!userId && id.toLowerCase() === userId.toLowerCase()
+  const activeSummary = conversationId
+    ? conversations.find((item) => item.id === conversationId)
+    : undefined
   const pending = outbox.filter(
     (item) =>
       item.conversationId === conversationId ||
@@ -114,7 +121,7 @@ export default function ThreadView({
   const newestIncoming = useRef<string | null>(null)
   const lastIncoming = [...stored]
     .reverse()
-    .find((message) => message.senderId !== userId)
+    .find((message) => !isMineId(message.senderId))
   useEffect(() => {
     if (!lastIncoming) return
     if (
@@ -180,12 +187,12 @@ export default function ThreadView({
       : stored.find(
           (message) =>
             message.seq > initialReadSeq.current! &&
-            message.senderId !== userId,
+            !isMineId(message.senderId),
         )?.seq
 
   const bubbles: BubbleMessage[] = stored.map((message) => ({
     id: message.id,
-    mine: message.senderId === userId,
+    mine: isMineId(message.senderId),
     kind: message.kind,
     body: message.body,
     attachment: message.attachment,
@@ -193,14 +200,14 @@ export default function ThreadView({
     createdAt: message.createdAt,
     deliveredAt: message.deliveredAt,
     readAt: message.readAt,
-    state:
-      message.senderId !== userId
-        ? undefined
-        : message.readAt
-          ? "read"
-          : message.deliveredAt
-            ? "delivered"
-            : "sent",
+    state: !isMineId(message.senderId)
+      ? undefined
+      : message.readAt || (activeSummary && message.seq <= activeSummary.peerReadSeq)
+        ? "read"
+        : message.deliveredAt ||
+            (activeSummary && message.seq <= activeSummary.peerDeliveredSeq)
+          ? "delivered"
+          : "sent",
   }))
 
   const pendingBubbles: BubbleMessage[] = pending.map((item) => ({
@@ -353,7 +360,12 @@ export default function ThreadView({
                   {separator && (
                     <li className="my-2 flex justify-center">
                       <span className="rounded-full bg-surface-soft px-3 py-1 text-[11px] font-medium text-muted">
-                        {dayLabel(message.createdAt, language)}
+                        {dayLabel(
+                          message.createdAt,
+                          language,
+                          t("chat.time.today"),
+                          t("chat.time.yesterday"),
+                        )}
                       </span>
                     </li>
                   )}

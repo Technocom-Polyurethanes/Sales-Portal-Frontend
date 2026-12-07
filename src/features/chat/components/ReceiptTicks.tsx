@@ -1,3 +1,5 @@
+import { useId } from "react"
+
 import { useTranslation } from "../../../i18n/I18nProvider"
 import { formatDateTime } from "../../../lib/formatters/date"
 
@@ -8,6 +10,8 @@ export type ReceiptTicksProps = {
   deliveredAt?: string | null
   readAt?: string | null
   locale?: "en-US" | "ar-EG"
+  /** Ticks on the dark own-bubble: light tones so read/delivered stay legible. */
+  onDark?: boolean
 }
 
 /**
@@ -19,8 +23,10 @@ export default function ReceiptTicks({
   deliveredAt,
   readAt,
   locale = "en-US",
+  onDark = false,
 }: ReceiptTicksProps) {
   const { t } = useTranslation()
+  const maskId = useId().replace(/:/g, "")
 
   const label =
     state === "read"
@@ -38,16 +44,42 @@ export default function ReceiptTicks({
             : t("chat.receipt.queued")
 
   const double = state === "delivered" || state === "read"
-  const tone =
-    state === "read" ? "text-primary" : state === "failed" ? "text-danger" : "text-muted"
+  // On the primary bubble, text-primary (read) was invisible and text-muted unreadable.
+  const tone = onDark
+    ? state === "read"
+      ? "text-[#7dd3fc]"
+      : state === "failed"
+        ? "text-[#fca5a5]"
+        : state === "delivered"
+          ? "text-white/85"
+          : "text-white/60"
+    : state === "read"
+      ? "text-primary"
+      : state === "failed"
+        ? "text-danger"
+        : "text-muted"
 
   return (
     <span className={`inline-flex items-center ${tone}`} title={label}>
       <span aria-hidden="true" className="inline-flex">
-        <svg viewBox="0 0 16 12" width="14" height="11" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="m1 6.5 3.5 3.5L12 2" strokeLinecap="round" strokeLinejoin="round" />
-          {double && <path d="m6 6.5 3.5 3.5L16 2" strokeLinecap="round" strokeLinejoin="round" />}
-        </svg>
+        {/* WhatsApp ticks: tall, skinny checks. The second check is masked out where the
+            first check (drawn last, on top) crosses it, so the first cleanly covers it. */}
+        {double ? (
+          <svg viewBox="0 0 15.4 12" width="18" height="14" fill="none" stroke="currentColor" strokeWidth="1.7">
+            <defs>
+              <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="15.4" height="12">
+                <rect x="0" y="0" width="15.4" height="12" fill="white" />
+                <path d="M1.2 5.8 4.2 9.8 9 1" stroke="black" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </mask>
+            </defs>
+            <path d="M6.4 5.8 9.4 9.8 14.2 1" strokeLinecap="round" strokeLinejoin="round" mask={`url(#${maskId})`} />
+            <path d="M1.2 5.8 4.2 9.8 9 1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 10 12" width="12" height="14" fill="none" stroke="currentColor" strokeWidth="1.7">
+            <path d="M1.2 5.8 4.2 9.8 9 1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
       </span>
       <span className="sr-only">{label}</span>
     </span>

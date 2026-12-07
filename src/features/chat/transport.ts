@@ -111,7 +111,6 @@ export function createSignalRChatTransport(options: SignalRTransportOptions): Ch
     hub.keepAliveIntervalInMilliseconds = options.keepAliveMs ?? 30_000
 
     for (const event of [
-      "MessageCreated",
       "Receipt",
       "Presence",
       "Typing",
@@ -120,6 +119,12 @@ export function createSignalRChatTransport(options: SignalRTransportOptions): Ch
     ] as const) {
       hub.on(event, (payload: never) => emitter.emit(event, payload))
     }
+
+    // The server sends MessageCreated with two arguments (message, conversation); forwarding
+    // only the first left handlers with undefined and live messages never reached the store.
+    hub.on("MessageCreated", (message: never, conversation: never) =>
+      emitter.emit("MessageCreated", { message, conversation } as never),
+    )
 
     hub.onreconnecting(() => setStatus("reconnecting"))
     hub.onreconnected(() => {

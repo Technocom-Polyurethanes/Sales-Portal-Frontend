@@ -6,7 +6,7 @@ import type { TranslationKey } from "../../../i18n/types"
 import { formatDateTime } from "../../../lib/formatters/date"
 import Icon from "../../../components/ui/Icon"
 import { chatApi } from "../api"
-import { formatFileSize, localeFor } from "../format"
+import { chatBubbleTime, formatFileSize, localeFor } from "../format"
 import type { ChatAttachmentMeta } from "../types"
 import ReceiptTicks, { type ReceiptState } from "./ReceiptTicks"
 
@@ -119,17 +119,29 @@ export default function MessageBubble({
   onOpenImage?: (attachment: ChatAttachmentMeta) => void
 }) {
   const { t } = useTranslation()
-  const time = formatDateTime(message.createdAt, localeFor(language))
+  // Visible label is time-only (AM/PM); the full date stays available on hover.
+  const time = chatBubbleTime(message.createdAt, language)
+  const fullTime = formatDateTime(message.createdAt, localeFor(language))
 
   return (
     <li className={`flex flex-col ${message.mine ? "items-end" : "items-start"}`}>
       <div
-        className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-bento sm:max-w-[75%] ${
+        className={`relative max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-bento sm:max-w-[75%] ${
           message.mine
-            ? "rounded-ee-md bg-primary text-on-primary"
-            : "rounded-es-md border border-line-soft bg-surface text-ink"
+            ? "rounded-ee-[3px] bg-primary text-on-primary"
+            : "rounded-es-[3px] border border-line-soft bg-surface text-ink"
         }`}
       >
+        {/* Bottom tail: a triangle whose hypotenuse bows toward the bubble (concave, like
+            WhatsApp); the bottom edge sits flush with the bubble's bottom edge. */}
+        <span
+          aria-hidden="true"
+          className={`absolute -bottom-px h-[11px] w-[9px] rtl:-scale-x-100 ${
+            message.mine
+              ? "-end-[6px] bg-primary [clip-path:polygon(0_0,38%_62%,100%_100%,0_100%)]"
+              : "-start-[6px] bg-surface [clip-path:polygon(100%_0,62%_62%,0_100%,100%_100%)]"
+          }`}
+        />
         {message.attachment && (
           <div className="mb-1">
             <Attachment attachment={message.attachment} onOpenImage={onOpenImage} />
@@ -155,7 +167,7 @@ export default function MessageBubble({
           </ul>
         )}
         {message.body && (
-          <p dir="auto" className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+          <p dir="auto" className="text-base whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
             {linkify(message.body)}
           </p>
         )}
@@ -166,12 +178,12 @@ export default function MessageBubble({
         )}
 
         <div
-          className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
+          className={`mt-1 flex items-center justify-end gap-px text-[10px] ${
             message.mine ? "text-on-primary/80" : "text-muted"
           }`}
         >
-          <time dateTime={message.createdAt}>{time}</time>
-          {message.mine && <ReceiptTicks state={message.state ?? "sent"} deliveredAt={message.deliveredAt} readAt={message.readAt} />}
+          <time dateTime={message.createdAt} title={fullTime}>{time}</time>
+          {message.mine && <ReceiptTicks state={message.state ?? "sent"} deliveredAt={message.deliveredAt} readAt={message.readAt} onDark />}
         </div>
       </div>
 

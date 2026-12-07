@@ -78,6 +78,17 @@ describe("outbox rules", () => {
     expect(repeated[0].readAt).toBe("at-2")
   })
 
+  it("stamps only own messages when a predicate is given", () => {
+    const messages = [
+      { seq: 1, senderId: "me", deliveredAt: null, readAt: null },
+      { seq: 2, senderId: "peer", deliveredAt: null, readAt: null },
+    ]
+    const read = applyReceipt(messages, 2, "read", "at", (m) => m.senderId === "me")
+    expect(read[0].readAt).toBe("at")
+    expect(read[1].readAt).toBeNull()
+    expect(read[1].deliveredAt).toBeNull()
+  })
+
   it("reports the highest seq for an Ack", () => {
     expect(highestSeq([{ seq: 3 }, { seq: 9 }, { seq: 1 }])).toBe(9)
     expect(highestSeq([])).toBe(0)

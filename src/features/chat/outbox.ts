@@ -95,9 +95,10 @@ export function applyReceipt<T extends { seq: number; deliveredAt?: string | nul
   upToSeq: number,
   kind: "delivered" | "read",
   at: string,
+  shouldStamp: (message: T) => boolean = () => true,
 ): T[] {
   return messages.map((message) => {
-    if (message.seq > upToSeq) return message
+    if (message.seq > upToSeq || !shouldStamp(message)) return message
     if (kind === "delivered") {
       return message.deliveredAt ? message : { ...message, deliveredAt: at }
     }
