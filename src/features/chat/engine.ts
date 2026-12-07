@@ -559,7 +559,9 @@ export class ChatEngine {
 
       const request: SendMessageRequest = {
         conversationId: current.conversationId,
-        recipientUserId: current.recipientUserId,
+        // The API wants exactly one target: the recipient only starts a new chat. The item keeps
+        // both locally, so messages stuck from before are fixed by Retry.
+        recipientUserId: current.conversationId ? undefined : current.recipientUserId,
         clientMessageId: current.clientMessageId,
         kind: current.kind,
         body: current.body,

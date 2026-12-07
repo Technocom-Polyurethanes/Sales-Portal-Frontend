@@ -115,6 +115,10 @@ function send(body: unknown): { message: ChatMessage; conversation: Conversation
     offerIds?: string[]
   }
   const sender = me()
+  // Same rule as the real API, so the mock cannot hide a bad request.
+  if (Boolean(input.conversationId) === Boolean(input.recipientUserId)) {
+    throw new ApiError("Provide exactly one of conversationId or recipientUserId.", 400)
+  }
 
   const existing = messages.find(
     (message) => message.senderId === sender.id && message.clientMessageId === input.clientMessageId,
