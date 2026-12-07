@@ -351,10 +351,16 @@ export default function ThreadView({
           )}
 
           <ol className="flex flex-col gap-2" aria-busy={historyLoading}>
-            {all.map((message) => {
+            {all.map((message, index) => {
               const day = dayKey(message.createdAt)
               const separator = day !== previousDay
               previousDay = day
+              const startsUnread =
+                firstUnreadSeq !== undefined &&
+                message.id === stored.find((m) => m.seq === firstUnreadSeq)?.id
+              // A run keeps one tail; a new day or the unread divider starts another.
+              const tail =
+                separator || startsUnread || all[index - 1]?.mine !== message.mine
               return (
                 <Fragment key={message.id}>
                   {separator && (
@@ -369,9 +375,7 @@ export default function ThreadView({
                       </span>
                     </li>
                   )}
-                  {firstUnreadSeq !== undefined &&
-                    message.id ===
-                      stored.find((m) => m.seq === firstUnreadSeq)?.id && (
+                  {startsUnread && (
                       <li
                         className="my-1 flex items-center gap-2"
                         aria-label={t("chat.unreadDivider")}
@@ -386,6 +390,7 @@ export default function ThreadView({
                   <MessageBubble
                     message={message}
                     language={language}
+                    tail={tail}
                     onOpenImage={setLightbox}
                   />
                 </Fragment>

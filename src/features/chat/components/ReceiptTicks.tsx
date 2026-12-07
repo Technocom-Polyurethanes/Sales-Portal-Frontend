@@ -10,7 +10,7 @@ export type ReceiptTicksProps = {
   deliveredAt?: string | null
   readAt?: string | null
   locale?: "en-US" | "ar-EG"
-  /** Ticks on the dark own-bubble: light tones so read/delivered stay legible. */
+  /** Ticks inside a message bubble: the small WhatsApp glyphs in light tones. */
   onDark?: boolean
 }
 
@@ -44,15 +44,13 @@ export default function ReceiptTicks({
             : t("chat.receipt.queued")
 
   const double = state === "delivered" || state === "read"
-  // On the primary bubble, text-primary (read) was invisible and text-muted unreadable.
+  // In a bubble, sent and delivered follow the time's colour.
   const tone = onDark
     ? state === "read"
-      ? "text-[#7dd3fc]"
+      ? "text-tick-read"
       : state === "failed"
-        ? "text-[#fca5a5]"
-        : state === "delivered"
-          ? "text-white/85"
-          : "text-white/60"
+        ? "text-bubble-accent"
+        : ""
     : state === "read"
       ? "text-primary"
       : state === "failed"
@@ -64,7 +62,17 @@ export default function ReceiptTicks({
       <span aria-hidden="true" className="inline-flex">
         {/* WhatsApp ticks: tall, skinny checks. The second check is masked out where the
             first check (drawn last, on top) crosses it, so the first cleanly covers it. */}
-        {double ? (
+        {onDark ? (
+          <svg viewBox="0 0 16 11" width="16" height="11" fill="none" stroke="currentColor" strokeWidth="1.3">
+            {state === "queued" ? (
+              <path d="M8 1a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm0 2v2.7h2" />
+            ) : double ? (
+              <path d="m1.2 5.8 3 3L10.6 1.6M7.3 8l.8.8 6.4-7.2" />
+            ) : (
+              <path d="m3.5 5.8 3 3 6.4-7.2" />
+            )}
+          </svg>
+        ) : double ? (
           <svg viewBox="0 0 15.4 12" width="18" height="14" fill="none" stroke="currentColor" strokeWidth="1.7">
             <defs>
               <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="15.4" height="12">
