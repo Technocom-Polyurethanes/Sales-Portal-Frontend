@@ -75,7 +75,7 @@ function Attachment({
   const { t } = useTranslation()
   if (attachment.purged) {
     return (
-      <p className="flex items-center gap-2 px-1.5 pt-1 text-[13.6px] italic text-bubble-meta-out">
+      <p className="flex items-center gap-2 px-1.5 pt-1 text-[13.6px] italic opacity-80">
         <Icon name="package" size={15} />
         {t("chat.attachment.removed")}
       </p>
@@ -108,9 +108,9 @@ function Attachment({
     <a
       href={href}
       download={attachment.fileName}
-      className="flex w-60 max-w-full items-center gap-2 rounded-md bg-bubble-quote p-2.5"
+      className="flex w-60 max-w-full items-center gap-2 rounded-md bg-current/10 p-2.5"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-current/10">
         <Icon name="package" size={18} />
       </span>
       <span className="min-w-0">
@@ -136,8 +136,8 @@ function Tail({ mine }: { mine: boolean }) {
       height="13"
       className={`absolute top-0 fill-current ${
         mine
-          ? "-end-[6.6px] text-bubble-out rtl:-scale-x-100"
-          : "-start-[6.6px] -scale-x-100 text-bubble-in rtl:scale-x-100"
+          ? "-end-[6.6px] text-primary rtl:-scale-x-100"
+          : "-start-[6.6px] -scale-x-100 text-surface rtl:scale-x-100"
       }`}
     >
       <path d="M0 0H6.2C7.8 0 8.4 1.5 7.4 2.9L0 12.8Z" />
@@ -171,7 +171,7 @@ export default function MessageBubble({
     <span
       dir="ltr"
       className={`flex h-[15px] items-center gap-[3px] whitespace-nowrap text-[12px] leading-[15px] ${
-        mine ? "text-bubble-meta-out" : "text-bubble-meta"
+        mine ? "text-on-primary/80" : "text-muted"
       } ${className}`}
     >
       <time dateTime={message.createdAt} title={formatDateTime(message.createdAt, localeFor(language))}>
@@ -197,8 +197,8 @@ export default function MessageBubble({
       className={`flex flex-col ${mine ? "items-end" : "items-start"} ${tail ? "mt-1" : "-mt-1.5"}`}
     >
       <div
-        className={`relative max-w-[85%] rounded-[7.5px] p-[3px] font-chat text-[14.35px] leading-[19px] text-bubble-text shadow-[0_1px_0.5px_rgb(11_20_26/0.13)] sm:max-w-[65%] ${
-          mine ? "bg-bubble-out" : "bg-bubble-in"
+        className={`relative max-w-[85%] rounded-[7.5px] p-[3px] font-chat text-[14.35px] leading-[19px] shadow-[0_1px_0.5px_rgb(11_20_26/0.13)] sm:max-w-[65%] ${
+          mine ? "bg-primary text-on-primary" : "bg-surface text-ink"
         } ${tail ? (mine ? "rounded-se-none" : "rounded-ss-none") : ""}`}
       >
         {tail && <Tail mine={mine} />}
@@ -209,21 +209,21 @@ export default function MessageBubble({
               <li key={offer.id}>
                 <Link
                   to={`/offers/${offer.id}`}
-                  className={`block min-w-52 overflow-hidden rounded-md border-s-4 bg-bubble-quote px-2.5 pb-2 pt-1.5 hover:brightness-110 ${
-                    mine ? "border-white" : "border-bubble-accent"
+                  className={`block min-w-52 overflow-hidden rounded-md border-s-4 bg-current/10 px-2.5 pb-2 pt-1.5 hover:bg-current/15 ${
+                    mine ? "border-on-primary" : "border-primary"
                   }`}
                   title={offer.customerName}
                 >
                   <span
                     className={`block text-start text-[12.8px] font-medium ${
-                      mine ? "text-white" : "text-bubble-accent"
+                      mine ? "text-on-primary" : "text-primary"
                     }`}
                     dir="ltr"
                   >
                     {offer.reference}
                   </span>
                   {offer.customerName && (
-                    <span className="block truncate text-[13.6px] text-bubble-meta-out">
+                    <span className="block truncate text-[13.6px] opacity-80">
                       {offer.customerName}
                     </span>
                   )}
@@ -251,7 +251,7 @@ export default function MessageBubble({
             ) : (
               <>
                 {uploading && (
-                  <p className="text-xs text-bubble-meta-out">
+                  <p className="text-xs opacity-80">
                     {t("chat.attachment.uploading", { percent: message.progress ?? 0 })}
                   </p>
                 )}

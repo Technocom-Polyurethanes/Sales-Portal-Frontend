@@ -47,9 +47,9 @@ export default function ReceiptTicks({
   // In a bubble, sent and delivered follow the time's colour.
   const tone = onDark
     ? state === "read"
-      ? "text-tick-read"
+      ? "text-[#7dd3fc]"
       : state === "failed"
-        ? "text-bubble-accent"
+        ? "text-[#fca5a5]"
         : ""
     : state === "read"
       ? "text-primary"
