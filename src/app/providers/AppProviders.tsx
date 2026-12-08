@@ -6,6 +6,7 @@ import { I18nProvider } from "../../i18n/I18nProvider"
 import { PdfLanguageProvider } from "../../pdf/PdfLanguageProvider"
 import { PrintProvider } from "../../pdf/PrintProvider"
 import { SessionProvider } from "../../features/account/SessionProvider"
+import { ChatProvider } from "../../features/chat/ChatProvider"
 import { NotificationsProvider } from "../../features/notifications/NotificationsProvider"
 import { LiveUpdates } from "./LiveUpdates"
 
@@ -21,11 +22,13 @@ export function AppProviders({ children }: AppProvidersProps) {
         <ToastProvider>
           <SessionProvider>
             <LiveUpdates />
-            <PrintProvider>
-              <BrowserRouter>
-                <NotificationsProvider>{children}</NotificationsProvider>
-              </BrowserRouter>
-            </PrintProvider>
+            <ChatProvider>
+              <PrintProvider>
+                <BrowserRouter>
+                  <NotificationsProvider>{children}</NotificationsProvider>
+                </BrowserRouter>
+              </PrintProvider>
+            </ChatProvider>
           </SessionProvider>
         </ToastProvider>
       </PdfLanguageProvider>

@@ -55,6 +55,7 @@ import { userRoutes } from "./users"
 
 import { auditRoutes } from "./audit"
 import { systemRoutes } from "./system"
+import { chatRoutes } from "./chat"
 
 import type { ImportSource } from "../features/import/types"
 
@@ -939,6 +940,7 @@ const routes: Route[] = [
 
   ...auditRoutes,
   ...systemRoutes,
+  ...chatRoutes,
 ]
 
 function listProducts(query: Query) {

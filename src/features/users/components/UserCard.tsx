@@ -1,6 +1,8 @@
 import Badge from "../../../components/ui/Badge"
 import Button from "../../../components/ui/Button"
 import Icon from "../../../components/ui/Icon"
+import { useChatPresence } from "../../chat/ChatProvider"
+import PresenceDot from "../../chat/components/PresenceDot"
 import { useTranslation } from "../../../i18n/I18nProvider"
 import { formatTimestampDay, localeForLanguage } from "../../../lib/formatters"
 import type { UserRecord } from "../types"
@@ -25,6 +27,7 @@ export default function UserCard({
   onDelete,
 }: UserCardProps) {
   const { t, language } = useTranslation()
+  const online = useChatPresence(user.id)
   const locale = localeForLanguage(language)
   const title = language === "ar" ? user.roleTitleAr || user.roleTitle : user.roleTitle
   const team = language === "ar" ? user.teamAr || user.team : user.team
@@ -37,8 +40,11 @@ export default function UserCard({
       }`}
     >
       <header className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
-          {user.initials}
+        <span className="relative flex h-10 w-10 shrink-0">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
+            {user.initials}
+          </span>
+          <PresenceDot online={online} />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">

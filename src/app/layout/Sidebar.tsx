@@ -6,6 +6,7 @@ import Icon from "../../components/ui/Icon"
 import Wordmark from "../../components/ui/Wordmark"
 import { usePermissions } from "../../features/account/hooks/usePermissions"
 import { useSession } from "../../features/account/hooks/useSession"
+import { useChatUnreadTotal } from "../../features/chat/ChatProvider"
 
 export type SidebarProps = {
   onNavigate?: () => void
@@ -25,6 +26,7 @@ export default function Sidebar({
   const { t } = useTranslation()
   const { user } = useSession()
   const { role, can } = usePermissions()
+  const chatUnread = useChatUnreadTotal()
   const accountLabel = user?.name ?? t("nav.account")
 
   return (
@@ -90,6 +92,11 @@ export default function Sidebar({
                   {item.to === "/offers" && offersCount !== undefined && (
                     <span className="rounded-full bg-surface-soft px-2 py-0.5 text-xs font-semibold text-muted">
                       {offersCount}
+                    </span>
+                  )}
+                  {item.to === "/chats" && chatUnread > 0 && (
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-on-primary">
+                      {chatUnread > 99 ? "99+" : chatUnread}
                     </span>
                   )}
                 </>

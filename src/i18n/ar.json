@@ -95,6 +95,7 @@
   },
   "nav": {
     "home": "الرئيسية",
+    "chats": "المحادثات",
     "offers": "عروض الأسعار",
     "customers": "العملاء",
     "products": "الخامات والمنتجات",
@@ -1104,6 +1105,155 @@
         "title": "تغيير دور مستخدم",
         "description": "غيّر {actorName} دور المستخدم {entityLabel} من {from} إلى {to}."
       }
+    }
+  },
+  "chat": {
+    "title": "المحادثات",
+    "online": "متصل الآن",
+    "typing": "يكتب…",
+    "newChat": "محادثة جديدة",
+    "jumpToLatest": "الانتقال إلى الأحدث",
+    "unreadDivider": "رسائل غير مقروءة",
+    "retry": "إعادة المحاولة",
+    "details": "التفاصيل",
+    "time": {
+      "today": "اليوم",
+      "yesterday": "أمس"
+    },
+    "lastMessage": {
+      "image": "صورة",
+      "document": "مستند"
+    },
+    "search": {
+      "placeholder": "ابحث عن الأشخاص بالاسم",
+      "hint": "اكتب حرفين على الأقل للبحث.",
+      "noResults": "لا يوجد أحد يطابق بحثك.",
+      "results": "نتائج البحث"
+    },
+    "announcements": {
+      "title": "الإعلانات",
+      "subtitle": "رسائل من فريق الإدارة",
+      "placeholder": "اكتب إعلانًا لكل المستخدمين…",
+      "send": "إرسال للجميع",
+      "sent": "تم إرسال الإعلان.",
+      "sendFailed": "تعذر إرسال الإعلان.",
+      "markRead": "تحديد الكل كمقروء",
+      "empty": "لا توجد إعلانات بعد.",
+      "seenBy": "شوهد بواسطة {read} من {total}",
+      "viewReceipts": "عرض من شاهده",
+      "read": "قُرئ",
+      "delivered": "وُصل",
+      "notSeen": "لم يُشاهد",
+      "new": "جديد",
+      "arrived": "{author} أرسل إعلانًا."
+    },
+    "empty": {
+      "list": "لا توجد محادثات بعد.",
+      "listHint": "ابدأ محادثة من زر محادثة جديدة.",
+      "thread": "قل مرحبًا لبدء المحادثة.",
+      "pick": "اختر محادثة",
+      "pickHint": "اختر من القائمة أو ابدأ محادثة جديدة."
+    },
+    "history": {
+      "loading": "جارٍ تحميل الرسائل…",
+      "loadingEarlier": "جارٍ تحميل الرسائل السابقة…",
+      "failed": "تعذر تحميل الرسائل."
+    },
+    "composer": {
+      "placeholder": "اكتب رسالة…",
+      "send": "إرسال",
+      "remaining": "متبقٍ {count} حرفًا"
+    },
+    "attachment": {
+      "choose": "إرفاق ملف",
+      "remove": "إزالة المرفق",
+      "download": "تنزيل",
+      "openImage": "عرض الصورة {name}",
+      "removed": "أُزيل الملف لتوفير المساحة",
+      "uploading": "جارٍ الرفع… {percent}%"
+    },
+    "receipt": {
+      "sent": "أُرسلت",
+      "delivered": "وُصلت",
+      "deliveredAt": "وُصلت في {time}",
+      "read": "قُرئت",
+      "readAt": "قُرئت في {time}",
+      "failed": "لم تُرسل",
+      "queued": "في الانتظار"
+    },
+    "connection": {
+      "connecting": "جارٍ الاتصال…",
+      "offline": "غير متصل، ستُرسل الرسائل عند العودة."
+    },
+    "dock": {
+      "open": "فتح المحادثات",
+      "expand": "فتح الصفحة الكاملة"
+    },
+    "lightbox": {
+      "close": "إغلاق الصورة"
+    },
+    "errors": {
+      "recipient_not_found": "هذا المستخدم غير موجود.",
+      "recipient_inactive": "هذا المستخدم غير نشط.",
+      "cannot_message_self": "لا يمكنك مراسلة نفسك.",
+      "empty_message": "الرسالة فارغة.",
+      "message_too_long": "الرسالة طويلة جدًا (4000 حرف كحد أقصى).",
+      "attachment_too_large": "الملف أكبر من 10 م.ب.",
+      "attachment_type_not_allowed": "نوع الملف غير مسموح.",
+      "attachment_invalid": "الملف غير صالح.",
+      "attachment_not_found": "المرفق غير موجود.",
+      "attachment_purged": "أُزيل الملف لتوفير المساحة.",
+      "storage_full": "مساحة الخادم شبه ممتلئة؛ الرسائل النصية ما زالت تعمل.",
+      "purge_in_progress": "يوجد تنظيف قيد التشغيل بالفعل.",
+      "conversation_not_found": "المحادثة غير موجودة.",
+      "rate_limited": "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.",
+      "announcement_forbidden": "غير مسموح لك بذلك.",
+      "network": "تحقق من اتصالك بالشبكة.",
+      "unknown": "حدث خطأ غير متوقع.",
+      "offer_not_found": "أحد العروض غير موجود.",
+      "too_many_offers": "يمكن للرسالة ذكر 5 عروض كحد أقصى."
+    },
+    "storage": {
+      "title": "مساحة تخزين المحادثات",
+      "adminOnly": "للمشرف فقط",
+      "used": "ملفات المحادثات",
+      "files": "{count} ملف",
+      "disk": "القرص",
+      "diskFree": "متاح {free} من {total}",
+      "byAge": "حسب العمر",
+      "byKind": "حسب النوع",
+      "images": "الصور",
+      "documents": "المستندات",
+      "cleanup": "تنظيف الملفات القديمة",
+      "olderThan": "حذف الملفات الأقدم من",
+      "days": "{count} يوم",
+      "custom": "مخصص",
+      "customDays": "أيام (مخصص)",
+      "minSize": "الحد الأدنى للحجم (م.ب)",
+      "kinds": "الأنواع",
+      "scopes": "النطاق",
+      "scopeChat": "ملفات المحادثات الخاصة",
+      "scopeAnnouncement": "ملفات الإعلانات",
+      "daysMin": "7 أيام على الأقل.",
+      "preview": "معاينة",
+      "delete": "حذف {files} ملفًا",
+      "previewResult": "سيحذف هذا {files} ملفًا ويحرر {size}.",
+      "done": "انتهى: {files} ملفًا، تم تحرير {size}.",
+      "failed": "فشل التنظيف: {error}",
+      "running": "جارٍ الحذف… {done}/{total}",
+      "retry": "تشغيله مجددًا",
+      "empty": "لا توجد ملفات محادثات بعد.",
+      "confirmTitle": "حذف ملفات المحادثات القديمة؟",
+      "confirmBody": "سيحذف هذا {files} ملفًا ويحرر {size}. تبقى الرسائل لكن ملفاتها لن تكون متاحة. لا يمكن التراجع عن هذا.",
+      "confirmAction": "حذف {files} ملفًا"
+    },
+    "offers": {
+      "attach": "ذكر عرض سعر",
+      "search": "ابحث عن عرض بالرقم أو العميل",
+      "noResults": "لا توجد عروض مطابقة.",
+      "remove": "إزالة العرض {reference}",
+      "mentioned": "عروض مذكورة",
+      "max": "يمكنك ذكر 5 عروض كحد أقصى."
     }
   }
 }

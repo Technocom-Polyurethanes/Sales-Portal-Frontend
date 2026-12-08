@@ -24,6 +24,7 @@ import LiveCard from "../components/LiveCard"
 import RealtimeCard from "../components/RealtimeCard"
 import SkeletonCards from "../components/SkeletonCards"
 import StatusBanner from "../components/StatusBanner"
+import ChatStoragePanel from "../components/ChatStoragePanel"
 
 const BENTO_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12"
 const CELL = "min-w-0 [&>section]:h-full"
@@ -172,6 +173,9 @@ export default function SystemStatusPage() {
         </div>
         <div className={`${TILE} sm:col-span-2 lg:col-span-12`}>
           <AdminJobsList />
+        </div>
+        <div className={`${TILE} sm:col-span-2 lg:col-span-12`}>
+          <ChatStoragePanel />
         </div>
         <div className={`${TILE} lg:col-span-5`}>
           <RealtimeCard realtime={data.realtime} locale={locale} />

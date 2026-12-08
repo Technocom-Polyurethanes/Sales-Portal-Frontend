@@ -3,11 +3,14 @@ import { useState } from "react"
 import Button from "../../components/ui/Button"
 import Dialog from "../../components/ui/Dialog"
 import { useSession } from "../../features/account/hooks/useSession"
+import { useChatPresence } from "../../features/chat/ChatProvider"
+import PresenceDot from "../../features/chat/components/PresenceDot"
 import { useTranslation } from "../../i18n/I18nProvider"
 
 export default function AccountMenu() {
   const { t } = useTranslation()
   const { user, accounts, switchAccount, signOut } = useSession()
+  const online = useChatPresence(user?.id)
   const [open, setOpen] = useState(false)
 
   return (
@@ -16,9 +19,10 @@ export default function AccountMenu() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("nav.account")}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
+        className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
       >
         {user?.initials ?? "AA"}
+        <PresenceDot online={online} />
       </button>
       <Dialog
         open={open}

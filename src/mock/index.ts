@@ -1,4 +1,6 @@
 import { registerTransport } from "../lib/api/transport"
+import { registerChatTransport } from "../features/chat/transport"
+import { createMockChatTransport } from "./chat"
 import { createMockTransport } from "./transport"
 
 /**
@@ -8,5 +10,6 @@ import { createMockTransport } from "./transport"
  * feature layers keep talking to the same API modules.
  */
 registerTransport(createMockTransport())
+registerChatTransport(createMockChatTransport())
 
 export { db } from "./db"

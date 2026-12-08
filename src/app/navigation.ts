@@ -13,6 +13,7 @@ export type NavItem = {
 /** Primary navigation, shared by the sidebar and the mobile bottom bar. */
 export const NAV_ITEMS: NavItem[] = [
   { to: "/", labelKey: "nav.home", icon: "home" },
+  { to: "/chats", labelKey: "nav.chats", icon: "chat" },
   { to: "/offers", labelKey: "nav.offers", icon: "offers" },
   { to: "/customers", labelKey: "nav.customers", icon: "customers" },
   { to: "/products", labelKey: "nav.products", icon: "products" },
@@ -60,6 +61,7 @@ type PathLabel = {
 /** Breadcrumb labels, matched from the most specific path first. */
 const PATH_LABELS: PathLabel[] = [
   { prefix: "/offers/new", labelKey: "offers.builder.title" },
+  { prefix: "/chats", labelKey: "chat.title" },
   { prefix: "/offers", labelKey: "offers.list.title" },
   { prefix: "/customers", labelKey: "customers.title" },
   { prefix: "/products", labelKey: "products.title" },
