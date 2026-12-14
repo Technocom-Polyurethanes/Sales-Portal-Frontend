@@ -56,9 +56,6 @@ export default function AuditLogRow({
               <AuditCategoryIcon row={row} />
               <AuditEvent row={row} />
             </span>
-            {row.description && (
-              <p className="text-xs text-muted line-clamp-1">{row.description}</p>
-            )}
           </div>
         </td>
         <td className={cell}>
