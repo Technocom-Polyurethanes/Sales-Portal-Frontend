@@ -19,6 +19,7 @@ import {
   createSignalRChatTransport,
   getChatTransport,
 } from "./transport"
+import { initChatDocumentTitle, setChatUnreadCount } from "../../lib/documentTitle"
 
 export type ChatContextValue = {
   store: ChatStore
@@ -121,11 +122,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [announcements, notify, t, userId])
 
   // The tab title carries the unread count, like the badge.
-  const baseTitle = useRef(typeof document === "undefined" ? "" : document.title)
   useEffect(() => {
-    if (typeof document === "undefined") return
-    const badge = unread > 0 ? `(${unread > 99 ? "99+" : unread}) ` : ""
-    document.title = `${badge}${baseTitle.current}`
+    initChatDocumentTitle()
+    setChatUnreadCount(unread)
   }, [unread])
 
   const value = useMemo(() => ({ store, engine, userId }), [store, engine, userId])
