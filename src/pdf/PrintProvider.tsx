@@ -10,6 +10,8 @@ import {
 import type { ReactNode } from "react"
 import { createPortal } from "react-dom"
 
+import { beginPrintDocumentTitle } from "../lib/documentTitle"
+import { formatPrintFilename } from "./format"
 import OfferDocument from "./OfferDocument"
 import type { DocumentLanguage } from "./PdfLanguageProvider"
 import type { OfferDocumentData } from "./templates/types"
@@ -35,6 +37,7 @@ const PrintContext = createContext<PrintContextValue | null>(null)
 export function PrintProvider({ children }: { children: ReactNode }) {
   const [target, setTarget] = useState<PrintTarget | null>(null)
   const pending = useRef(false)
+  const restoreTitle = useRef<(() => void) | null>(null)
 
   const print = useCallback((next: PrintTarget) => {
     pending.current = true
@@ -45,7 +48,25 @@ export function PrintProvider({ children }: { children: ReactNode }) {
     if (!pending.current || !target) return
 
     pending.current = false
-    window.print()
+    restoreTitle.current?.()
+    const restore = beginPrintDocumentTitle(formatPrintFilename(target.data, target.language))
+    restoreTitle.current = restore
+    const onAfterPrint = () => {
+      restoreTitle.current?.()
+      restoreTitle.current = null
+    }
+    window.addEventListener("afterprint", onAfterPrint, { once: true })
+    try {
+      window.print()
+    } catch {
+      onAfterPrint()
+    }
+
+    return () => {
+      window.removeEventListener("afterprint", onAfterPrint)
+      restoreTitle.current?.()
+      restoreTitle.current = null
+    }
   }, [target])
 
   const value = useMemo(() => ({ print }), [print])
