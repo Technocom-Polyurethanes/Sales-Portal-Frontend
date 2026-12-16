@@ -4,9 +4,8 @@ import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
-  initChatDocumentTitle,
-  resetDocumentTitleState,
-  setChatUnreadCount,
+  resetDocumentTitleStateForTests,
+  setUnreadTitleCount,
 } from "../lib/documentTitle"
 import { PrintProvider, usePrintOffer } from "./PrintProvider"
 import type { OfferDocumentData } from "./templates/types"
@@ -57,14 +56,14 @@ describe("print provider", () => {
     container = document.createElement("div")
     document.body.appendChild(container)
     document.title = "Technocom Portal"
-    resetDocumentTitleState()
+    resetDocumentTitleStateForTests()
     vi.stubGlobal("print", vi.fn())
   })
 
   afterEach(() => {
     container.remove()
     document.getElementById("print-root")?.remove()
-    resetDocumentTitleState()
+    resetDocumentTitleStateForTests()
     document.title = "Technocom Portal"
     vi.unstubAllGlobals()
   })
@@ -141,12 +140,11 @@ describe("print provider", () => {
   })
 
   it("keeps print title while chat unread changes, then restores badge", async () => {
-    initChatDocumentTitle()
-    setChatUnreadCount(2)
+    setUnreadTitleCount(2)
     expect(document.title).toBe("(2) Technocom Portal")
 
     const printMock = vi.fn(() => {
-      setChatUnreadCount(3)
+      setUnreadTitleCount(3)
       expect(document.title).toBe("Offer no. 0303-2026")
     })
     vi.stubGlobal("print", printMock)
