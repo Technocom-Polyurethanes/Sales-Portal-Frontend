@@ -1,8 +1,10 @@
 import { formatIsoDay, formatWeekday } from "../lib/formatters/date"
 import { formatCurrencyLabel } from "../lib/formatters/currency"
 import type { PackagingLine } from "../lib/calculations/packaging"
+import { parseReference, referenceSequence } from "../lib/calculations/reference"
 import { normalizeUom, type OfferUom } from "../lib/calculations/uom"
 import type { Locale } from "../lib/formatters/locale"
+import type { OfferDocumentData } from "./templates/types"
 import type { DocumentLanguage } from "./PdfLanguageProvider"
 
 const makeFormatter = (locale: Locale, minimumFractionDigits: number) =>
@@ -139,4 +141,40 @@ export function formatDocumentCurrency(
   language: DocumentLanguage,
 ): string {
   return formatCurrencyLabel(currency, language === "ar" ? "ar-EG" : "en-US")
+}
+
+function referenceSerialYear(reference: string, issueDate: string): string {
+  const parsed = parseReference(reference)
+  const sequence = parsed?.sequence ?? referenceSequence(reference)
+  if (sequence === null) {
+    return reference
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, "-")
+      .replace(/\s+/g, " ")
+      .trim()
+  }
+
+  const padded = String(sequence).padStart(4, "0")
+  const year =
+    parsed && parsed.year > 0
+      ? parsed.year
+      : /^\d{4}/.test(issueDate)
+        ? Number.parseInt(issueDate.slice(0, 4), 10)
+        : 0
+
+  return year > 0 ? `${padded}-${year}` : padded
+}
+
+/** Browser print/Save-as-PDF filename (browser appends .pdf). */
+export function formatPrintFilename(
+  data: Pick<OfferDocumentData, "reference" | "issueDate">,
+  language: DocumentLanguage,
+): string {
+  const code = referenceSerialYear(data.reference, data.issueDate)
+
+  if (language === "ar") {
+    return code ? `عرض اسعار رقم ${code}` : "عرض اسعار"
+  }
+
+  return code ? `Offer no. ${code}` : "Offer"
 }
