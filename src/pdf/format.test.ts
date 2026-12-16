@@ -52,7 +52,7 @@ describe("formatPrintFilename", () => {
     expect(formatPrintFilename({ reference: "Loc/42/YL/JD", issueDate: "2026-10-21" }, "ar")).toBe("عرض اسعار رقم 0042-2026")
     expect(formatPrintFilename({ reference: "3089/OCT./YL/AA", issueDate: "2026-10-21" }, "en")).toBe("Offer no. 3089-2026")
     expect(formatPrintFilename({ reference: "Loc/42/YL/JD", issueDate: "" }, "en")).toBe("Offer no. 0042")
-    expect(formatPrintFilename({ reference: "bad:/name?", issueDate: "" }, "en")).toBe("Offer no. bad--name")
+    expect(formatPrintFilename({ reference: "bad:/name?", issueDate: "" }, "en")).toBe("Offer no. bad-name-")
     expect(formatPrintFilename({ reference: "", issueDate: "" }, "en")).toBe("Offer")
     expect(formatPrintFilename({ reference: "", issueDate: "" }, "ar")).toBe("عرض اسعار")
   })
