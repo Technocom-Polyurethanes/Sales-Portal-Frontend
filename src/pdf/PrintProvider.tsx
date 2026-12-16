@@ -12,7 +12,7 @@ import type { ReactNode } from "react"
 
 import { createPortal } from "react-dom"
 
-import { beginPrintDocumentTitle } from "../lib/documentTitle"
+import { acquirePrintTitle } from "../lib/documentTitle"
 
 import { formatPrintFilename } from "./format"
 
@@ -62,7 +62,7 @@ export function PrintProvider({ children }: { children: ReactNode }) {
 
     restoreTitle.current?.()
 
-    const restore = beginPrintDocumentTitle(
+    const restore = acquirePrintTitle(
       formatPrintFilename(target.data, target.language),
     )
 

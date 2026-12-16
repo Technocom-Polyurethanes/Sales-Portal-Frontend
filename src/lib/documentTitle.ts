@@ -1,51 +1,55 @@
-let baseTitle = ""
+type PrintOverride = {
+  token: symbol
+  title: string
+}
+
+let baseTitle: string | null = null
 let unreadBadge = ""
-let printTitle: string | null = null
-let titleBeforePrint = ""
+let activePrint: PrintOverride | null = null
+
+function getBaseTitle(): string {
+  if (baseTitle === null && typeof document !== "undefined") {
+    baseTitle = document.title
+  }
+  return baseTitle ?? ""
+}
 
 function renderTitle() {
   if (typeof document === "undefined") return
-  if (printTitle !== null) {
-    document.title = printTitle
-    return
-  }
-  if (!baseTitle && !unreadBadge) return
-  document.title = `${unreadBadge}${baseTitle}`
+  document.title = activePrint
+    ? activePrint.title
+    : `${unreadBadge}${getBaseTitle()}`
 }
 
-export function initChatDocumentTitle() {
-  if (typeof document === "undefined" || baseTitle) return
-  baseTitle = document.title
-}
-
-export function setChatUnreadCount(count: number) {
-  unreadBadge = count > 0 ? `(${count > 99 ? "99+" : count}) ` : ""
+export function setUnreadTitleCount(unread: number): void {
+  unreadBadge = unread <= 0 ? "" : `(${unread > 99 ? "99+" : unread}) `
+  if (activePrint) return
   renderTitle()
 }
 
-export function beginPrintDocumentTitle(title: string): () => void {
+export function acquirePrintTitle(title: string): () => void {
   if (typeof document === "undefined") return () => {}
-  if (printTitle === null) titleBeforePrint = document.title
-  printTitle = title
+
+  getBaseTitle()
+
+  const token = Symbol("print-title")
+
+  activePrint = { token, title }
   renderTitle()
 
   let released = false
+
   return () => {
-    if (released) return
+    if (released || activePrint?.token !== token) return
     released = true
-    printTitle = null
-    if (baseTitle) {
-      renderTitle()
-    } else {
-      document.title = titleBeforePrint
-    }
+    activePrint = null
+    renderTitle()
   }
 }
 
 // Test-only helper.
-export function resetDocumentTitleState() {
-  baseTitle = ""
+export function resetDocumentTitleStateForTests(): void {
+  baseTitle = null
   unreadBadge = ""
-  printTitle = null
-  titleBeforePrint = ""
+  activePrint = null
 }
