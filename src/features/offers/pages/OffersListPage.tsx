@@ -1,17 +1,31 @@
 import { useEffect, useState } from "react"
+
 import { useNavigate, useSearchParams } from "react-router-dom"
+
 import Button from "../../../components/ui/Button"
+
 import ConfirmDialog from "../../../components/ui/ConfirmDialog"
+
 import Icon from "../../../components/ui/Icon"
+
 import PageHeader from "../../../app/layout/PageHeader"
+
 import PagedCards from "../../../components/PagedCards"
+
 import { useTranslation } from "../../../i18n/I18nProvider"
+
 import { useDelete } from "../../../lib/hooks/useDelete"
+
 import { usePermissions } from "../../account/hooks/usePermissions"
+
 import { offersApi } from "../api"
+
 import OfferCard from "../components/OfferCard"
+
 import { useOffers } from "../hooks/useOffers"
+
 import { useOfferStatusCounts } from "../hooks/useOfferStatusCounts"
+
 import type { OfferListItem, OfferStatus } from "../types"
 
 /** Twelve cards fill whole rows of the one, two and three column grid. */
@@ -20,21 +34,34 @@ const OFFERS_PAGE_SIZE = 9
 
 const STATUS_FILTERS: (OfferStatus | "all")[] = [
   "all",
+
   "draft",
+
   "issued",
+
   "accepted",
+
   "rejected",
 ]
 
 export default function OffersListPage() {
   const { t } = useTranslation()
+
   const { can } = usePermissions()
+
   const canWrite = can("offers.write")
+
   const canDelete = can("offers.delete")
+
   const navigate = useNavigate()
+
   const [searchParams, setSearchParams] = useSearchParams()
+
   const statusParam = searchParams.get("status") as OfferStatus | null
-  const initialStatus = statusParam && STATUS_FILTERS.includes(statusParam) ? statusParam : "all"
+
+  const initialStatus =
+    statusParam && STATUS_FILTERS.includes(statusParam) ? statusParam : "all"
+
   const [status, setStatus] = useState<OfferStatus | "all">(initialStatus)
 
   useEffect(() => {
@@ -59,24 +86,38 @@ export default function OffersListPage() {
   }
 
   const search = searchParams.get("search") ?? ""
+
   const [page, setPage] = useState(1)
+
   const { data, loading, error, reload, refresh } = useOffers({
     status,
+
     search,
+
     page,
+
     pageSize: OFFERS_PAGE_SIZE,
+
+    sortBy: "createdAt",
+
+    sortDir: "desc",
   })
 
   const counts = useOfferStatusCounts(search)
 
   const deletion = useDelete({
     remove: (offer: OfferListItem) => offersApi.delete(offer.id),
+
     name: (offer: OfferListItem) => offer.reference,
+
     onDeleted: () => {
       refresh()
+
       counts.refresh()
     },
+
     message: (name) => t("offers.deleteMessage", { name }),
+
     success: (name) => t("offers.deleted", { name }),
   })
 
@@ -102,7 +143,9 @@ export default function OffersListPage() {
       <PageHeader
         title={t("offers.list.title")}
         subtitle={t("offers.list.subtitle")}
-        eyebrow={data ? t("offers.list.count", { count: data.totalCount }) : undefined}
+        eyebrow={
+          data ? t("offers.list.count", { count: data.totalCount }) : undefined
+        }
         action={
           canWrite ? (
             <Button
