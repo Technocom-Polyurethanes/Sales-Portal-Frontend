@@ -3,7 +3,11 @@ import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { initChatDocumentTitle, resetDocumentTitleState, setChatUnreadCount } from "../lib/documentTitle"
+import {
+  initChatDocumentTitle,
+  resetDocumentTitleState,
+  setChatUnreadCount,
+} from "../lib/documentTitle"
 import { PrintProvider, usePrintOffer } from "./PrintProvider"
 import type { OfferDocumentData } from "./templates/types"
 
@@ -35,7 +39,6 @@ const data: OfferDocumentData = {
   delivery: [],
   banks: [],
   notes: "",
-
 }
 
 function PrintButton() {
