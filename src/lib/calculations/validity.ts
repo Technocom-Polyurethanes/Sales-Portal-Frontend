@@ -21,15 +21,19 @@ export function normalizeValidityDays(value: unknown): number {
 }
 
 /**
- * Day an offer expires: the last of the validity working days that follow the
- * issue date. Fridays and Saturdays are not counted.
+ * Day an offer expires: the last of the validity working days, counted from the
+ * issue date itself (day 1 when it is a working day). Fridays and Saturdays are
+ * not counted.
  * Returns an ISO day string (`YYYY-MM-DD`).
  */
 export function expiryDateFrom(issueDate: string, days: number): string {
   if (!isValidIsoDate(issueDate)) return issueDate
 
-  let expiry = issueDate
+  // Start the day before, so that the issue date is counted too.
+  let expiry = addDays(issueDate, -1)
   let remaining = normalizeValidityDays(days)
+  if (remaining === 0) return issueDate
+
   while (remaining > 0) {
     expiry = addDays(expiry, 1)
     if (!WEEKEND_DAYS.includes(weekdayIndex(expiry))) remaining -= 1
