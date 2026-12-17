@@ -73,8 +73,9 @@ export function formatDocumentDate(
 }
 
 /**
- * Offer validity as printed under the payment terms: the number of days and
- * the day the offer expires, for example `7 days — until 10/12/2026`.
+ * Offer validity as printed under the payment terms: the number of working
+ * days and the day the offer expires, for example
+ * `7 working days — until 14/12/2026`.
  */
 
 export function formatDocumentValidity(
@@ -89,17 +90,17 @@ export function formatDocumentValidity(
   if (language === "ar") {
     const count =
       days === 1
-        ? "يوم واحد"
+        ? "يوم عمل واحد"
         : days === 2
-          ? "يومان"
+          ? "يومان عمل"
           : days <= 10
-            ? `${days} أيام`
-            : `${days} يومًا`
+            ? `${days} أيام عمل`
+            : `${days} يوم عمل`
 
     return `${count} — حتى ${until}`
   }
 
-  return `${days} ${days === 1 ? "day" : "days"} — until ${until}`
+  return `${days} working ${days === 1 ? "day" : "days"} — until ${until}`
 }
 
 /** Weekday name written in the language of the document. */

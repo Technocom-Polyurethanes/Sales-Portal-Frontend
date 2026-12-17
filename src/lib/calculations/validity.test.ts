@@ -12,14 +12,24 @@ describe("offer validity", () => {
     expect(DEFAULT_VALIDITY_DAYS).toBe(7)
   })
 
-  it("adds the validity days to the issue date", () => {
-    expect(expiryDateFrom("2026-12-03", 7)).toBe("2026-12-10")
-    expect(expiryDateFrom("2026-12-03", 30)).toBe("2027-01-02")
+  it("counts working days starting on the issue date", () => {
+    // 2026-12-06 is a Sunday.
+    expect(expiryDateFrom("2026-12-06", 1)).toBe("2026-12-06")
+    expect(expiryDateFrom("2026-12-06", 4)).toBe("2026-12-09")
+    expect(expiryDateFrom("2026-12-03", 7)).toBe("2026-12-13")
+    expect(expiryDateFrom("2026-12-03", 30)).toBe("2027-01-13")
+  })
+
+  it("skips Friday and Saturday", () => {
+    // 2026-12-10 is a Thursday: the second working day is Sunday.
+    expect(expiryDateFrom("2026-12-10", 2)).toBe("2026-12-13")
+    expect(expiryDateFrom("2026-12-11", 1)).toBe("2026-12-13")
+    expect(expiryDateFrom("2026-12-12", 1)).toBe("2026-12-13")
   })
 
   it("crosses month and year boundaries", () => {
-    expect(expiryDateFrom("2026-12-28", 7)).toBe("2027-01-04")
-    expect(expiryDateFrom("2026-02-25", 7)).toBe("2026-03-04")
+    expect(expiryDateFrom("2026-12-28", 7)).toBe("2027-01-05")
+    expect(expiryDateFrom("2026-02-25", 7)).toBe("2026-03-05")
   })
 
   it("keeps the issue date when the validity is empty", () => {

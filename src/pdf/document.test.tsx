@@ -1123,7 +1123,7 @@ describe("offer document", () => {
 
       expect(referenceLabels()).toEqual(["Reference", "Date", "Offer Validity"])
 
-      expect(referenceValue("Offer Validity")).toBe("7 days — until 28/10/2026")
+      expect(referenceValue("Offer Validity")).toBe("7 working days — until 29/10/2026")
     })
 
     it("prints the offer validity in Arabic", () => {
@@ -1131,13 +1131,13 @@ describe("offer document", () => {
 
       expect(referenceLabels()).toContain("صلاحية العرض")
 
-      expect(referenceValue("صلاحية العرض")).toBe("٧ أيام — حتى ٢٠٢٦/١٠/٢٨")
+      expect(referenceValue("صلاحية العرض")).toBe("٧ أيام عمل — حتى ٢٠٢٦/١٠/٢٩")
     })
 
     it("writes a single day in the singular", () => {
       renderWith("en", { validityDays: 1 })
 
-      expect(referenceValue("Offer Validity")).toBe("1 day — until 22/10/2026")
+      expect(referenceValue("Offer Validity")).toBe("1 working day — until 21/10/2026")
     })
 
     it("prints no validity row when the validity is empty", () => {
