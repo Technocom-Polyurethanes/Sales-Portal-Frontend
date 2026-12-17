@@ -92,7 +92,7 @@ export function formatDocumentValidity(
       days === 1
         ? "يوم عمل واحد"
         : days === 2
-          ? "يوما عمل"
+          ? "يومان عمل"
           : days <= 10
             ? `${days} أيام عمل`
             : `${days} يوم عمل`
