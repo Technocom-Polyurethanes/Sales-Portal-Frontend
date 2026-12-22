@@ -4,7 +4,7 @@ import { ApiError } from "../lib/api/types"
 
 import { roleCan, type Permission } from "../features/account/permissions"
 
-import { referenceSequence } from "../lib/calculations/reference"
+import { referenceSequence, referenceYear } from "../lib/calculations/reference"
 
 import {
   totalPackages,
@@ -581,8 +581,16 @@ const routes: Route[] = [
 
       if (sortBy) {
         matches.sort((a, b) => {
-          const aVal = (a as any)[sortBy]
-          const bVal = (b as any)[sortBy]
+          const sortValue = (offer: any) => {
+            if (sortBy === "serialNumber" || sortBy === "sequence") {
+              const year = referenceYear(offer.reference)
+              const seq = referenceSequence(offer.reference) ?? 0
+              return year * 100000 + seq
+            }
+            return (offer as any)[sortBy]
+          }
+          const aVal = sortValue(a)
+          const bVal = sortValue(b)
           if (aVal === undefined && bVal === undefined) return 0
           if (aVal === undefined) return sortDir === "asc" ? 1 : -1
           if (bVal === undefined) return sortDir === "asc" ? -1 : 1
