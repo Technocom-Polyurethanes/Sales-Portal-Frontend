@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
+import { todayIso } from "../../../lib/calculations/date"
 import {
   buildDocumentReference,
   parseDocumentReference,
@@ -251,21 +252,35 @@ export function useOfferBuilder({
   // Refresh the suggested sequence when the offer type or the sequence year changes.
   // The catalog's suggestion is for a local offer in the current year, so a restored draft
   // of another type or year is refreshed on mount.
-  const lastPreviewKey = useRef(`Loc:${new Date().getFullYear()}`)
+  const latestIssueDateRef = useRef(draft.issueDate)
+  latestIssueDateRef.current = draft.issueDate
+  const previewRequestIdRef = useRef(0)
+  const lastPreviewKey = useRef(`Loc:${todayIso().slice(0, 4)}`)
   useEffect(() => {
+    const requestId = ++previewRequestIdRef.current
+    if (isRevision || isExistingFirstVersion) return
     const key = `${draft.offerType}:${draft.sequenceYear}`
     if (key === lastPreviewKey.current) return
-    lastPreviewKey.current = key
-    if (isRevision || isExistingFirstVersion) return
-    let cancelled = false
-    const issueDate = /^\d{4}-\d{2}-\d{2}$/.test(draft.issueDate)
-      ? draft.issueDate
-      : `${draft.sequenceYear}-01-01`
-    void offersApi.nextSequence(draft.offerType, issueDate).then((res) => {
-      if (!cancelled) applySequencePreview(res, yearOf(issueDate) ?? draft.sequenceYear)
-    }).catch(() => {})
-    return () => { cancelled = true }
-  }, [draft.offerType, draft.sequenceYear, draft.issueDate, isRevision, isExistingFirstVersion, applySequencePreview])
+    const issueDate =
+      /^\d{4}-\d{2}-\d{2}$/.test(latestIssueDateRef.current) &&
+      yearOf(latestIssueDateRef.current) === draft.sequenceYear
+        ? latestIssueDateRef.current
+        : `${draft.sequenceYear}-01-01`
+    void offersApi
+      .nextSequence(draft.offerType, issueDate)
+      .then((res) => {
+        if (previewRequestIdRef.current !== requestId) return
+        lastPreviewKey.current = key
+        applySequencePreview(res, yearOf(issueDate) ?? draft.sequenceYear)
+      })
+      .catch(() => {})
+  }, [
+    draft.offerType,
+    draft.sequenceYear,
+    isRevision,
+    isExistingFirstVersion,
+    applySequencePreview,
+  ])
 
   // The Admin override needs the next free number of the new year.
   useEffect(() => {

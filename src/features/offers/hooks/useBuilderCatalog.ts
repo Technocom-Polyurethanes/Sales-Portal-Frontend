@@ -1,6 +1,7 @@
 import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 import { api } from "../../../lib/api/client"
 import { cached } from "../../../lib/cache/queryCache"
+import { todayIso } from "../../../lib/calculations/date"
 import { customersApi } from "../../customers/api"
 import type { Customer } from "../../customers/types"
 import { productsApi } from "../../products/api"
@@ -37,7 +38,7 @@ export function useBuilderCatalog() {
       const bootstrap: any = await cached("catalog:bootstrap", ["catalog"], () =>
         api.get<any>("/catalog/bootstrap").catch(() => api.get<any>("/settings/bootstrap")),
       )
-      const today = new Date().toISOString().slice(0, 10)
+      const today = todayIso()
       const [customers, products, sequence] = await Promise.all([
         customersApi.list().catch(() => []),
         productsApi.list().catch(() => []),
@@ -62,7 +63,7 @@ export function useBuilderCatalog() {
         workspaceSettings: bootstrap.workspaceSettings ?? bootstrap,
       }
     } catch {
-      const today = new Date().toISOString().slice(0, 10)
+      const today = todayIso()
       const [customers, products, settings, sequence] = await Promise.all([
         customersApi.list().catch(() => []),
         productsApi.list().catch(() => []),

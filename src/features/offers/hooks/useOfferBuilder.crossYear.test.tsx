@@ -165,4 +165,111 @@ describe("useOfferBuilder cross-year numbering", () => {
     expect(handle.current!.crossYearConflict).toBeNull()
     expect(nextSequence).not.toHaveBeenCalled()
   })
+
+  it("still applies the new year's sequence when issueDate changes within that year while nextSequence is in-flight", async () => {
+    let resolveNext!: (value: { sequence: number; reference: string; isFirstDocument: boolean }) => void
+    nextSequence.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveNext = resolve
+        }),
+    )
+
+    const currentYear = new Date().getFullYear()
+    const nextYear = currentYear + 1
+    await act(async () => {
+      root.render(
+        <Harness
+          initialDraft={createEmptyDraft({ issueDate: `${currentYear}-12-20` })}
+          handle={handle}
+        />,
+      )
+    })
+
+    await act(async () => {
+      handle.current!.setDraft({ issueDate: `${nextYear}-01-05` })
+    })
+    expect(nextSequence).toHaveBeenCalledTimes(1)
+    expect(nextSequence).toHaveBeenCalledWith("Loc", `${nextYear}-01-05`)
+
+    // Edit day/month within the same target year before the request finishes.
+    await act(async () => {
+      handle.current!.setDraft({ issueDate: `${nextYear}-02-10` })
+    })
+    expect(nextSequence).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      resolveNext({
+        sequence: 1,
+        reference: `Loc/0001-${nextYear}/YL/JD`,
+        isFirstDocument: false,
+      })
+    })
+
+    expect(handle.current!.draft.sequence).toBe(1)
+    expect(handle.current!.draft.sequenceYear).toBe(nextYear)
+    expect(handle.current!.draft.reference).toBe(`Loc/0001-${nextYear}/YL/JD`)
+  })
+
+  it("ignores a stale in-flight nextSequence response after switching back to the initial year", async () => {
+    let resolveNext!: (value: { sequence: number; reference: string; isFirstDocument: boolean }) => void
+    nextSequence.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveNext = resolve
+        }),
+    )
+
+    const currentYear = new Date().getFullYear()
+    const nextYear = currentYear + 1
+    await act(async () => {
+      root.render(
+        <Harness
+          initialDraft={createEmptyDraft({ issueDate: `${currentYear}-12-20` })}
+          handle={handle}
+        />,
+      )
+    })
+
+    await act(async () => {
+      handle.current!.setDraft({ issueDate: `${nextYear}-01-05` })
+    })
+    await act(async () => {
+      handle.current!.setDraft({ issueDate: `${currentYear}-12-25` })
+    })
+
+    await act(async () => {
+      resolveNext({
+        sequence: 1,
+        reference: `Loc/0001-${nextYear}/YL/JD`,
+        isFirstDocument: false,
+      })
+    })
+
+    expect(handle.current!.draft.sequence).toBe(43)
+    expect(handle.current!.draft.sequenceYear).toBe(currentYear)
+    expect(handle.current!.draft.reference).toBe(`Loc/0043-${currentYear}/YL/JD`)
+  })
+
+  it("initializes lastPreviewKey from local todayIso rather than UTC year", async () => {
+    const isoSpy = vi.spyOn(Date.prototype, "toISOString").mockReturnValue("2026-12-31T22:30:00.000Z")
+    const yearSpy = vi.spyOn(Date.prototype, "getFullYear").mockReturnValue(2027)
+    const monthSpy = vi.spyOn(Date.prototype, "getMonth").mockReturnValue(0)
+    const dateSpy = vi.spyOn(Date.prototype, "getDate").mockReturnValue(1)
+
+    try {
+      await act(async () => {
+        root.render(<Harness initialDraft={createEmptyDraft()} handle={handle} />)
+      })
+
+      expect(handle.current!.draft.issueDate).toBe("2027-01-01")
+      expect(handle.current!.draft.sequenceYear).toBe(2027)
+      expect(nextSequence).not.toHaveBeenCalled()
+    } finally {
+      isoSpy.mockRestore()
+      yearSpy.mockRestore()
+      monthSpy.mockRestore()
+      dateSpy.mockRestore()
+    }
+  })
 })
