@@ -20,14 +20,19 @@ import {
 
 type RawNextSequenceResponse = number | {
   suggestedSequence?: number
-
+  suggestedReference?: string
+  isFirstDocument?: boolean
+  // Legacy fields kept for compatibility with the old endpoint shape.
   isFirstOffer?: boolean
-
   sequence?: number
-
   nextSequence?: number
-
   serialNumber?: number
+}
+
+export type NextSequenceResult = {
+  sequence: number
+  reference: string
+  isFirstDocument: boolean
 }
 
 const idempotencyOptions = (key?: string) =>
@@ -122,21 +127,22 @@ export const offersApi = {
   },
 
   /**
-   * The next free sequence. The number is global; the offer type is only needed to build the
-   * suggested reference. `isFirstOffer` is true while no offer exists, the only time the user
-   * may choose the starting number.
+   * The next free sequence for the given offer type and issue date year.
+   * `isFirstDocument` is true while no document of that kind exists, the only
+   * time the user may choose the starting number.
    */
+  async nextSequence(
+    offerType: "Loc" | "Int" = "Loc",
+    issueDate?: string,
+  ): Promise<NextSequenceResult> {
+    const res = await api.get<RawNextSequenceResponse>("/offers/next-sequence", {
+      offerType,
+      ...(issueDate ? { issueDate } : {}),
+    })
 
-  async nextSequence(offerType: "Loc" | "Int" = "Loc"): Promise<{
-    sequence: number
-    isFirstOffer: boolean
-  }> {
-    const res = await api.get<RawNextSequenceResponse>(
-      "/offers/next-sequence",
-      { offerType },
-    )
-
-    if (typeof res === "number") return { sequence: res, isFirstOffer: false }
+    if (typeof res === "number") {
+      return { sequence: res, reference: "", isFirstDocument: false }
+    }
 
     return {
       sequence:
@@ -145,8 +151,8 @@ export const offersApi = {
         res?.nextSequence ??
         res?.serialNumber ??
         1,
-
-      isFirstOffer: res?.isFirstOffer === true,
+      reference: res?.suggestedReference ?? "",
+      isFirstDocument: (res?.isFirstDocument ?? res?.isFirstOffer) === true,
     }
   },
 

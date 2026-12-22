@@ -1,7 +1,8 @@
 import {
-  buildOfferReference,
-  parseReference,
+  buildDocumentReference,
+  parseDocumentReference,
   referenceSequence,
+  referenceYear,
   resolveInitials,
 } from "../../lib/calculations/reference"
 import type { AccountUser } from "../account/api"
@@ -14,28 +15,32 @@ import {
 import type { OfferDraft } from "./types"
 
 /**
- * The draft the builder starts from. The reference is automatic (offer type / sequence / YL /
- * user initials), so it is rebuilt here; an existing reference keeps its own initials.
+ * The draft the builder starts from. The reference is automatic (type / sequence / fixed year /
+ * user initials), so it is rebuilt here; an existing reference keeps its own initials and year.
  */
 export function prepareBuilderDraft(
   base: OfferDraft,
   sequence: number,
   user: AccountUser | undefined,
 ): OfferDraft {
-  const existing = base.reference.trim() ? parseReference(base.reference) : null
+  const existing = base.reference.trim() ? parseDocumentReference(base.reference) : null
   const draftSequence = base.reference.trim()
     ? (referenceSequence(base.reference) ?? sequence)
     : sequence
+  const issueYear = Number.parseInt((base.issueDate ?? "").slice(0, 4), 10)
+  const fallbackYear = Number.isFinite(issueYear) ? issueYear : new Date().getFullYear()
+  // The year segment is fixed at creation. For an existing reference use its year; for a new draft
+  // keep the stored sequenceYear (set when the draft was first created / year confirmed).
+  const parsedYear = existing?.year || referenceYear(base.reference)
+  // Legacy refs have no year segment (0): keep the draft's fixed year, or fall back to issue date year.
+  const sequenceYear = parsedYear && parsedYear > 0 ? parsedYear : (base.sequenceYear || fallbackYear)
+  const initials = existing?.initials ?? resolveInitials(user?.initials, user?.fullName ?? user?.name)
 
   return {
     ...base,
     sequence: draftSequence,
-    reference: buildOfferReference(
-      base.offerType,
-      draftSequence,
-      existing?.initials ?? resolveInitials(user?.initials, user?.fullName ?? user?.name),
-      base.issueDate,
-    ),
+    sequenceYear,
+    reference: buildDocumentReference(base.offerType, draftSequence, sequenceYear, initials),
     otherTaxPercent: base.otherTaxEnabled ? 1 : 0,
     // Older saved copies have no key; give them one so retrying a save stays safe.
     idempotencyKey: base.idempotencyKey ?? draftId("idem"),
@@ -47,7 +52,7 @@ export type BuilderPersistence = RestoreContext & {
   key: string
   /** A new version of an existing offer: its reference comes from the source and is kept. */
   isRevision: boolean
-  /** Only the very first offer lets the user choose the starting sequence number. */
+  /** Only the very first document of this kind lets the user choose the starting sequence number. */
   sequenceEditable: boolean
 }
 

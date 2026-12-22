@@ -39,6 +39,30 @@ describe("prepareBuilderDraft", () => {
     expect(draft.sequence).toBe(7)
     expect(draft.reference).toBe(`Int/0007-${year}/YL/AB`)
   })
+
+  it("keeps the fixed sequence year of a revision even with a next-year issue date", () => {
+    const base = createEmptyDraft({
+      reference: "Loc/0042-2026/YL/AB",
+      issueDate: "2027-01-05",
+    })
+    const draft = prepareBuilderDraft(base, 99, user)
+
+    expect(draft.sequenceYear).toBe(2026)
+    expect(draft.sequence).toBe(42)
+    expect(draft.reference).toBe("Loc/0042-2026/YL/AB")
+  })
+
+  it("keeps the stored sequence year on a legacy reference", () => {
+    const base = createEmptyDraft({
+      reference: "3089/OCT./YL/AA",
+      sequenceYear: 2026,
+      issueDate: "2026-12-20",
+    })
+    const draft = prepareBuilderDraft(base, 3090, user)
+
+    expect(draft.sequenceYear).toBe(2026)
+    expect(draft.reference).toBe("Loc/3089-2026/YL/JD")
+  })
 })
 
 describe("restoreBuilderDraft", () => {

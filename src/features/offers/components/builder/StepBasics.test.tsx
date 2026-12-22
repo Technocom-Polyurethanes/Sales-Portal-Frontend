@@ -7,8 +7,9 @@ import { I18nProvider } from "../../../../i18n/I18nProvider"
 import { createEmptyDraft } from "../../draft"
 import StepBasics from "./StepBasics"
 
+let mockRole: string | undefined = "Sales"
 vi.mock("../../../account/hooks/usePermissions", () => ({
-  usePermissions: () => ({ can: () => true }),
+  usePermissions: () => ({ can: () => true, role: mockRole }),
 }))
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -98,5 +99,74 @@ describe("StepBasics reference", () => {
     expect(
       document.getElementById("offer-customer")?.getAttribute("data-invalid"),
     ).toBe("true")
+  })
+
+  it("shows cross-year error on the date field and an Admin override taking a number", () => {
+    mockRole = "Admin"
+    container = document.createElement("div")
+    document.body.append(container)
+    const onConfirm = vi.fn()
+    act(() => {
+      createRoot(container!).render(
+        <I18nProvider>
+          <StepBasics
+            draft={{ ...createEmptyDraft(), issueDate: "2027-01-05", sequenceYear: 2026 }}
+            customers={[]}
+            dueDate=""
+            onChange={vi.fn()}
+            crossYearConflict={{ year: 2027, suggestedSequence: 7 }}
+            onConfirmCrossYearOverride={onConfirm}
+          />
+        </I18nProvider>,
+      )
+    })
+    const dateError = document.getElementById("offer-date-error")
+    expect(dateError?.textContent).toContain("2027")
+    expect(document.getElementById("offer-date")?.getAttribute("aria-invalid")).toBe("true")
+    expect(document.getElementById("offer-date")?.getAttribute("aria-describedby")).toBe("offer-date-error")
+    const number = document.getElementById("offer-cross-year-sequence") as HTMLInputElement
+    expect(number.value).toBe("7")
+    const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Move draft to 2027"),
+    )
+    expect(btn).not.toBeUndefined()
+    act(() => {
+      btn!.click()
+    })
+    expect(onConfirm).toHaveBeenCalledWith(2027, 7)
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(number, "12")
+      number.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    act(() => {
+      btn!.click()
+    })
+    expect(onConfirm).toHaveBeenLastCalledWith(2027, 12)
+  })
+
+  it("shows cross-year error but no override action for non-admin", () => {
+    mockRole = "Sales"
+    container = document.createElement("div")
+    document.body.append(container)
+    act(() => {
+      createRoot(container!).render(
+        <I18nProvider>
+          <StepBasics
+            draft={{ ...createEmptyDraft(), issueDate: "2027-01-05", sequenceYear: 2026 }}
+            customers={[]}
+            dueDate=""
+            onChange={vi.fn()}
+            crossYearConflict={{ year: 2027, suggestedSequence: 7 }}
+            onConfirmCrossYearOverride={vi.fn()}
+          />
+        </I18nProvider>,
+      )
+    })
+    expect(document.getElementById("offer-date-error")?.textContent).toContain("2027")
+    expect(document.getElementById("offer-cross-year-sequence")).toBeNull()
+    const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Move draft to 2027"),
+    )
+    expect(btn).toBeUndefined()
   })
 })

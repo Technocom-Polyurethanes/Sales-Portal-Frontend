@@ -365,7 +365,11 @@
         "discountPercent": "The discount must be between 0 and 100.",
         "batchDate": "Delivery batch {number}: choose a delivery date.",
         "summaryTitle": "Complete these before continuing:",
-        "deliveryText": "Write the delivery terms, or switch back to the delivery schedule."
+        "deliveryText": "Write the delivery terms, or switch back to the delivery schedule.",
+        "crossYearDate": "The issue date year ({year}) does not match this draft numbering year. A first-version draft keeps its original year.",
+        "crossYearAdminHint": "Admin override: move this draft to {year} and take the next number in that year. The old number is freed.",
+        "crossYearNumber": "Number in {year}",
+        "crossYearOverrideAction": "Move draft to {year} (Admin)"
       },
       "stepsLabel": "Offer steps",
       "stepLocked": "Complete the current step first"

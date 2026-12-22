@@ -1,17 +1,26 @@
-export type OfferType = "Loc" | "Int"
+export type OfferReferenceType = "Loc" | "Int"
+export type DocumentReferenceType = OfferReferenceType | "PO-Loc" | "PO-Int"
 
 /** Static company identifier printed in every reference. */
 export const REFERENCE_COMPANY_CODE = "YL"
 
 const REFERENCE_PATTERN =
-  /^(Loc|Int)\/(\d+)(?:-(\d{4}))?\/YL\/([A-Za-z0-9]+)$/i
+  /^(?<type>Loc|Int|PO-Loc|PO-Int)\/(?<sequence>\d+)(?:-(?<year>\d{4}))?\/YL\/(?<initials>[A-Za-z0-9]+)$/i
 
 export type ParsedReference = {
-  offerType: OfferType
+  type: DocumentReferenceType
   sequence: number
   /** 0 on legacy references that have no year segment. */
   year: number
   initials: string
+}
+
+function normalizeType(value: string): DocumentReferenceType {
+  const lower = value.toLowerCase()
+  if (lower === "loc") return "Loc"
+  if (lower === "int") return "Int"
+  if (lower === "po-loc") return "PO-Loc"
+  return "PO-Int"
 }
 
 /**
@@ -34,31 +43,54 @@ export function resolveInitials(initials?: string, fullName?: string): string {
 }
 
 /**
- * Builds an offer reference such as `Loc/0042-2026/YL/JD`: offer type /
- * zero-padded sequence - issue year / `YL` / user initials.
+ * Builds a document reference such as `Loc/0042-2026/YL/JD`.
+ * The year segment is the document's fixed sequence year, not the issue date
+ * and not the version number.
  */
-export function buildOfferReference(
-  offerType: OfferType,
+export function buildDocumentReference(
+  type: DocumentReferenceType,
   sequence: number,
+  sequenceYear: number,
   initials: string,
-  issueDate: string,
 ): string {
-  const year = issueDate.slice(0, 4)
-  return `${offerType}/${String(sequence).padStart(4, "0")}-${year}/${REFERENCE_COMPANY_CODE}/${initials.trim().toUpperCase()}`
+  return `${type}/${String(sequence).padStart(4, "0")}-${sequenceYear}/${REFERENCE_COMPANY_CODE}/${initials.trim().toUpperCase()}`
 }
 
-/** Reads the parts of a reference, or `null` for a legacy one. */
-export function parseReference(reference: string): ParsedReference | null {
-  const match = REFERENCE_PATTERN.exec(reference.trim())
-  if (!match) return null
+/**
+ * Builds an offer reference. Kept for compatibility; new code should pass the
+ * fixed sequence year via `buildDocumentReference`.
+ */
+export function buildOfferReference(
+  offerType: OfferReferenceType,
+  sequence: number,
+  initials: string,
+  issueDateOrYear: string | number,
+): string {
+  const year =
+    typeof issueDateOrYear === "number"
+      ? issueDateOrYear
+      : Number.parseInt(issueDateOrYear.slice(0, 4), 10)
+  return buildDocumentReference(offerType, sequence, year, initials)
+}
 
-  const type = match[1]!.toLowerCase() === "loc" ? "Loc" : "Int"
+/** Reads the parts of a reference, or `null` when it cannot be parsed. */
+export function parseDocumentReference(reference: string): ParsedReference | null {
+  const match = REFERENCE_PATTERN.exec(reference.trim())
+  if (!match?.groups) return null
+
   return {
-    offerType: type,
-    sequence: Number.parseInt(match[2]!, 10),
-    year: match[3] ? Number.parseInt(match[3], 10) : 0,
-    initials: match[4]!.toUpperCase(),
+    type: normalizeType(match.groups.type ?? ""),
+    sequence: Number.parseInt(match.groups.sequence ?? "0", 10),
+    year: match.groups.year ? Number.parseInt(match.groups.year, 10) : 0,
+    initials: (match.groups.initials ?? "").toUpperCase(),
   }
+}
+
+/** Reads the parts of an offer reference, or `null` for a legacy one. */
+export function parseReference(reference: string): (ParsedReference & { offerType: OfferReferenceType }) | null {
+  const parsed = parseDocumentReference(reference)
+  if (!parsed || (parsed.type !== "Loc" && parsed.type !== "Int")) return null
+  return { ...parsed, offerType: parsed.type }
 }
 
 /**
@@ -66,14 +98,31 @@ export function parseReference(reference: string): ParsedReference | null {
  * carry it as the first segment.
  */
 export function referenceSequence(reference: string): number | null {
-  const parsed = parseReference(reference)
+  const parsed = parseDocumentReference(reference)
   if (parsed) return parsed.sequence
 
   const first = Number.parseInt(reference.split("/")[0] ?? "", 10)
   return Number.isFinite(first) ? first : null
 }
 
-/** The sequence used for the next issued offer. */
+/** Year segment of a reference, or 0 when the legacy reference has none. */
+export function referenceYear(reference: string): number {
+  const parsed = parseDocumentReference(reference)
+  if (parsed) return parsed.year
+
+  // Legacy 0000/YYYY (or 0000/YYYY/...) still carries the year in its second segment.
+  const segments = reference.trim().split("/").map((part) => part.trim())
+  const first = Number.parseInt(segments[0] ?? "", 10)
+  const second = Number.parseInt(segments[1] ?? "", 10)
+  return Number.isFinite(first) &&
+    Number.isFinite(second) &&
+    second >= 1900 &&
+    second <= 9999
+    ? second
+    : 0
+}
+
+/** The sequence used for the next issued document. */
 export function nextReferenceSequence(sequence: number): number {
   return sequence + 1
 }

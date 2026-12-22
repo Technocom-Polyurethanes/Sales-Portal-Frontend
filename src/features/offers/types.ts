@@ -65,6 +65,8 @@ export type OfferDraft = {
   offerType: OfferType
   /** Sequence number of the reference. Suggested automatically, editable for a new offer. */
   sequence: number
+  /** Fixed year segment of the reference; never derived from the issue date. */
+  sequenceYear: number
   /** Generated from the offer type, the sequence and the user initials; never typed. */
   reference: string
   customerId: string
