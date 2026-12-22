@@ -367,8 +367,10 @@
         "summaryTitle": "Complete these before continuing:",
         "deliveryText": "Write the delivery terms, or switch back to the delivery schedule.",
         "crossYearDate": "The issue date year ({year}) does not match this draft numbering year. A first-version draft keeps its original year.",
-        "crossYearAdminHint": "Admin override: move this draft to {year} and take the next number in that year. The old number is freed.",
-        "crossYearNumber": "Number in {year}",
+        "crossYearOverrideTitle": "Admin year override for {year}",
+        "crossYearAdminHint": "Admin override: move this draft to {year} and take the next free number in that year. The old number is freed.",
+        "crossYearNumber": "Next free number in {year}:",
+        "crossYearNumberLoading": "Checking next free number in {year}...",
         "crossYearOverrideAction": "Move draft to {year} (Admin)"
       },
       "stepsLabel": "Offer steps",

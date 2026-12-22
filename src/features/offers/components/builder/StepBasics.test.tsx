@@ -101,7 +101,7 @@ describe("StepBasics reference", () => {
     ).toBe("true")
   })
 
-  it("shows cross-year error on the date field and an Admin override taking a number", () => {
+  it("shows cross-year error on the date field and an Admin override displaying the server's next free number", () => {
     mockRole = "Admin"
     container = document.createElement("div")
     document.body.append(container)
@@ -124,24 +124,50 @@ describe("StepBasics reference", () => {
     expect(dateError?.textContent).toContain("2027")
     expect(document.getElementById("offer-date")?.getAttribute("aria-invalid")).toBe("true")
     expect(document.getElementById("offer-date")?.getAttribute("aria-describedby")).toBe("offer-date-error")
-    const number = document.getElementById("offer-cross-year-sequence") as HTMLInputElement
-    expect(number.value).toBe("7")
+    expect(document.getElementById("offer-cross-year-sequence")).toBeNull()
+    expect(container!.textContent).toContain("0007")
     const btn = Array.from(document.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("Move draft to 2027"),
     )
     expect(btn).not.toBeUndefined()
+    expect(btn!.disabled).toBe(false)
     act(() => {
       btn!.click()
     })
+    expect(onConfirm).toHaveBeenCalledTimes(1)
     expect(onConfirm).toHaveBeenCalledWith(2027, 7)
+  })
+
+  it("disables the Admin cross-year confirm button while the next free number is loading", () => {
+    mockRole = "Admin"
+    container = document.createElement("div")
+    document.body.append(container)
+    const onConfirm = vi.fn()
     act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(number, "12")
-      number.dispatchEvent(new Event("input", { bubbles: true }))
+      createRoot(container!).render(
+        <I18nProvider>
+          <StepBasics
+            draft={{ ...createEmptyDraft(), issueDate: "2027-01-05", sequenceYear: 2026 }}
+            customers={[]}
+            dueDate=""
+            onChange={vi.fn()}
+            crossYearConflict={{ year: 2027, suggestedSequence: 0 }}
+            onConfirmCrossYearOverride={onConfirm}
+          />
+        </I18nProvider>,
+      )
     })
+    const btn = Array.from(document.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Move draft to 2027"),
+    )
+    expect(btn).not.toBeUndefined()
+    expect(btn!.disabled).toBe(true)
+    expect(btn!.getAttribute("aria-disabled")).toBe("true")
+    expect(container!.textContent).toContain("Checking next free number in 2027")
     act(() => {
       btn!.click()
     })
-    expect(onConfirm).toHaveBeenLastCalledWith(2027, 12)
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 
   it("shows cross-year error but no override action for non-admin", () => {

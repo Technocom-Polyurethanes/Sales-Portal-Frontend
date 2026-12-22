@@ -70,8 +70,8 @@ export type OfferBuilderController = {
   crossYearConflict: { year: number; suggestedSequence: number } | null
   /** Server refused a cross-year save; show the error on the date field. */
   flagCrossYearConflict: (year: number) => void
-  /** Admin override: move the first-version draft to a new year with the chosen number. */
-  confirmCrossYearOverride: (year: number, sequence: number) => void
+  /** Admin override: move the first-version draft to a new year using the server's next free number. */
+  confirmCrossYearOverride: (year: number, sequence?: number) => void
   /** The temporary copy kept in the browser until the offer is saved. */
   saved: {
     /** When the restored copy was written; undefined when the builder started fresh. */
@@ -394,22 +394,32 @@ export function useOfferBuilder({
     [customers, user, isRevision, isExistingFirstVersion, draft.sequenceYear],
   )
 
-  const confirmCrossYearOverride = useCallback((year: number, sequence: number) => {
-    if (isRevision) return
-    const nextSeq = Math.max(1, Math.floor(sequence) || 1)
-    setDraftState((current) => {
-      const initials =
-        parseDocumentReference(current.reference)?.initials ??
-        resolveInitials(user?.initials, user?.fullName ?? user?.name)
-      return {
-        ...current,
-        sequence: nextSeq,
-        sequenceYear: year,
-        reference: buildDocumentReference(current.offerType, nextSeq, year, initials),
-      }
-    })
-    setCrossYearConflict(null)
-  }, [isRevision, user])
+  const confirmCrossYearOverride = useCallback(
+    (year: number, sequence?: number) => {
+      if (isRevision) return
+      const resolved = sequence ?? crossYearConflict?.suggestedSequence ?? 0
+      if (!Number.isFinite(resolved) || resolved <= 0) return
+      const nextSeq = Math.floor(resolved)
+      setDraftState((current) => {
+        const initials =
+          parseDocumentReference(current.reference)?.initials ??
+          resolveInitials(user?.initials, user?.fullName ?? user?.name)
+        return {
+          ...current,
+          sequence: nextSeq,
+          sequenceYear: year,
+          reference: buildDocumentReference(
+            current.offerType,
+            nextSeq,
+            year,
+            initials,
+          ),
+        }
+      })
+      setCrossYearConflict(null)
+    },
+    [isRevision, user, crossYearConflict?.suggestedSequence],
+  )
 
   const addLine = useCallback(
     (product: Product) => {

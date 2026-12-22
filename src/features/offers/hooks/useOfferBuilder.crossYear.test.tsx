@@ -69,7 +69,12 @@ describe("useOfferBuilder cross-year numbering", () => {
     localStorage.clear()
   })
 
-  it("refuses a cross-year date on an existing version-1 draft and lets Admin override with a number", async () => {
+  it("refuses a cross-year date on an existing version-1 draft and lets Admin override with the server sequence", async () => {
+    nextSequence.mockResolvedValueOnce({
+      sequence: 7,
+      reference: "Loc/0007-2027/YL/JD",
+      isFirstDocument: false,
+    })
     const existing = createEmptyDraft({
       reference: "Loc/0042-2026/YL/JD",
       sequence: 42,
@@ -83,17 +88,27 @@ describe("useOfferBuilder cross-year numbering", () => {
     await act(async () => {
       handle.current!.setDraft({ issueDate: "2027-01-05" })
     })
-    expect(handle.current!.crossYearConflict?.year).toBe(2027)
+    expect(handle.current!.crossYearConflict).toEqual({
+      year: 2027,
+      suggestedSequence: 7,
+    })
     expect(handle.current!.draft.reference).toBe("Loc/0042-2026/YL/JD")
     expect(handle.current!.draft.sequenceYear).toBe(2026)
 
+    // Guard against confirming before a valid sequence is loaded.
     await act(async () => {
-      handle.current!.confirmCrossYearOverride(2027, 9)
+      handle.current!.confirmCrossYearOverride(2027, 0)
+    })
+    expect(handle.current!.crossYearConflict?.year).toBe(2027)
+    expect(handle.current!.draft.sequenceYear).toBe(2026)
+
+    await act(async () => {
+      handle.current!.confirmCrossYearOverride(2027)
     })
     expect(handle.current!.crossYearConflict).toBeNull()
     expect(handle.current!.draft.sequenceYear).toBe(2027)
-    expect(handle.current!.draft.sequence).toBe(9)
-    expect(handle.current!.draft.reference).toBe("Loc/0009-2027/YL/JD")
+    expect(handle.current!.draft.sequence).toBe(7)
+    expect(handle.current!.draft.reference).toBe("Loc/0007-2027/YL/JD")
   })
 
   it("previews 0001 for a fresh draft dated in January 2027", async () => {

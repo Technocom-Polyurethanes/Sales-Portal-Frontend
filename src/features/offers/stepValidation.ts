@@ -31,6 +31,8 @@ export type StepValidationContext = {
   /** Payment terms and package types are only required when the catalog has some. */
   hasPaymentTerms: boolean
   hasPackageTypes: boolean
+  /** Active cross-year v1 conflict year that blocks advancing or saving until resolved. */
+  crossYearConflictYear?: number | null
 }
 
 export const SUMMARY_FIELD = "summary"
@@ -54,6 +56,13 @@ function basics(draft: OfferDraft, ctx: StepValidationContext): StepIssue[] {
     issues.push({
       field: "offer-date",
       message: "offers.builder.validation.issueDate",
+    })
+  } else if (ctx.crossYearConflictYear) {
+    issues.push({
+      field: "offer-date",
+      message: "offers.builder.validation.crossYearDate",
+      params: { year: ctx.crossYearConflictYear },
+      blocksDraft: true,
     })
   }
   if (!draft.currency) {

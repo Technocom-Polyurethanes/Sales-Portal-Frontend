@@ -141,6 +141,21 @@ describe("step validation", () => {
     expect(furthestOpenStep(validateAllSteps(filled({ lines: [] }), ctx))).toBe(1)
     expect(furthestOpenStep(validateAllSteps(filled(), ctx))).toBe(4)
   })
+
+  it("blocks draft saving and step advance while a cross-year conflict is active", () => {
+    const issues = validateStep(0, filled(), { ...ctx, crossYearConflictYear: 2027 })
+    expect(issues).toEqual([
+      {
+        field: "offer-date",
+        message: "offers.builder.validation.crossYearDate",
+        params: { year: 2027 },
+        blocksDraft: true,
+      },
+    ])
+    expect(
+      furthestOpenStep(validateAllSteps(filled(), { ...ctx, crossYearConflictYear: 2027 })),
+    ).toBe(0)
+  })
 })
 
 describe("delivery step validation", () => {

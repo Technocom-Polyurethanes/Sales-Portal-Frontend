@@ -178,9 +178,29 @@ export default function BuilderWorkspace({
       sequenceRequired: catalog.isFirstDocument && !parentOfferId,
       hasPaymentTerms: catalog.paymentTerms.length > 0,
       hasPackageTypes: catalog.packageTypes.length > 0,
+      crossYearConflictYear: controller.crossYearConflict?.year ?? null,
     }),
-    [catalog.isFirstDocument, catalog.paymentTerms, catalog.packageTypes, parentOfferId],
+    [
+      catalog.isFirstDocument,
+      catalog.paymentTerms,
+      catalog.packageTypes,
+      parentOfferId,
+      controller.crossYearConflict?.year,
+    ],
   )
+  const crossYearBannerRef = useRef(false)
+  useEffect(() => {
+    if (!controller.crossYearConflict && crossYearBannerRef.current) {
+      crossYearBannerRef.current = false
+      setError(undefined)
+    }
+  }, [controller.crossYearConflict])
+
+  const handleConfirmCrossYearOverride = (targetYear: number, sequence: number) => {
+    crossYearBannerRef.current = false
+    setError(undefined)
+    controller.confirmCrossYearOverride(targetYear, sequence)
+  }
   const issuesByStep = useMemo(
     () => validateAllSteps(draft, validationContext),
     [draft, validationContext],
@@ -292,6 +312,7 @@ export default function BuilderWorkspace({
         if (Number.isFinite(nextYear) && nextYear !== draft.sequenceYear) {
           controller.setStep(0)
           controller.flagCrossYearConflict(nextYear)
+          crossYearBannerRef.current = true
           setError(t("offers.builder.validation.crossYearDate", { year: nextYear }))
           setSaving(null)
           return
@@ -386,7 +407,7 @@ export default function BuilderWorkspace({
               nextSequence={catalog.sequence}
               showSequence={catalog.isFirstDocument && !parentOfferId}
               crossYearConflict={controller.crossYearConflict}
-              onConfirmCrossYearOverride={controller.confirmCrossYearOverride}
+              onConfirmCrossYearOverride={handleConfirmCrossYearOverride}
             />
           )}
 
