@@ -231,7 +231,9 @@ export function useOfferBuilder({
       setDraftState((current) => {
         // A revision must never consume a number or change its reference.
         if (isRevision) return current
-        const nextSeq = res.sequence
+        // On a fresh install the user's chosen starting number survives the refresh.
+        const nextSeq =
+          persistence?.sequenceEditable && current.sequence > 0 ? current.sequence : res.sequence
         const initials =
           parseDocumentReference(current.reference)?.initials ??
           resolveInitials(user?.initials, user?.fullName ?? user?.name)
@@ -243,11 +245,13 @@ export function useOfferBuilder({
         }
       })
     },
-    [isRevision, user],
+    [isRevision, persistence?.sequenceEditable, user],
   )
 
   // Refresh the suggested sequence when the offer type or the sequence year changes.
-  const lastPreviewKey = useRef(`${draft.offerType}:${draft.sequenceYear}`)
+  // The catalog's suggestion is for a local offer in the current year, so a restored draft
+  // of another type or year is refreshed on mount.
+  const lastPreviewKey = useRef(`Loc:${new Date().getFullYear()}`)
   useEffect(() => {
     const key = `${draft.offerType}:${draft.sequenceYear}`
     if (key === lastPreviewKey.current) return

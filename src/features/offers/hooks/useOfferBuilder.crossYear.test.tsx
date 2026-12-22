@@ -22,10 +22,12 @@ const user = { id: "u1", initials: "JD", fullName: "John Doe" }
 function Harness({
   initialDraft,
   isRevision = false,
+  sequenceEditable = false,
   handle,
 }: {
   initialDraft: OfferDraft
   isRevision?: boolean
+  sequenceEditable?: boolean
   handle: { current?: OfferBuilderController }
 }) {
   handle.current = useOfferBuilder({
@@ -37,7 +39,7 @@ function Harness({
     persistence: {
       key: "test-slot",
       isRevision,
-      sequenceEditable: false,
+      sequenceEditable,
       customers: [],
       banks: [],
       paymentTerms: [],
@@ -112,6 +114,37 @@ describe("useOfferBuilder cross-year numbering", () => {
     expect(handle.current!.draft.sequence).toBe(1)
     expect(handle.current!.draft.reference).toBe("Loc/0001-2027/YL/JD")
     expect(handle.current!.crossYearConflict).toBeNull()
+  })
+
+  it("refreshes the preview on mount for a draft dated in another year", async () => {
+    const year = new Date().getFullYear() + 1
+    await act(async () => {
+      root.render(
+        <Harness
+          initialDraft={createEmptyDraft({ issueDate: `${year}-01-05` })}
+          handle={handle}
+        />,
+      )
+    })
+
+    expect(nextSequence).toHaveBeenCalledWith("Loc", `${year}-01-05`)
+    expect(handle.current!.draft.reference).toBe(`Loc/0001-${year}/YL/JD`)
+  })
+
+  it("keeps the chosen starting number when the year changes on a fresh install", async () => {
+    await act(async () => {
+      root.render(
+        <Harness initialDraft={createEmptyDraft()} sequenceEditable handle={handle} />,
+      )
+    })
+
+    await act(async () => {
+      handle.current!.setDraft({ sequence: 3821 })
+    })
+    await act(async () => {
+      handle.current!.setDraft({ issueDate: `${new Date().getFullYear() + 1}-01-05` })
+    })
+    expect(handle.current!.draft.sequence).toBe(3821)
   })
 
   it("keeps the reference unchanged on a revision dated in a later year", async () => {
