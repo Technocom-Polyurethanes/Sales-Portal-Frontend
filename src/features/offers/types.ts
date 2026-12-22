@@ -144,6 +144,8 @@ export type OfferSnapshotItem = {
 export type Offer = {
   id: string
   reference: string
+  /** Fixed numbering year of the offer; 0 or omitted on legacy rows. */
+  sequenceYear?: number
   customerId: string
   customerName: string
   /** Local or International offer type. */
@@ -204,6 +206,8 @@ export type OfferListItem = {
   id: string
   reference: string
   serialNumber: number
+  /** Fixed numbering year of the offer; 0 or omitted on legacy rows. */
+  sequenceYear?: number
   version: number
   /** Shared by every version of the offer. */
   rootOfferId?: string

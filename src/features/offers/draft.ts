@@ -284,12 +284,19 @@ export function offerToDraft(
   })
 
   const parsedYear = referenceYear(offer.reference)
+  const storedYear =
+    typeof offer.sequenceYear === "number" && offer.sequenceYear > 0
+      ? offer.sequenceYear
+      : 0
   const issueYear = Number.parseInt((offer.issueDate ?? "").slice(0, 4), 10)
   return {
     reference: offer.reference,
     sequence: referenceSequence(offer.reference) ?? 0,
-    // The reference year is fixed at creation; fall back to the issue date for legacy rows.
-    sequenceYear: parsedYear || (Number.isFinite(issueYear) ? issueYear : new Date().getFullYear()),
+    // The reference year is fixed at creation; fall back to stored sequenceYear, then issue date.
+    sequenceYear:
+      parsedYear ||
+      storedYear ||
+      (Number.isFinite(issueYear) ? issueYear : new Date().getFullYear()),
     customerId: offer.customerId,
     // A new version starts with the customer's contact person when the source
     // offer left the attention line blank. Fall back to the other language's
