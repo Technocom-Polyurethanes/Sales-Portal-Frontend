@@ -133,7 +133,12 @@ export default function OfferDetailsPage() {
   const documentData = useMemo(() => {
     if (!data || !viewOffer) return undefined
 
-    return buildDocumentData(offerToDocumentSource(viewOffer.offer), {
+    return buildDocumentData(
+      offerToDocumentSource(viewOffer.offer, {
+        products: data.products,
+        packageTypes: data.packageTypes,
+      }),
+      {
       customer: data.customer,
 
       company: data.company,

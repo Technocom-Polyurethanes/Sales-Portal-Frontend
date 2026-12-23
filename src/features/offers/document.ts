@@ -16,6 +16,7 @@ import {
   type PackagingLine,
 } from "../../lib/calculations/packaging"
 import type { Customer } from "../customers/types"
+import type { Product } from "../products/types"
 import type { DocumentLanguage } from "../../pdf/PdfLanguageProvider"
 import type {
   OfferDocumentBatch,
@@ -89,16 +90,20 @@ export function buildDocumentData(source: DocumentSource,
 ): OfferDocumentData {
   const arabic = options.language === "ar"
   const dateLocale = arabic ? "ar-EG" : "en-US"
-  const names = new Map(
-    (options.packageTypes ?? []).map((type) => [type.id, type.nameAr]),
+  const packageTypesById = new Map(
+    (options.packageTypes ?? []).map((type) => [type.id, type]),
   )
+  const resolvePackageTypeName = (typeId: string, baseName: string) => {
+    const liveType = packageTypesById.get(typeId)
+    return arabic
+      ? (liveType?.nameAr || liveType?.name || baseName)
+      : (liveType?.name || baseName)
+  }
 
   const lines: OfferDocumentLine[] = (source.lines ?? []).map((line) => {
     const packaging: PackagingLine[] = (line.packaging ?? []).map((row) => ({
       ...row,
-      packageTypeName: arabic
-        ? (names.get(row.packageTypeId) ?? row.packageTypeName)
-        : row.packageTypeName,
+      packageTypeName: resolvePackageTypeName(row.packageTypeId, row.packageTypeName),
     }))
 
     const uom = normalizeUom(line.uom)
@@ -139,7 +144,7 @@ export function buildDocumentData(source: DocumentSource,
         if (!row) return null
         const baseName = row.packageTypeName ?? allocation.packageTypeName ?? ""
         const typeId = row.packageTypeId ?? allocation.packageTypeId ?? ""
-        const packageTypeName = arabic ? (names.get(typeId) ?? baseName) : baseName
+        const packageTypeName = resolvePackageTypeName(typeId, baseName)
         const weightPerPkg = row.weightPerPackageKg ?? allocation.weightPerPackageKg ?? 0
         return {
           label: translateCategory(
@@ -213,7 +218,7 @@ export function buildDocumentData(source: DocumentSource,
     validityDays: normalizeValidityDays(source.validityDays),
     expiryDate: expiryDateFrom(source.issueDate, source.validityDays ?? 0),
     currency: source.currency,
-    taxId: source.taxId ?? "",
+    taxId: (source.taxId || options.customer?.taxId) ?? "",
     lines,
     subtotal: source.subtotal,
     orderDiscountPercent: source.orderDiscountPercent ?? 0,
@@ -246,7 +251,17 @@ export function buildDocumentData(source: DocumentSource,
 // Inside src/features/offers/document.ts
 
 /** The document source of an offer that is already stored. */
-export function offerToDocumentSource(offer: Offer): DocumentSource {
+export function offerToDocumentSource(
+  offer: Offer,
+  lookup: { products?: Product[]; packageTypes?: PackageType[] } = {},
+): DocumentSource {
+  const productsById = new Map(
+    (lookup.products ?? []).map((product) => [product.id, product]),
+  )
+  const packageTypesById = new Map(
+    (lookup.packageTypes ?? []).map((packageType) => [packageType.id, packageType]),
+  )
+
   return {
     reference: offer.reference,
     issueDate: offer.issueDate,
@@ -256,6 +271,9 @@ export function offerToDocumentSource(offer: Offer): DocumentSource {
     customerId: offer.customerId,
     taxId: offer.taxId ?? "",
     lines: (offer.lines ?? []).map((line: any) => {
+      const productId = (line.materialId ?? line.productId ?? "") as string
+      const product = productId ? productsById.get(productId) : undefined
+
       // Find matching item from the document preview payload if present
       const doc = (offer as any).document || (offer as any).documentDto
       const docItem = (doc?.items ?? []).find(
@@ -280,14 +298,17 @@ export function offerToDocumentSource(offer: Offer): DocumentSource {
       const lineAmount = docItem?.amount ?? line.amount ?? (quantity * rate)
 
       return {
-        productId: (line.materialId ?? line.productId ?? "") as string,
-        materialName: docItem?.materialName ?? line.materialName ?? "Material",
-        materialCode: docItem?.materialCode ?? line.materialCode ?? "",
-        category: docItem?.category ?? line.category ?? "",
+        productId,
+        materialName: product?.name || line.materialName || docItem?.materialName || "Material",
+        materialCode: product?.code || line.materialCode || docItem?.materialCode || "",
+        category: product?.category || line.category || docItem?.category || "",
         packaging: (line.packaging ?? []).map((pkg: any) => ({
           id: pkg.id ?? "",
           packageTypeId: pkg.packageTypeId ?? "",
-          packageTypeName: pkg.packageTypeName ?? "Drum",
+          packageTypeName:
+            packageTypesById.get(pkg.packageTypeId ?? "")?.name ||
+            pkg.packageTypeName ||
+            "Drum",
           weightPerPackageKg: pkg.weightPerPackageKg ?? 0,
           packages: pkg.packages ?? 0,
         })),

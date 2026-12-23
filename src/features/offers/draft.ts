@@ -250,26 +250,33 @@ export function offerToDraft(
   const snapshot = offer.document?.items ?? []
   const customer = lookup.customers?.find((item) => item.id === offer.customerId)
 
+  const productsById = new Map(
+    (lookup.products ?? []).map((entry) => [entry.id, entry]),
+  )
+  const packageTypesById = new Map(
+    (lookup.packageTypes ?? []).map((entry) => [entry.id, entry]),
+  )
+
   const lines = (offer.lines ?? []).map((line) => {
     const productId = line.productId ?? line.materialId
     const item =
       snapshot.find((entry) => entry.offerLineId === line.id) ??
       snapshot.find((entry) => entry.materialId === productId)
-    const product = lookup.products?.find((entry) => entry.id === productId)
+    const product = productId ? productsById.get(productId) : undefined
 
     return {
       id: draftId("line"),
       productId,
-      materialName: line.materialName ?? product?.name ?? item?.materialName ?? "",
-      materialCode: line.materialCode ?? product?.code ?? item?.materialCode ?? "",
-      category: line.category ?? product?.category ?? item?.category ?? "",
+      materialName: product?.name || line.materialName || item?.materialName || "",
+      materialCode: product?.code || line.materialCode || item?.materialCode || "",
+      category: product?.category || line.category || item?.category || "",
       uom: normalizeUom(line.uom ?? item?.uom),
       ratePerKg: line.ratePerKg ?? 0,
       discountPercent: line.discountPercent ?? 0,
       packaging: (line.packaging ?? []).map((row) => {
         const id = draftId("pack")
         rowIds.set(row.id, id)
-        const type = lookup.packageTypes?.find((entry) => entry.id === row.packageTypeId)
+        const type = packageTypesById.get(row.packageTypeId)
         const stored = item?.packaging?.find(
           (entry) => entry.packageTypeId === row.packageTypeId,
         )
@@ -277,7 +284,7 @@ export function offerToDraft(
           ...row,
           id,
           packageTypeName:
-            row.packageTypeName ?? type?.name ?? stored?.packageTypeName ?? "",
+            type?.name || row.packageTypeName || stored?.packageTypeName || "",
         }
       }),
     }
