@@ -98,7 +98,8 @@ export default function OffersListPage() {
 
     pageSize: OFFERS_PAGE_SIZE,
 
-    sortBy: "createdAt",
+    // Sequence desc: newest/highest offer number first (e.g. 0402-2026 before 0401-2026).
+    sortBy: "serialNumber",
 
     sortDir: "desc",
   })

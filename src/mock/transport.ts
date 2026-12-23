@@ -4,7 +4,12 @@ import { ApiError } from "../lib/api/types"
 
 import { roleCan, type Permission } from "../features/account/permissions"
 
-import { referenceSequence } from "../lib/calculations/reference"
+import {
+  buildDocumentReference,
+  referenceSequence,
+  referenceYear,
+  resolveInitials,
+} from "../lib/calculations/reference"
 
 import {
   totalPackages,
@@ -581,8 +586,29 @@ const routes: Route[] = [
 
       if (sortBy) {
         matches.sort((a, b) => {
-          const aVal = (a as any)[sortBy]
-          const bVal = (b as any)[sortBy]
+          if (sortBy === "serialNumber" || sortBy === "sequence") {
+            const yearOfOffer = (offer: Offer) =>
+              referenceYear(offer.reference) ||
+              offer.sequenceYear ||
+              Number.parseInt((offer.issueDate ?? "").slice(0, 4), 10) ||
+              0
+            const cmpYear = yearOfOffer(a) - yearOfOffer(b)
+            if (cmpYear !== 0) return sortDir === "asc" ? cmpYear : -cmpYear
+            const cmpSeq =
+              (referenceSequence(a.reference) ?? 0) -
+              (referenceSequence(b.reference) ?? 0)
+            if (cmpSeq !== 0) return sortDir === "asc" ? cmpSeq : -cmpSeq
+            const cmpVer = a.version - b.version
+            return sortDir === "asc" ? cmpVer : -cmpVer
+          }
+          const readField = (offer: Offer): string | number | undefined => {
+            const value: unknown = Reflect.get(offer, sortBy)
+            return typeof value === "string" || typeof value === "number"
+              ? value
+              : undefined
+          }
+          const aVal = readField(a)
+          const bVal = readField(b)
           if (aVal === undefined && bVal === undefined) return 0
           if (aVal === undefined) return sortDir === "asc" ? 1 : -1
           if (bVal === undefined) return sortDir === "asc" ? -1 : 1
@@ -616,11 +642,31 @@ const routes: Route[] = [
 
     segments: ["offers", "next-sequence"],
 
-    handle: () => ({
-      suggestedSequence: nextOfferSequence(),
-
-      isFirstOffer: isFirstOffer(),
-    }),
+    handle: ({ query }) => {
+      const offerType =
+        String(query.offerType ?? "Loc").toLowerCase() === "int" ? "Int" : "Loc"
+      const issueDate = String(query.issueDate ?? "")
+      const parsedYear = Number.parseInt(issueDate.slice(0, 4), 10)
+      const year =
+        Number.isFinite(parsedYear) && parsedYear >= 1900
+          ? parsedYear
+          : new Date().getFullYear()
+      const suggestedSequence = nextOfferSequence(year)
+      const account = sessionAccount()
+      const initials = resolveInitials(account.initials, account.fullName)
+      const first = isFirstOffer()
+      return {
+        suggestedSequence,
+        suggestedReference: buildDocumentReference(
+          offerType,
+          suggestedSequence,
+          year,
+          initials,
+        ),
+        isFirstOffer: first,
+        isFirstDocument: first,
+      }
+    },
   },
 
   {

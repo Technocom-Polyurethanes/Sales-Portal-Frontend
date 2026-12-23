@@ -142,4 +142,25 @@ describe("offerToDraft for a new version", () => {
     expect(draft.attention).toBe("Mostafa Fouad")
     expect(draft.attentionAr).toBe("مصطفى فؤاد")
   })
+
+  it("keeps offer.sequenceYear when the reference has no -YYYY segment and issueDate is in a later year", () => {
+    const source = {
+      ...apiOffer(),
+      reference: "3089/OCT./YL/AA",
+      sequenceYear: 2026,
+      issueDate: "2027-01-05",
+    }
+
+    const draft = offerToDraft(source)
+
+    expect(draft.sequenceYear).toBe(2026)
+
+    const withoutStoredYear = {
+      ...apiOffer(),
+      reference: "Loc/0377/YL/AA",
+      sequenceYear: 0,
+      issueDate: "2027-01-05",
+    }
+    expect(offerToDraft(withoutStoredYear).sequenceYear).toBe(2027)
+  })
 })

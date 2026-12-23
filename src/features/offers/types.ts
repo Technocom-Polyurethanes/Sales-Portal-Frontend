@@ -65,6 +65,8 @@ export type OfferDraft = {
   offerType: OfferType
   /** Sequence number of the reference. Suggested automatically, editable for a new offer. */
   sequence: number
+  /** Fixed year segment of the reference; never derived from the issue date. */
+  sequenceYear: number
   /** Generated from the offer type, the sequence and the user initials; never typed. */
   reference: string
   customerId: string
@@ -142,6 +144,8 @@ export type OfferSnapshotItem = {
 export type Offer = {
   id: string
   reference: string
+  /** Fixed numbering year of the offer; 0 or omitted on legacy rows. */
+  sequenceYear?: number
   customerId: string
   customerName: string
   /** Local or International offer type. */
@@ -202,6 +206,8 @@ export type OfferListItem = {
   id: string
   reference: string
   serialNumber: number
+  /** Fixed numbering year of the offer; 0 or omitted on legacy rows. */
+  sequenceYear?: number
   version: number
   /** Shared by every version of the offer. */
   rootOfferId?: string

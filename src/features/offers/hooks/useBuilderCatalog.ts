@@ -1,6 +1,7 @@
 import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 import { api } from "../../../lib/api/client"
 import { cached } from "../../../lib/cache/queryCache"
+import { todayIso } from "../../../lib/calculations/date"
 import { customersApi } from "../../customers/api"
 import type { Customer } from "../../customers/types"
 import { productsApi } from "../../products/api"
@@ -22,8 +23,10 @@ export type BuilderCatalog = {
   company: CompanySettings
   banks: BankAccount[]
   sequence: number
-  /** No offer exists yet: the only time the user may choose the starting number. */
-  isFirstOffer: boolean
+  /** Suggested reference for the initial preview (year = issue date year). */
+  suggestedReference?: string
+  /** No document of this kind exists yet: the only time the user may choose the starting number. */
+  isFirstDocument: boolean
   workspaceSettings?: Record<string, unknown>
 }
 
@@ -35,12 +38,14 @@ export function useBuilderCatalog() {
       const bootstrap: any = await cached("catalog:bootstrap", ["catalog"], () =>
         api.get<any>("/catalog/bootstrap").catch(() => api.get<any>("/settings/bootstrap")),
       )
+      const today = todayIso()
       const [customers, products, sequence] = await Promise.all([
         customersApi.list().catch(() => []),
         productsApi.list().catch(() => []),
-        offersApi.nextSequence().catch(() => ({ sequence: 1, isFirstOffer: false })),
+        offersApi.nextSequence("Loc", today).catch(() => ({ sequence: 1, reference: "", isFirstDocument: false })),
       ])
 
+      const isFirstDocument = sequence.isFirstDocument === true
       return {
         customers: Array.isArray(customers) ? customers : [],
         products: Array.isArray(products) ? products : [],
@@ -53,17 +58,20 @@ export function useBuilderCatalog() {
         company: bootstrap.companySettings ?? bootstrap.company ?? {},
         banks: bootstrap.bankAccounts ?? bootstrap.banks ?? [],
         sequence: sequence.sequence,
-        isFirstOffer: sequence.isFirstOffer,
+        suggestedReference: sequence.reference,
+        isFirstDocument,
         workspaceSettings: bootstrap.workspaceSettings ?? bootstrap,
       }
     } catch {
+      const today = todayIso()
       const [customers, products, settings, sequence] = await Promise.all([
         customersApi.list().catch(() => []),
         productsApi.list().catch(() => []),
         settingsApi.load().catch(() => ({} as any)),
-        offersApi.nextSequence().catch(() => ({ sequence: 1, isFirstOffer: false })),
+        offersApi.nextSequence("Loc", today).catch(() => ({ sequence: 1, reference: "", isFirstDocument: false })),
       ])
 
+      const isFirstDocument = sequence.isFirstDocument === true
       return {
         customers: Array.isArray(customers) ? customers : [],
         products: Array.isArray(products) ? products : [],
@@ -72,7 +80,8 @@ export function useBuilderCatalog() {
         company: settings?.company ?? {},
         banks: settings?.banks ?? [],
         sequence: sequence.sequence,
-        isFirstOffer: sequence.isFirstOffer,
+        suggestedReference: sequence.reference,
+        isFirstDocument,
       }
 
     }
@@ -82,4 +91,3 @@ export function useBuilderCatalog() {
     live: ["customers", "materials", "catalog", "banks"],
   })
 }
-

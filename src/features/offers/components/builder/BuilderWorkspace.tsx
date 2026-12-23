@@ -75,7 +75,7 @@ export default function BuilderWorkspace({
     () => ({
       key: builderDraftKey(user?.id, parentOfferId),
       isRevision: Boolean(parentOfferId),
-      sequenceEditable: catalog.isFirstOffer && !parentOfferId,
+      sequenceEditable: catalog.isFirstDocument && !parentOfferId,
       customers: catalog.customers,
       banks: catalog.banks,
       paymentTerms: catalog.paymentTerms,
@@ -175,12 +175,32 @@ export default function BuilderWorkspace({
   // What each step still needs. The stepper and the Next button are gated on it.
   const validationContext = useMemo<StepValidationContext>(
     () => ({
-      sequenceRequired: catalog.isFirstOffer && !parentOfferId,
+      sequenceRequired: catalog.isFirstDocument && !parentOfferId,
       hasPaymentTerms: catalog.paymentTerms.length > 0,
       hasPackageTypes: catalog.packageTypes.length > 0,
+      crossYearConflictYear: controller.crossYearConflict?.year ?? null,
     }),
-    [catalog.isFirstOffer, catalog.paymentTerms, catalog.packageTypes, parentOfferId],
+    [
+      catalog.isFirstDocument,
+      catalog.paymentTerms,
+      catalog.packageTypes,
+      parentOfferId,
+      controller.crossYearConflict?.year,
+    ],
   )
+  const crossYearBannerRef = useRef(false)
+  useEffect(() => {
+    if (!controller.crossYearConflict && crossYearBannerRef.current) {
+      crossYearBannerRef.current = false
+      setError(undefined)
+    }
+  }, [controller.crossYearConflict])
+
+  const handleConfirmCrossYearOverride = (targetYear: number, sequence: number) => {
+    crossYearBannerRef.current = false
+    setError(undefined)
+    controller.confirmCrossYearOverride(targetYear, sequence)
+  }
   const issuesByStep = useMemo(
     () => validateAllSteps(draft, validationContext),
     [draft, validationContext],
@@ -286,6 +306,18 @@ export default function BuilderWorkspace({
       )
     } catch (e) {
       // The draft stays in storage and keeps its Idempotency-Key, so saving again is safe.
+      // A cross-year server refusal is shown on the date field (Admin may override).
+      if (e instanceof ApiError && e.status === 400 && /year|cross/i.test(e.message ?? "")) {
+        const nextYear = Number.parseInt((draft.issueDate ?? "").slice(0, 4), 10)
+        if (Number.isFinite(nextYear) && nextYear !== draft.sequenceYear) {
+          controller.setStep(0)
+          controller.flagCrossYearConflict(nextYear)
+          crossYearBannerRef.current = true
+          setError(t("offers.builder.validation.crossYearDate", { year: nextYear }))
+          setSaving(null)
+          return
+        }
+      }
       setError(
         isUnconfirmedSave(e)
           ? t("offers.builder.saveUnconfirmed")
@@ -373,7 +405,9 @@ export default function BuilderWorkspace({
               onChange={controller.setDraft}
               errors={fieldErrors}
               nextSequence={catalog.sequence}
-              showSequence={catalog.isFirstOffer && !parentOfferId}
+              showSequence={catalog.isFirstDocument && !parentOfferId}
+              crossYearConflict={controller.crossYearConflict}
+              onConfirmCrossYearOverride={handleConfirmCrossYearOverride}
             />
           )}
 

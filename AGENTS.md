@@ -1,5 +1,7 @@
 # Agent rules (read first, every session)
 
+Source of truth for the purchase-order and review-workflow update: `backend/Sales Portal/docs/plans/purchase-orders-and-review-workflow.md` (read sections 1, 2, 9.1 and the log before starting a task).
+
 ## Skills
 
 Refere to .claude/* to get all of the skills required for the task

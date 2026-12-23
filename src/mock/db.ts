@@ -1,4 +1,4 @@
-import { referenceSequence } from "../lib/calculations/reference"
+import { referenceSequence, referenceYear } from "../lib/calculations/reference"
 import type { Customer } from "../features/customers/types"
 import type { Offer, OfferStatus } from "../features/offers/types"
 import type { Product } from "../features/products/types"
@@ -74,9 +74,22 @@ export function isFirstOffer(): boolean {
   return db.offers.length === 0
 }
 
-/** The sequence the next issued offer will use. */
-export function nextOfferSequence(): number {
-  const sequences = db.offers.map((offer) => referenceSequence(offer.reference) ?? 0)
+function offerSequenceYear(offer: Offer): number {
+  return (
+    referenceYear(offer.reference) ||
+    offer.sequenceYear ||
+    Number.parseInt((offer.issueDate ?? "").slice(0, 4), 10) ||
+    0
+  )
+}
+
+/** The sequence the next issued offer will use in the given year. */
+export function nextOfferSequence(year: number = new Date().getFullYear()): number {
+  const targetYear =
+    Number.isFinite(year) && year > 0 ? year : new Date().getFullYear()
+  const sequences = db.offers
+    .filter((offer) => offerSequenceYear(offer) === targetYear)
+    .map((offer) => referenceSequence(offer.reference) ?? 0)
 
   return sequences.length > 0 ? Math.max(...sequences) + 1 : 1
 }

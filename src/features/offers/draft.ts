@@ -10,7 +10,7 @@ import { DEFAULT_VALIDITY_DAYS, normalizeValidityDays } from "../../lib/calculat
 import type { Product } from "../products/types"
 import type { Customer } from "../customers/types"
 import type { BankAccount, PackageType } from "../settings/types"
-import { referenceSequence } from "../../lib/calculations/reference"
+import { referenceSequence, referenceYear } from "../../lib/calculations/reference"
 import { defaultBankIds } from "./bankSelection"
 import { calculateDraft, type DraftCalculations } from "./calculations"
 import type { DeliveryBatch, Offer, OfferDraft, OfferDraftLine, OfferType } from "./types"
@@ -61,6 +61,9 @@ export function createEmptyDraft(
   overrides: Partial<OfferDraft> = {},
   banks: BankAccount[] = [],
 ): OfferDraft {
+  const issueDate = (overrides.issueDate as string | undefined) ?? todayIso()
+  const issueYear = Number.parseInt(issueDate.slice(0, 4), 10) || new Date().getFullYear()
+  const sequenceYear = (overrides.sequenceYear as number | undefined) ?? issueYear
   return {
     offerType: "Loc",
     sequence: 0,
@@ -69,7 +72,7 @@ export function createEmptyDraft(
     attention: "",
     attentionAr: "",
     taxId: "",
-    issueDate: todayIso(),
+    issueDate,
     currency: "EGP",
     paymentTermId: "bank-transfer-purchase-order",
     validityDays: DEFAULT_VALIDITY_DAYS,
@@ -88,6 +91,7 @@ export function createEmptyDraft(
     documentLanguage: "en",
     idempotencyKey: draftId("idem"),
     ...overrides,
+    sequenceYear,
   } as OfferDraft
 }
 
@@ -279,8 +283,20 @@ export function offerToDraft(
     }
   })
 
+  const parsedYear = referenceYear(offer.reference)
+  const storedYear =
+    typeof offer.sequenceYear === "number" && offer.sequenceYear > 0
+      ? offer.sequenceYear
+      : 0
+  const issueYear = Number.parseInt((offer.issueDate ?? "").slice(0, 4), 10)
   return {
     reference: offer.reference,
+    sequence: referenceSequence(offer.reference) ?? 0,
+    // The reference year is fixed at creation; fall back to stored sequenceYear, then issue date.
+    sequenceYear:
+      parsedYear ||
+      storedYear ||
+      (Number.isFinite(issueYear) ? issueYear : new Date().getFullYear()),
     customerId: offer.customerId,
     // A new version starts with the customer's contact person when the source
     // offer left the attention line blank. Fall back to the other language's
@@ -300,7 +316,6 @@ export function offerToDraft(
     bankAccountIds: offer.bankAccountIds ?? defaultBankIds(banks),
     orderDiscountPercent: offer.orderDiscountPercent ?? 0,
     offerType: (offer.offerType ?? "Loc") as OfferType,
-    sequence: referenceSequence(offer.reference) ?? 0,
     delivery: (offer.delivery ?? []).map((batch) => ({
       ...batch,
       id: draftId("batch"),

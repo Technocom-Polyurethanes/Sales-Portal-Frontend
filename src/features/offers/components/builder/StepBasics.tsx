@@ -1,4 +1,5 @@
 import { useState } from "react"
+import Button from "../../../../components/ui/Button"
 import Field from "../../../../components/ui/Field"
 import Icon from "../../../../components/ui/Icon"
 import Input from "../../../../components/ui/Input"
@@ -13,6 +14,7 @@ import {
 import { formatCurrencyLabel } from "../../../../lib/formatters/currency"
 import { formatIsoDay } from "../../../../lib/formatters/date"
 import { localeForLanguage } from "../../../../lib/formatters/locale"
+import { usePermissions } from "../../../account/hooks/usePermissions"
 import PaymentTermDialog, { type NewPaymentTerm } from "./PaymentTermDialog"
 import type { PaymentTerm } from "../../../settings/types"
 import { findPaymentTerm, nextPaymentTermsText } from "../../paymentTerm"
@@ -35,6 +37,10 @@ export type StepBasicsProps = {
   nextSequence?: number
   /** Only the very first offer shows the sequence input; later offers number themselves. */
   showSequence?: boolean
+  /** Cross-year first-version draft conflict (server refuses / blocked locally). */
+  crossYearConflict?: { year: number; suggestedSequence: number } | null
+  /** Admin confirms moving the first-version draft to the new year with the server's next free number. */
+  onConfirmCrossYearOverride?: (year: number, sequence: number) => void
 }
 
 const CURRENCIES = ["EGP", "USD", "EUR", "SAR", "AED"]
@@ -54,8 +60,12 @@ export default function StepBasics({
   errors = {},
   nextSequence = 1,
   showSequence = false,
+  crossYearConflict,
+  onConfirmCrossYearOverride,
 }: StepBasicsProps) {
   const { t, language } = useTranslation()
+  const { role } = usePermissions()
+  const isAdmin = role === "Admin"
   const locale = localeForLanguage(language)
   const [open, setOpen] = useState(false)
   const [termDialogOpen, setTermDialogOpen] = useState(false)
@@ -256,19 +266,84 @@ export default function StepBasics({
         <div className="grid items-start gap-x-4 gap-y-4 sm:grid-cols-2">
 
           {/* issue date */}
-          <Field
-            label={t("offers.builder.basics.issueDate")}
-            htmlFor="offer-date"
-            error={errors["offer-date"]}
-            required
-          >
-            <Input
-              id="offer-date"
-              type="date"
-              value={draft.issueDate}
-              onChange={(event) => onChange({ issueDate: event.target.value })}
-            />
-          </Field>
+          <div className="space-y-2">
+            <Field
+              label={t("offers.builder.basics.issueDate")}
+              htmlFor="offer-date"
+              error={
+                errors["offer-date"] ??
+                (crossYearConflict
+                  ? t("offers.builder.validation.crossYearDate", { year: crossYearConflict.year })
+                  : undefined)
+              }
+              required
+            >
+              <Input
+                id="offer-date"
+                type="date"
+                value={draft.issueDate}
+                onChange={(event) => onChange({ issueDate: event.target.value })}
+              />
+            </Field>
+            {crossYearConflict && isAdmin && onConfirmCrossYearOverride && (() => {
+              const loadingNext = crossYearConflict.suggestedSequence <= 0
+              const formattedSequence = String(crossYearConflict.suggestedSequence).padStart(4, "0")
+              return (
+                <div
+                  role="region"
+                  aria-label={t("offers.builder.validation.crossYearOverrideTitle", {
+                    year: crossYearConflict.year,
+                  })}
+                  className="mt-2 space-y-2 rounded-md border border-warning/30 bg-accent-soft px-3 py-2.5 text-xs text-ink"
+                >
+                  <p>
+                    {t("offers.builder.validation.crossYearAdminHint", {
+                      year: crossYearConflict.year,
+                    })}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p
+                      aria-live="polite"
+                      role={loadingNext ? "status" : undefined}
+                      className="font-medium text-ink"
+                    >
+                      {loadingNext ? (
+                        t("offers.builder.validation.crossYearNumberLoading", {
+                          year: crossYearConflict.year,
+                        })
+                      ) : (
+                        <>
+                          {t("offers.builder.validation.crossYearNumber", {
+                            year: crossYearConflict.year,
+                          })}{" "}
+                          <span dir="ltr" className="font-mono font-semibold tabular-nums">
+                            {formattedSequence}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      loading={loadingNext}
+                      disabled={loadingNext}
+                      aria-disabled={loadingNext}
+                      onClick={() =>
+                        onConfirmCrossYearOverride(
+                          crossYearConflict.year,
+                          crossYearConflict.suggestedSequence,
+                        )
+                      }
+                    >
+                      {t("offers.builder.validation.crossYearOverrideAction", {
+                        year: crossYearConflict.year,
+                      })}
+                    </Button>
+                  </div>
+                </div>
+              )
+            })()}
+          </div>
 
           {/* currency */}
           <Field
