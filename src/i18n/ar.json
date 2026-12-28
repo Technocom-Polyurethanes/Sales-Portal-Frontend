@@ -1038,7 +1038,14 @@
         "revised": "مراجعة عرض",
         "status_changed": "تغيير حالة العرض",
         "deleted": "حذف عرض",
-        "document_opened": "فتح مستند العرض"
+        "document_opened": "فتح مستند العرض",
+        "submitted_for_review": "إرسال العرض للمراجعة",
+        "review_withdrawn": "سحب طلب المراجعة",
+        "review_approved": "الموافقة على العرض",
+        "review_changes_requested": "طلب تعديلات على العرض",
+        "review_revoked": "إلغاء الموافقة على العرض",
+        "printed": "طباعة العرض",
+        "admin_override": "تجاوز قيد سير العمل من المدير"
       },
       "customer": {
         "created": "إنشاء عميل",
@@ -1118,6 +1125,26 @@
       "offerDeleted": {
         "title": "حذف عرض",
         "description": "حذف {actorName} العرض {entityLabel}."
+      },
+      "offerReviewSubmitted": {
+        "title": "عرض جاهز للمراجعة",
+        "description": "أرسل {actorName} العرض {entityLabel} للمراجعة."
+      },
+      "offerReviewApproved": {
+        "title": "تمت الموافقة على العرض",
+        "description": "وافق {actorName} على العرض {entityLabel}{note}."
+      },
+      "offerReviewChangesRequested": {
+        "title": "مطلوب تعديلات",
+        "description": "طلب {actorName} تعديلات على العرض {entityLabel}{note}."
+      },
+      "offerReviewRevoked": {
+        "title": "تم إلغاء الموافقة",
+        "description": "ألغى {actorName} الموافقة على العرض {entityLabel}{note}."
+      },
+      "offerAdminOverride": {
+        "title": "تجاوز إداري",
+        "description": "تجاوز {actorName} قيد {lock} على {entityLabel}{reason}."
       },
       "customerCreated": {
         "title": "عميل جديد",

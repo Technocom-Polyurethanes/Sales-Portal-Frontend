@@ -1038,7 +1038,14 @@
         "revised": "Revised offer",
         "status_changed": "Changed offer status",
         "deleted": "Deleted offer",
-        "document_opened": "Opened offer document"
+        "document_opened": "Opened offer document",
+        "submitted_for_review": "Submitted offer for review",
+        "review_withdrawn": "Withdrew offer review",
+        "review_approved": "Approved offer",
+        "review_changes_requested": "Requested changes on offer",
+        "review_revoked": "Revoked offer approval",
+        "printed": "Printed offer",
+        "admin_override": "Admin workflow override"
       },
       "customer": {
         "created": "Created customer",
@@ -1118,6 +1125,26 @@
       "offerDeleted": {
         "title": "Offer deleted",
         "description": "{actorName} deleted {entityLabel}."
+      },
+      "offerReviewSubmitted": {
+        "title": "Offer ready for review",
+        "description": "{actorName} submitted {entityLabel} for review."
+      },
+      "offerReviewApproved": {
+        "title": "Offer approved",
+        "description": "{actorName} approved {entityLabel}{note}."
+      },
+      "offerReviewChangesRequested": {
+        "title": "Changes requested",
+        "description": "{actorName} requested changes on {entityLabel}{note}."
+      },
+      "offerReviewRevoked": {
+        "title": "Approval revoked",
+        "description": "{actorName} revoked approval for {entityLabel}{note}."
+      },
+      "offerAdminOverride": {
+        "title": "Admin override",
+        "description": "{actorName} overrode {lock} on {entityLabel}{reason}."
       },
       "customerCreated": {
         "title": "New customer",

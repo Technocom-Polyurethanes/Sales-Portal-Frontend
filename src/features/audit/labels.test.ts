@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { TranslateFunction } from "../../i18n/I18nProvider"
+import ar from "../../i18n/ar.json"
 import en from "../../i18n/en.json"
 import { translate } from "../../i18n/translate"
 
@@ -23,6 +24,29 @@ describe("audit labels", () => {
     expect(actionLabel("offer.status_changed", realT)).toBe(
       "Changed offer status",
     )
+  })
+
+  it("resolves offer review, print, and override audit codes in EN and AR", () => {
+    const enT: TranslateFunction = (key, params) => translate(en, en, key, params)
+    const arT: TranslateFunction = (key, params) => translate(ar, en, key, params)
+
+    const codes = [
+      "offer.submitted_for_review",
+      "offer.review_withdrawn",
+      "offer.review_approved",
+      "offer.review_changes_requested",
+      "offer.review_revoked",
+      "offer.printed",
+      "offer.admin_override",
+    ]
+
+    for (const code of codes) {
+      const enText = actionLabel(code, enT)
+      const arText = actionLabel(code, arT)
+      expect(enText).not.toBe(code)
+      expect(arText).not.toBe(code)
+      expect(arText).not.toBe(enText)
+    }
   })
 
   it("uses the translation when one exists", () => {
