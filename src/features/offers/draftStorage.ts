@@ -250,7 +250,7 @@ export function sanitizeRestoredDraft(
   }
 
   if (context.banks.length > 0 && next.bankAccountIds.length > 0) {
-    const known = new Set(context.banks.map((bank) => bank.id))
+    const known = new Set(activeBankIds(context.banks))
     const kept = next.bankAccountIds.filter((id) => known.has(id))
     next.bankAccountIds = kept.length > 0 ? kept : activeBankIds(context.banks)
   }

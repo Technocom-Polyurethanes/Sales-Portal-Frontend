@@ -19,15 +19,30 @@ export function defaultBankIds(banks: BankAccount[]): string[] {
     .map((bank) => bank.id)
 }
 
-/** The accounts printed on an offer; null means every account in the catalog. */
+/**
+ * The accounts printed on an offer; a null selection means every account. A draft prints only
+ * active ones. An issued offer keeps the accounts it was issued with, even once deactivated;
+ * without a selection, `printedAccounts` (from the server's document) says which those were.
+ */
 export function banksForOffer(
   banks: BankAccount[] | null | undefined,
   ids: string[] | null | undefined,
+  issued = false,
+  printedAccounts: { accountNumber: string }[] = [],
 ): BankAccount[] {
   const catalog = banks ?? []
-  if (ids == null) return catalog
+  if (ids == null) {
+    const printed = new Set(
+      issued ? printedAccounts.map((account) => account.accountNumber) : [],
+    )
+    return catalog.filter(
+      (bank) => bank.isActive !== false || printed.has(bank.accountNumber),
+    )
+  }
   const selected = new Set(ids)
-  return catalog.filter((bank) => selected.has(bank.id))
+  return catalog.filter(
+    (bank) => selected.has(bank.id) && (issued || bank.isActive !== false),
+  )
 }
 
 export function toggleBank(ids: string[], id: string): string[] {

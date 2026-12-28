@@ -117,10 +117,39 @@ describe("bank account selection", () => {
   })
 })
 
+describe("banksForOffer with a deactivated account", () => {
+  const retired = banks.map((bank) =>
+    bank.id === "bank-b" ? { ...bank, isActive: false } : bank,
+  )
+  const ids = (list: BankAccount[]) => list.map((bank) => bank.id)
+
+  it("keeps it on an issued offer and leaves it off a draft", () => {
+    expect(ids(banksForOffer(retired, ["bank-b"], true))).toEqual(["bank-b"])
+    expect(banksForOffer(retired, ["bank-b"])).toEqual([])
+  })
+
+  it("uses the printed accounts when an issued offer has no selection", () => {
+    expect(ids(banksForOffer(retired, null, true, [{ accountNumber: "2" }]))).toContain(
+      "bank-b",
+    )
+    expect(ids(banksForOffer(retired, null, true))).not.toContain("bank-b")
+  })
+
+  it("is not carried into a new version", () => {
+    const offer = { ...createEmptyDraft(), lines: [] }
+    const draft = offerToDraft(
+      { ...offer, bankAccountIds: ["bank-a", "bank-b"] } as unknown as Offer,
+      retired,
+    )
+    expect(draft.bankAccountIds).toEqual(["bank-a"])
+  })
+})
+
 describe("banksForOffer", () => {
-  it("returns every account for a legacy null selection", () => {
-    expect(banksForOffer(banks, null)).toEqual(banks)
-    expect(banksForOffer(banks, undefined)).toEqual(banks)
+  it("returns every active account for a legacy null selection", () => {
+    const active = banks.filter((bank) => bank.isActive !== false)
+    expect(banksForOffer(banks, null)).toEqual(active)
+    expect(banksForOffer(banks, undefined)).toEqual(active)
   })
 
   it("filters the settings accounts to the offer selection", () => {

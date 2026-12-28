@@ -143,7 +143,12 @@ export default function OfferDetailsPage() {
 
       company: data.company,
 
-      banks: banksForOffer(data.banks, data.offer.bankAccountIds),
+      banks: banksForOffer(
+        data.banks,
+        data.offer.bankAccountIds,
+        data.offer.status !== "draft",
+        data.offer.document?.bankAccounts,
+      ),
 
       packageTypes: data.packageTypes,
 
