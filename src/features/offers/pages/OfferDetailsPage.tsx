@@ -22,6 +22,8 @@ import ReviewBadge from "../../reviews/components/ReviewBadge"
 
 import ReviewCard from "../../reviews/components/ReviewCard"
 
+import { reviewsApi } from "../../reviews/api"
+
 import OfferDetailsActions from "../components/OfferDetailsActions"
 
 import {
@@ -95,6 +97,25 @@ export default function OfferDetailsPage() {
   const [statusOpen, setStatusOpen] = useState(false)
 
   const [saving, setSaving] = useState(false)
+
+  const [printing, setPrinting] = useState(false)
+
+  const handlePrint = async () => {
+    if (!data || !documentData || printing) return
+    setPrinting(true)
+    try {
+      await reviewsApi.authorizeOfferPrint(data.offer.id, documentLanguage)
+      print({ data: documentData, language: documentLanguage })
+    } catch (cause) {
+      notify(
+        cause instanceof Error ? cause.message : t("common.somethingWrong"),
+        "error",
+      )
+      refresh()
+    } finally {
+      setPrinting(false)
+    }
+  }
 
   // The document opens in the language the offer was saved in. Switching it here only changes
 
@@ -302,11 +323,9 @@ export default function OfferDetailsPage() {
             canWrite={canWrite}
             canDelete={canDelete}
             canPrint={Boolean(offer.canPrint)}
+            printing={printing}
             onChangeStatus={() => setStatusOpen(true)}
-            onPrint={() =>
-              documentData &&
-              print({ data: documentData, language: documentLanguage })
-            }
+            onPrint={() => void handlePrint()}
             onEdit={() => navigate(`/offers/new?from=${offer.id}`)}
             onDelete={() => deletion.setTarget(offer)}
           />
@@ -440,6 +459,13 @@ export default function OfferDetailsPage() {
               <OfferDocumentPreview
                 data={documentData}
                 language={documentLanguage}
+                watermark={
+                  offer.reviewStatus !== "Approved" &&
+                  offer.reviewStatus !== "Exempt" &&
+                  !offer.isReleased
+                    ? t("reviews.previewWatermark")
+                    : undefined
+                }
               />
             )}
           </div>

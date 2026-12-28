@@ -8,7 +8,7 @@ import { formatNumber } from "../../../../lib/formatters/number"
 import type { DocumentLanguage } from "../../../../pdf/PdfLanguageProvider"
 import TotalsSummary from "./TotalsSummary"
 
-export type ReviewDialogProps = {
+export type ConfirmIssueDialogProps = {
   open: boolean
   reference: string
   customerName: string
@@ -24,7 +24,7 @@ export type ReviewDialogProps = {
 }
 
 /** Confirmation shown before an offer is issued. */
-export default function ReviewDialog({
+export default function ConfirmIssueDialog({
   open,
   reference,
   customerName,
@@ -37,7 +37,7 @@ export default function ReviewDialog({
   saving,
   onConfirm,
   onClose,
-}: ReviewDialogProps) {
+}: ConfirmIssueDialogProps) {
   const { t, language } = useTranslation()
   const locale = localeForLanguage(language)
 

@@ -77,4 +77,8 @@
     break-after: auto;
     page-break-after: auto;
   }
+
+  .offer-document .doc-watermark {
+    display: none !important;
+  }
 }

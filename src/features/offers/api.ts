@@ -114,10 +114,20 @@ export const offersApi = {
       })
   },
 
-  setStatus(id: string, status: OfferStatus): Promise<Offer> {
+  setStatus(
+    id: string,
+    status: OfferStatus,
+    options?: { override?: boolean; overrideReason?: string },
+  ): Promise<Offer> {
     return api
 
-      .patch<any>(`/offers/${id}/status`, { status })
+      .patch<any>(`/offers/${id}/status`, {
+        status,
+        ...(options?.override ? { override: true } : {}),
+        ...(options?.overrideReason
+          ? { overrideReason: options.overrideReason }
+          : {}),
+      })
 
       .then((res) => mapOfferDetail(res))
   },

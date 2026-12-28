@@ -747,12 +747,19 @@ const routes: Route[] = [
         }
       }
 
-      if (offer.reference) {
+      const parent = offer.parentOfferId
+        ? findOffer(offer.parentOfferId)
+        : undefined
+      if (offer.reference && !parent) {
         const exists = db.offers.some((o) => o.reference === offer.reference)
 
         if (exists) {
           throw new ApiError("Reference already exists", 409)
         }
+      }
+      if (parent) {
+        offer.rootOfferId = parent.rootOfferId ?? parent.id
+        offer.reference = parent.reference
       }
 
       offer.id = `offer-${Date.now()}`

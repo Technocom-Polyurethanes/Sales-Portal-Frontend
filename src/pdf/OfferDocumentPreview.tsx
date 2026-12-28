@@ -13,6 +13,7 @@ const A4_HEIGHT_PX = 1123
 export type OfferDocumentPreviewProps = {
   data: OfferDocumentData
   language: DocumentLanguage
+  watermark?: string
   className?: string
 }
 
@@ -26,6 +27,7 @@ export type OfferDocumentPreviewProps = {
 export default function OfferDocumentPreview({
   data,
   language,
+  watermark,
   className = "",
 }: OfferDocumentPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -90,7 +92,11 @@ export default function OfferDocumentPreview({
           className="offer-preview__page"
           style={{ transform: `scale(${scale})` }}
         >
-          <OfferDocument data={data} language={language} />
+          <OfferDocument
+            data={data}
+            language={language}
+            watermark={watermark}
+          />
         </div>
       </div>
     </div>

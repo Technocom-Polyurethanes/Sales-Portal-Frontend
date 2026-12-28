@@ -191,6 +191,9 @@
       "saveDraft": "Save as draft",
       "printExport": "Print / Export PDF",
       "saveIssue": "Save & issue offer",
+      "submitReview": "Submit for review",
+      "submitted": "Offer saved and submitted for review",
+      "submitFailed": "Saved as a draft, but could not submit for review. Open the offer to submit it.",
       "issued": "Offer issued",
       "issueFailed": "Saved as a draft, but it could not be issued. Open the offer and change its status.",
       "saveUnconfirmed": "We couldn't confirm that the offer was saved. Your draft is kept here. Press save again; it won't create a duplicate.",
@@ -451,7 +454,8 @@
       "changesRequested": "Changes requested.",
       "revoked": "Approval revoked."
     },
-    "printLocked": "Awaiting review before printing"
+    "printLocked": "Awaiting review before printing",
+    "previewWatermark": "PREVIEW — NOT APPROVED FOR ISSUE"
   },
   "customers": {
     "title": "Customers",

@@ -84,6 +84,7 @@ describe("Offer review card and live unlock", () => {
   beforeEach(() => {
     clearCache()
     subscriptions = []
+    vi.stubGlobal("print", vi.fn())
     vi.spyOn(live, "subscribe").mockImplementation((topics, listener) => {
       const entry = { topics, listener }
       subscriptions.push(entry)
@@ -102,9 +103,11 @@ describe("Offer review card and live unlock", () => {
   afterEach(async () => {
     await act(async () => root?.unmount())
     container.remove()
+    document.getElementById("print-root")?.remove()
     localStorage.clear()
     window.history.pushState({}, "", "/")
     db.session.userId = "acct-admin"
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
@@ -136,5 +139,47 @@ describe("Offer review card and live unlock", () => {
     expect(container.textContent).toContain("Approved")
     expect(buttonByText("Print")?.disabled).toBe(false)
     expect(container.textContent).not.toContain("Awaiting review before printing")
+  })
+
+  it("shows preview watermark when unapproved, gates print by role, and clears #print-root on navigation", async () => {
+    const draft = db.offers[1]
+    await openOffer(draft.id, "acct-sales")
+
+    const watermark = container.querySelector(".offer-preview .doc-watermark")
+    expect(watermark?.textContent).toBe("PREVIEW — NOT APPROVED FOR ISSUE")
+    expect(document.querySelector("#print-root .doc-watermark")).toBeNull()
+    expect(window.print).not.toHaveBeenCalled()
+
+    await openOffer(draft.id, "acct-admin")
+    const adminPrint = buttonByText("Print")
+    expect(adminPrint?.disabled).toBe(false)
+    await act(async () => {
+      adminPrint!.click()
+    })
+    await pause(200)
+
+    expect(window.print).toHaveBeenCalledTimes(1)
+    const printRoot = document.getElementById("print-root")
+    expect(printRoot?.querySelector(".offer-document")).not.toBeNull()
+    expect(printRoot?.querySelector(".doc-watermark")).toBeNull()
+
+    await act(async () => {
+      window.dispatchEvent(new Event("afterprint"))
+    })
+    expect(printRoot?.querySelector(".offer-document")).toBeNull()
+
+    // Trigger another print, then navigate via back link / popstate to confirm cleanup.
+    await act(async () => {
+      adminPrint!.click()
+    })
+    await pause(150)
+    expect(printRoot?.querySelector(".offer-document")).not.toBeNull()
+
+    const backLink = container.querySelector<HTMLAnchorElement>('a[href="/offers"]')
+    await act(async () => {
+      backLink?.click()
+    })
+    await pause(150)
+    expect(printRoot?.querySelector(".offer-document")).toBeNull()
   })
 })

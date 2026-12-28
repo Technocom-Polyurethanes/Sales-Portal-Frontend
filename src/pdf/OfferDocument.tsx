@@ -66,6 +66,8 @@ export type OfferDocumentProps = {
   data: OfferDocumentData
 
   language: DocumentLanguage
+
+  watermark?: string
 }
 
 function buildReferenceRows(
@@ -211,7 +213,7 @@ function deliveryColumns(
  * pages the printer receives.
  */
 
-function OfferDocument({ data, language }: OfferDocumentProps) {
+function OfferDocument({ data, language, watermark }: OfferDocumentProps) {
   const template = getTemplate(language)
 
   const arabic = language === "ar"
@@ -243,22 +245,30 @@ function OfferDocument({ data, language }: OfferDocumentProps) {
   const pagesRef = useRef<HTMLDivElement>(null)
 
   const layoutPages = useCallback(() => {
-    if (!pagesRef.current) return
+    const pages = pagesRef.current
+    if (!pages) return
 
     if (!arabic) {
-      paginate(source, pagesRef.current)
+      paginate(source, pages)
+    } else {
+      // React owns the nodes of `source`, so the Arabic digits are written into a copy.
+      const localized = source.cloneNode(true) as HTMLElement
 
-      return
+      localizeDigits(localized)
+
+      paginate(localized, pages)
     }
 
-    // React owns the nodes of `source`, so the Arabic digits are written into a copy.
-
-    const localized = source.cloneNode(true) as HTMLElement
-
-    localizeDigits(localized)
-
-    paginate(localized, pagesRef.current)
-  }, [source, arabic])
+    if (watermark) {
+      for (const page of pages.querySelectorAll<HTMLElement>(".doc-page")) {
+        const badge = page.ownerDocument.createElement("div")
+        badge.className = "doc-watermark"
+        badge.setAttribute("aria-hidden", "true")
+        badge.textContent = watermark
+        page.appendChild(badge)
+      }
+    }
+  }, [source, arabic, watermark])
 
   // The source has just been updated by React: lay the pages out again.
 
