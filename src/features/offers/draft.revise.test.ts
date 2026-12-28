@@ -92,6 +92,51 @@ describe("offerToDraft for a new version", () => {
     expect(line.packaging[0].packageTypeName).toBe("Barrel")
   })
 
+  it("prefers the current catalogue over stale values stored on the line and packaging row", () => {
+    const stale = apiOffer()
+    stale.lines[0] = {
+      ...stale.lines[0],
+      materialName: "Stale Line Name",
+      materialCode: "OLD-01",
+      category: "Old Category",
+      packaging: [
+        {
+          ...stale.lines[0].packaging[0],
+          packageTypeName: "Stale Drum",
+        },
+      ],
+    }
+
+    const draft = offerToDraft(stale, [], {
+      products: [
+        {
+          id: "material-1",
+          code: "LIVE-02",
+          name: "Live Product Name",
+          category: "Live Category",
+          defaultPackageTypeId: "type-1",
+          defaultWeightKg: 210,
+          referencePrice: 0,
+        },
+      ],
+      packageTypes: [
+        {
+          id: "type-1",
+          name: "Live Tote",
+          nameAr: "حاوية",
+          defaultWeightKg: 210,
+          sizesKg: [210],
+        },
+      ],
+    })
+    const [line] = draft.lines
+
+    expect(line.materialName).toBe("Live Product Name")
+    expect(line.materialCode).toBe("LIVE-02")
+    expect(line.category).toBe("Live Category")
+    expect(line.packaging[0].packageTypeName).toBe("Live Tote")
+  })
+
   it("keeps the amount: quantity times rate from the stored packaging", () => {
     const calculations = calculateDraft(offerToDraft(apiOffer()))
 

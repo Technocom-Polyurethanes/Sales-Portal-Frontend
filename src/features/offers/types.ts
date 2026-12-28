@@ -190,7 +190,10 @@ export type Offer = {
   totals: Totals
   documentLanguage: DocumentLanguage
   /** The stored document snapshot, it carries the names the line DTOs do not. */
-  document?: { items?: OfferSnapshotItem[] }
+  document?: {
+    items?: OfferSnapshotItem[]
+    bankAccounts?: { accountNumber: string }[]
+  }
   /** Who created the offer and when: set by the server, never typed. */
   createdByName?: string | null
   /** When this version was created. Every version has its own date. */

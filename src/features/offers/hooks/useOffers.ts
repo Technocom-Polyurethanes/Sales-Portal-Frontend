@@ -7,6 +7,6 @@ export function useOffers(params: OfferListParams = {}) {
   return useAsyncData<OfferListPage>(
     () => offersApi.list({ status, search, page, pageSize, latestOnly, sortBy, sortDir }),
     [status, search, page, pageSize, latestOnly, sortBy, sortDir],
-    { live: ["offers"] },
+    { live: ["offers", "customers"] },
   )
 }

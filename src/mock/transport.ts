@@ -85,7 +85,7 @@ function toListItem(offer: Offer): OfferListItem {
 
     customerId: offer.customerId,
 
-    customerName: offer.customerName,
+    customerName: findCustomer(offer.customerId)?.name ?? offer.customerName,
 
     customerNameAr: null,
 
@@ -695,6 +695,7 @@ const routes: Route[] = [
 
       return {
         ...offer,
+        customerName: findCustomer(offer.customerId)?.name ?? offer.customerName,
         rootCreatedAt: offerRootCreatedAt(offer.id) ?? offer.createdAt,
       }
     },

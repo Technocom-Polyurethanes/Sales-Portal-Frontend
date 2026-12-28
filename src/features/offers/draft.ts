@@ -11,7 +11,7 @@ import type { Product } from "../products/types"
 import type { Customer } from "../customers/types"
 import type { BankAccount, PackageType } from "../settings/types"
 import { referenceSequence, referenceYear } from "../../lib/calculations/reference"
-import { defaultBankIds } from "./bankSelection"
+import { activeBankIds, defaultBankIds } from "./bankSelection"
 import { calculateDraft, type DraftCalculations } from "./calculations"
 import type { DeliveryBatch, Offer, OfferDraft, OfferDraftLine, OfferType } from "./types"
 
@@ -241,6 +241,18 @@ export type DraftLookup = {
  * names. They are resolved from the catalogue, then from the stored document snapshot, so a
  * new version or a duplicate never starts with blank item names.
  */
+/** A new version cannot take over a deactivated account; the builder could not untick it. */
+function versionBankIds(
+  ids: string[] | null | undefined,
+  banks: BankAccount[],
+): string[] {
+  if (ids == null) return defaultBankIds(banks)
+  if (banks.length === 0 || ids.length === 0) return ids
+  const active = new Set(activeBankIds(banks))
+  const kept = ids.filter((id) => active.has(id))
+  return kept.length > 0 ? kept : defaultBankIds(banks)
+}
+
 export function offerToDraft(
   offer: Offer,
   banks: BankAccount[] = [],
@@ -250,26 +262,33 @@ export function offerToDraft(
   const snapshot = offer.document?.items ?? []
   const customer = lookup.customers?.find((item) => item.id === offer.customerId)
 
+  const productsById = new Map(
+    (lookup.products ?? []).map((entry) => [entry.id, entry]),
+  )
+  const packageTypesById = new Map(
+    (lookup.packageTypes ?? []).map((entry) => [entry.id, entry]),
+  )
+
   const lines = (offer.lines ?? []).map((line) => {
     const productId = line.productId ?? line.materialId
     const item =
       snapshot.find((entry) => entry.offerLineId === line.id) ??
       snapshot.find((entry) => entry.materialId === productId)
-    const product = lookup.products?.find((entry) => entry.id === productId)
+    const product = productId ? productsById.get(productId) : undefined
 
     return {
       id: draftId("line"),
       productId,
-      materialName: line.materialName ?? product?.name ?? item?.materialName ?? "",
-      materialCode: line.materialCode ?? product?.code ?? item?.materialCode ?? "",
-      category: line.category ?? product?.category ?? item?.category ?? "",
+      materialName: product?.name || line.materialName || item?.materialName || "",
+      materialCode: product?.code || line.materialCode || item?.materialCode || "",
+      category: product?.category || line.category || item?.category || "",
       uom: normalizeUom(line.uom ?? item?.uom),
       ratePerKg: line.ratePerKg ?? 0,
       discountPercent: line.discountPercent ?? 0,
       packaging: (line.packaging ?? []).map((row) => {
         const id = draftId("pack")
         rowIds.set(row.id, id)
-        const type = lookup.packageTypes?.find((entry) => entry.id === row.packageTypeId)
+        const type = packageTypesById.get(row.packageTypeId)
         const stored = item?.packaging?.find(
           (entry) => entry.packageTypeId === row.packageTypeId,
         )
@@ -277,7 +296,7 @@ export function offerToDraft(
           ...row,
           id,
           packageTypeName:
-            row.packageTypeName ?? type?.name ?? stored?.packageTypeName ?? "",
+            type?.name || row.packageTypeName || stored?.packageTypeName || "",
         }
       }),
     }
@@ -313,7 +332,7 @@ export function offerToDraft(
     taxPercent: offer.taxPercent,
     otherTaxEnabled: offer.otherTaxEnabled,
     otherTaxPercent: offer.otherTaxEnabled ? OTHER_TAX_PERCENT : 0,
-    bankAccountIds: offer.bankAccountIds ?? defaultBankIds(banks),
+    bankAccountIds: versionBankIds(offer.bankAccountIds, banks),
     orderDiscountPercent: offer.orderDiscountPercent ?? 0,
     offerType: (offer.offerType ?? "Loc") as OfferType,
     delivery: (offer.delivery ?? []).map((batch) => ({
