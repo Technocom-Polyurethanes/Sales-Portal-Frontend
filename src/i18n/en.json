@@ -694,12 +694,14 @@
     "role": {
       "Admin": "Admin",
       "Sales": "Sales",
-      "Accountant": "Accountant"
+      "Accountant": "Accountant",
+      "Reviewer": "Reviewer"
     },
     "roleHint": {
       "Admin": "Full access to everything, including Users.",
       "Sales": "Creates offers. Views and creates customers, materials and bank accounts.",
-      "Accountant": "Uses data import and the catalogue. Offers are read only."
+      "Accountant": "Uses data import and the catalogue. Offers are read only.",
+      "Reviewer": "Reviews and approves offers and purchase orders before printing or issuing."
     }
   },
   "system": {

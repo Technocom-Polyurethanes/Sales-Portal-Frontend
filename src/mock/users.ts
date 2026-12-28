@@ -1,14 +1,12 @@
 import { ApiError, type Query } from "../lib/api/types"
 
-import { roleCan, type Role } from "../features/account/permissions"
+import { ROLES, roleCan } from "../features/account/permissions"
 
 import type { UserRecord } from "../features/users/types"
 
 import { db, sessionAccount } from "./db"
 
 import type { Route } from "./transport"
-
-const ROLE_VALUES: Role[] = ["Admin", "Sales", "Accountant"]
 
 type UserBody = Partial<UserRecord> & { password?: string; newPassword?: string }
 
@@ -28,7 +26,7 @@ function validate(body: UserBody, creating: boolean): Record<string, string[]> {
   if (!/^[A-Za-z0-9]{1,6}$/.test(text(body.initials) ?? ""))
     errors.initials = ["Initials are required: 1-6 letters or digits."]
 
-  if (!body.role || !ROLE_VALUES.includes(body.role))
+  if (!body.role || !ROLES.includes(body.role))
     errors.role = ["Choose a role."]
 
   if (creating) {

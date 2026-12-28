@@ -39,6 +39,14 @@ if (!window.matchMedia) {
     }) as MediaQueryList
 }
 
+if (!("ResizeObserver" in globalThis)) {
+  globalThis.ResizeObserver = (class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver)
+}
+
 const pause = (ms: number) =>
   act(async () => {
     await new Promise((resolve) => setTimeout(resolve, ms))
@@ -282,5 +290,107 @@ describe("what each role sees", () => {
     )
 
     expect(editButtons.length).toBeGreaterThan(0)
+  })
+
+  it("lets a reviewer read offers and customers without any write, delete, import or admin actions", async () => {
+    const reviewerId = "acct-reviewer-test"
+    db.accounts.push({
+      id: reviewerId,
+      username: "reviewer.test",
+      fullName: "Nadia Reviewer",
+      initials: "NR",
+      email: "nadia@technocom.eg",
+      role: "Reviewer",
+      isActive: true,
+      createdAt: "2026-10-01T09:00:00Z",
+      updatedAt: "2026-10-01T09:00:00Z",
+    })
+
+    try {
+      const homeText = await open("/", reviewerId)
+      expect(homeText).toContain("Reviewer")
+      expect(navLinks()).toContain("/offers")
+      expect(navLinks()).not.toContain("/users")
+      expect(navLinks()).not.toContain("/import")
+      expect(navLinks()).not.toContain("/system-status")
+
+      const offersText = await open("/offers", reviewerId)
+      expect(offersText).toContain("Loc/3089-2026/YL/AA")
+      expect(offersText).not.toContain("Create new offer")
+      expect(deleteButtons()).toHaveLength(0)
+
+      const customersText = await open("/customers", reviewerId)
+      expect(customersText).not.toContain("New customer")
+      expect(deleteButtons()).toHaveLength(0)
+
+      expect(await open("/offers/new", reviewerId)).toContain(
+        "You don't have access to this page",
+      )
+      expect(await open("/users", reviewerId)).toContain(
+        "You don't have access to this page",
+      )
+    } finally {
+      const idx = db.accounts.findIndex((a) => a.id === reviewerId)
+      if (idx >= 0) db.accounts.splice(idx, 1)
+    }
+  })
+
+  it("lets an admin select and create a Reviewer user", async () => {
+    const initialCount = db.accounts.length
+    await open("/users", ADMIN)
+
+    const newUserBtn = Array.from(document.querySelectorAll("button")).find(
+      (b) => b.textContent?.includes("New user"),
+    )
+    expect(newUserBtn).toBeDefined()
+    await act(async () => {
+      newUserBtn!.click()
+    })
+
+    const roleSelect = document.getElementById("user-role") as HTMLSelectElement
+    expect(roleSelect).not.toBeNull()
+    expect(Array.from(roleSelect.options).map((o) => o.value)).toContain(
+      "Reviewer",
+    )
+
+    const setField = (
+      id: string,
+      val: string,
+      isSelect = false,
+    ) => {
+      const el = document.getElementById(id) as
+        | HTMLInputElement
+        | HTMLSelectElement
+      const proto = isSelect
+        ? HTMLSelectElement.prototype
+        : HTMLInputElement.prototype
+      Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(el, val)
+      el.dispatchEvent(
+        new Event(isSelect ? "change" : "input", { bubbles: true }),
+      )
+    }
+
+    await act(async () => {
+      setField("user-full-name", "Mona Reviewer")
+      setField("user-username", "reviewer.new")
+      setField("user-initials", "MR")
+      setField("user-role", "Reviewer", true)
+      setField("user-password", "securepass123")
+    })
+
+    const saveBtn = Array.from(document.querySelectorAll("button"))
+      .filter((b) => b.textContent?.trim() === "Save")
+      .pop()!
+    await act(async () => {
+      saveBtn.click()
+    })
+    await pause(250)
+
+    const created = db.accounts.find((a) => a.username === "reviewer.new")
+    expect(created?.role).toBe("Reviewer")
+
+    while (db.accounts.length > initialCount) {
+      db.accounts.pop()
+    }
   })
 })

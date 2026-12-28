@@ -4,18 +4,18 @@ import { normalizeRole, roleCan, ROLES, type Permission } from "./permissions"
 
 const ALL: Permission[] = [
   "offers.write",
-
   "offers.delete",
-
+  "po.write",
+  "po.delete",
+  "reviews.view",
+  "reviews.act",
   "catalog.create",
-
   "catalog.edit",
-
   "catalog.delete",
-
   "import.use",
-
   "users.manage",
+  "audit.view",
+  "system.view",
 ]
 
 const allowed = (role: Parameters<typeof roleCan>[0]) =>
@@ -26,14 +26,14 @@ describe("role permissions", () => {
     expect(allowed("Admin")).toEqual(ALL)
   })
 
-  it("lets sales write and delete offers and catalogue records, but not edit, import or manage users", () => {
+  it("lets sales write and delete offers and POs, view reviews, and create/delete catalogue records", () => {
     expect(allowed("Sales")).toEqual([
       "offers.write",
-
       "offers.delete",
-
+      "po.write",
+      "po.delete",
+      "reviews.view",
       "catalog.create",
-
       "catalog.delete",
     ])
   })
@@ -41,13 +41,14 @@ describe("role permissions", () => {
   it("keeps offers read only for the accountant, who can import and manage the catalogue", () => {
     expect(allowed("Accountant")).toEqual([
       "catalog.create",
-
       "catalog.edit",
-
       "catalog.delete",
-
       "import.use",
     ])
+  })
+
+  it("grants only review permissions to the reviewer", () => {
+    expect(allowed("Reviewer")).toEqual(["reviews.view", "reviews.act"])
   })
 
   it("only the admin sees the users screen", () => {
@@ -58,17 +59,14 @@ describe("role permissions", () => {
 
   it("grants nothing to a missing or unknown role", () => {
     expect(allowed(undefined)).toEqual([])
-
     expect(allowed(normalizeRole("SalesUser"))).toEqual([])
   })
 
   it("reads the role name the API sends, ignoring case and spaces", () => {
     expect(normalizeRole("admin")).toBe("Admin")
-
     expect(normalizeRole(" Accountant ")).toBe("Accountant")
-
     expect(normalizeRole("Sales")).toBe("Sales")
-
+    expect(normalizeRole("reviewer")).toBe("Reviewer")
     expect(normalizeRole(undefined)).toBeUndefined()
   })
 })
