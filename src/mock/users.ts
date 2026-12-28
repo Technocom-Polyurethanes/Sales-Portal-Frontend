@@ -247,7 +247,7 @@ export const userRoutes: Route[] = [
 
     segments: ["users", ":id"],
 
-    handle: ({ params }) => {
+    handle: ({ params, query }) => {
       if (!roleCan(sessionAccount().role, "users.manage")) {
         throw new ApiError("You do not have permission to do that.", 403)
       }
@@ -276,6 +276,25 @@ export const userRoutes: Route[] = [
           "At least one active administrator is required.",
           409,
         )
+      }
+
+      const linkedOffers = db.offers.filter(
+        (offer) =>
+          (offer as { createdByUserId?: string }).createdByUserId === user.id ||
+          offer.createdByName === user.fullName ||
+          offer.updatedByName === user.fullName,
+      )
+      if (linkedOffers.length > 0) {
+        const isOverride = String(query.override ?? "").toLowerCase() === "true"
+        if (!isOverride) {
+          throw new ApiError(
+            `This user has ${linkedOffers.length} document(s) and cannot be deleted. Deactivate the user instead.`,
+            409,
+            { code: "user.has_documents", documentCount: linkedOffers.length },
+          )
+        }
+        const ids = new Set(linkedOffers.map((o) => o.id))
+        db.offers = db.offers.filter((o) => !ids.has(o.id))
       }
 
       db.accounts.splice(index, 1)

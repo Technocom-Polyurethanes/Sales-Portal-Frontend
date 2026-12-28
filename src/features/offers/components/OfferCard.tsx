@@ -12,6 +12,8 @@ import { formatDateTime } from "../../../lib/formatters/date"
 
 import { localeForLanguage } from "../../../lib/formatters/locale"
 
+import ReviewBadge from "../../reviews/components/ReviewBadge"
+
 import type { OfferListItem } from "../types"
 
 export type OfferCardProps = {
@@ -65,10 +67,17 @@ export default function OfferCard({ offer, onOpen, onDelete }: OfferCardProps) {
             {offer.customerName}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           <Badge variant={offer.status}>
             {t(`offers.status.${offer.status}`)}
           </Badge>
+          <ReviewBadge
+            reviewStatus={offer.reviewStatus}
+            issuedWithoutApproval={offer.issuedWithoutApproval}
+            isReleased={offer.isReleased}
+            reviewedByName={offer.reviewedByName}
+            reviewedAt={offer.reviewedAt}
+          />
         </div>
       </header>
 

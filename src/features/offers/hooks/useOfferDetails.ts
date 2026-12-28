@@ -131,5 +131,5 @@ export function useOfferDetails(id: string | undefined) {
       paymentTerms: settings.paymentTerms ?? [],
       products,
     }
-  }, [id], { live: ["offers", "customers", "materials", "catalog", "banks"] })
+  }, [id], { live: ["offers", "reviews", "customers", "materials", "catalog", "banks"] })
 }

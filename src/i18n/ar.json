@@ -399,6 +399,60 @@
       "lastModifiedAt": "تاريخ آخر تعديل"
     }
   },
+  "reviews": {
+    "cardTitle": "حالة المراجعة",
+    "badges": {
+      "NotSubmitted": "مسودة لم تُرسل للمراجعة",
+      "PendingReview": "في انتظار المراجعة",
+      "ChangesRequested": "مطلوب تعديلات",
+      "Approved": "تمت الموافقة",
+      "Exempt": "صدر قبل نظام المراجعة",
+      "IssuedWithoutApproval": "صدر دون موافقة"
+    },
+    "actions": {
+      "submit": "إرسال للمراجعة",
+      "withdraw": "سحب الطلب",
+      "approve": "موافقة",
+      "requestChanges": "طلب تعديلات",
+      "revoke": "إلغاء الموافقة"
+    },
+    "timeline": {
+      "title": "سجل المراجعة",
+      "empty": "لا يوجد سجل مراجعة بعد.",
+      "submitted": "تم الإرسال للمراجعة",
+      "withdrawn": "تم سحب طلب المراجعة",
+      "approved": "تمت الموافقة",
+      "changes_requested": "تم طلب تعديلات",
+      "revoked": "تم إلغاء الموافقة",
+      "invalidated": "أُلغيت الموافقة بعد تعديل المحتوى"
+    },
+    "dialog": {
+      "approveTitle": "الموافقة على عرض السعر",
+      "requestChangesTitle": "طلب تعديلات",
+      "revokeTitle": "إلغاء الموافقة",
+      "noteLabel": "ملاحظات المراجعة",
+      "noteOptionalHint": "ملاحظة اختيارية لمُعدّ العرض.",
+      "noteRequiredHint": "اشرح ما يجب تعديله قبل اعتماد هذا العرض.",
+      "noteRequiredError": "أدخل ملاحظة المراجعة.",
+      "notePlaceholder": "اكتب ملاحظاتك…"
+    },
+    "labels": {
+      "submittedBy": "أُرسل بواسطة",
+      "reviewedBy": "راجعه",
+      "note": "ملاحظات المراجعة",
+      "releasedBy": "تم الإتاحة بواسطة",
+      "releaseReason": "سبب الإتاحة",
+      "versionTag": "الإصدار {version}"
+    },
+    "messages": {
+      "submitted": "تم إرسال العرض للمراجعة.",
+      "withdrawn": "تم سحب طلب المراجعة.",
+      "approved": "تمت الموافقة على العرض.",
+      "changesRequested": "تم إرسال طلب التعديلات.",
+      "revoked": "تم إلغاء الموافقة."
+    },
+    "printLocked": "في انتظار المراجعة قبل الطباعة"
+  },
   "customers": {
     "title": "العملاء",
     "subtitle": "كل عميل تسعّر له، مع سجلّه في مكان واحد.",

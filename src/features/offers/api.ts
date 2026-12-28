@@ -56,6 +56,8 @@ export const offersApi = {
           ? params.status as any
           : undefined,
 
+      reviewStatus: params.reviewStatus,
+
       search: params.search?.trim() || undefined,
 
       page: params.page ?? 1,

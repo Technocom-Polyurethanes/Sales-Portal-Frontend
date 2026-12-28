@@ -399,6 +399,60 @@
       "lastModifiedAt": "Last modified on"
     }
   },
+  "reviews": {
+    "cardTitle": "Review status",
+    "badges": {
+      "NotSubmitted": "Draft, not submitted",
+      "PendingReview": "Awaiting review",
+      "ChangesRequested": "Changes requested",
+      "Approved": "Approved",
+      "Exempt": "Issued before review",
+      "IssuedWithoutApproval": "Issued without approval"
+    },
+    "actions": {
+      "submit": "Submit for review",
+      "withdraw": "Withdraw submission",
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "revoke": "Revoke approval"
+    },
+    "timeline": {
+      "title": "Review history",
+      "empty": "No review activity yet.",
+      "submitted": "Submitted for review",
+      "withdrawn": "Withdrew submission",
+      "approved": "Approved",
+      "changes_requested": "Requested changes",
+      "revoked": "Revoked approval",
+      "invalidated": "Approval invalidated by content edit"
+    },
+    "dialog": {
+      "approveTitle": "Approve offer",
+      "requestChangesTitle": "Request changes",
+      "revokeTitle": "Revoke approval",
+      "noteLabel": "Review note",
+      "noteOptionalHint": "Optional comment for the author.",
+      "noteRequiredHint": "Explain what needs to change before this offer can be approved.",
+      "noteRequiredError": "Enter a review note.",
+      "notePlaceholder": "Write your feedback…"
+    },
+    "labels": {
+      "submittedBy": "Submitted by",
+      "reviewedBy": "Reviewed by",
+      "note": "Review feedback",
+      "releasedBy": "Released by",
+      "releaseReason": "Release reason",
+      "versionTag": "v{version}"
+    },
+    "messages": {
+      "submitted": "Offer submitted for review.",
+      "withdrawn": "Review submission withdrawn.",
+      "approved": "Offer approved.",
+      "changesRequested": "Changes requested.",
+      "revoked": "Approval revoked."
+    },
+    "printLocked": "Awaiting review before printing"
+  },
   "customers": {
     "title": "Customers",
     "subtitle": "Every client you quote, with their history in one place.",

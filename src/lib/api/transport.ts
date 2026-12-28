@@ -210,6 +210,10 @@ async function handleResponse(
         detail: problem.detail,
         errors: fieldErrors,
         code: typeof problem.code === "string" ? problem.code : undefined,
+        documentCount:
+          typeof problem.documentCount === "number"
+            ? problem.documentCount
+            : undefined,
       })
     }
     if (typeof data === "string" && data) {

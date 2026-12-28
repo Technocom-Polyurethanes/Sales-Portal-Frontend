@@ -2,6 +2,7 @@ import type { PackagingLine } from "../../lib/calculations/packaging"
 import type { Totals } from "../../lib/calculations/tax"
 import type { OfferUom } from "../../lib/calculations/uom"
 import type { DocumentLanguage } from "../../pdf/PdfLanguageProvider"
+import type { ReviewStatus } from "../reviews/types"
 
 export type OfferStatus = "draft" | "issued" | "accepted" | "rejected"
 
@@ -182,6 +183,20 @@ export type Offer = {
   advancePayment: number
   notes: string
   status: OfferStatus
+  reviewStatus?: ReviewStatus
+  contentRevision?: number
+  reviewedByName?: string | null
+  reviewedAt?: string | null
+  reviewNotes?: string | null
+  submittedByName?: string | null
+  submittedForReviewAt?: string | null
+  releasedAt?: string | null
+  releasedByName?: string | null
+  releaseReason?: string | null
+  isReleased?: boolean
+  issuedWithoutApproval?: boolean
+  canPrint?: boolean
+  canReview?: boolean
   version: number
   /** Set when the offer is a new version of an earlier offer. */
   parentOfferId?: string
@@ -221,6 +236,20 @@ export type OfferListItem = {
   dueDate: string
   currency: string
   status: OfferStatus // lowercased by the mapper below
+  reviewStatus?: ReviewStatus
+  contentRevision?: number
+  reviewedByName?: string | null
+  reviewedAt?: string | null
+  reviewNotes?: string | null
+  submittedByName?: string | null
+  submittedForReviewAt?: string | null
+  releasedAt?: string | null
+  releasedByName?: string | null
+  releaseReason?: string | null
+  isReleased?: boolean
+  issuedWithoutApproval?: boolean
+  canPrint?: boolean
+  canReview?: boolean
   total: number
   createdByName: string | null
   /** When this version was created. Every version has its own date. */
@@ -242,6 +271,7 @@ export type OfferListPage = {
 
 export type OfferListParams = {
   status?: OfferStatus | "all"
+  reviewStatus?: ReviewStatus
   search?: string
   page?: number
   pageSize?: number

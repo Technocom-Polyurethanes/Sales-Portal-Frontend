@@ -22,7 +22,7 @@ const initial = {
 const remove = (target: Target) => {
   if (target === "users") {
     const other =
-      db.session.userId === "acct-admin" ? "acct-sales" : "acct-admin"
+      db.session.userId === "acct-admin" ? "acct-accountant" : "acct-admin"
     return usersApi.delete(other)
   }
   if (target === "customers") return customersApi.delete(db.customers[0].id)
@@ -115,5 +115,15 @@ describe("mock delete endpoints", () => {
         offer.lines.some((line) => line.productId === productId),
       ),
     ).toBe(false)
+  })
+
+  it("blocks deleting a user who has documents unless forced", async () => {
+    db.session.userId = "acct-admin"
+
+    await expect(usersApi.delete("acct-sales")).rejects.toMatchObject({
+      status: 409,
+      code: "user.has_documents",
+      documentCount: 4,
+    })
   })
 })

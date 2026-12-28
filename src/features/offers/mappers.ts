@@ -1,8 +1,19 @@
 import { normalizeUom } from "../../lib/calculations/uom"
+import type { ReviewStatus } from "../reviews/types"
 import type { Offer, OfferListItem, OfferStatus } from "./types"
 
 export type RawOfferListItem = Omit<OfferListItem, "status"> & { status: string }
 export type RawOfferListPage = { items: RawOfferListItem[]; page: number; pageSize: number; totalCount: number; totalPages: number }
+
+export function mapReviewStatus(status: unknown): ReviewStatus {
+  const s = String(status ?? "").trim().toLowerCase()
+  if (s === "pendingreview" || s === "pending_review") return "PendingReview"
+  if (s === "approved") return "Approved"
+  if (s === "changesrequested" || s === "changes_requested")
+    return "ChangesRequested"
+  if (s === "exempt") return "Exempt"
+  return "NotSubmitted"
+}
 
 export function mapOfferStatus(status: string): OfferStatus {
   if (!status) return "draft"
@@ -14,9 +25,17 @@ export function mapOfferStatus(status: string): OfferStatus {
 }
 
 export function mapListItem(raw: RawOfferListItem): OfferListItem {
+  const reviewStatus = mapReviewStatus(raw.reviewStatus)
+  const isReleased = Boolean(raw.isReleased || raw.releasedAt)
   return {
     ...raw,
     status: mapOfferStatus(raw.status),
+    reviewStatus,
+    contentRevision: raw.contentRevision ?? 1,
+    isReleased,
+    issuedWithoutApproval: Boolean(raw.issuedWithoutApproval),
+    canPrint: Boolean(raw.canPrint),
+    canReview: Boolean(raw.canReview),
   } as OfferListItem
 }
 
@@ -33,6 +52,12 @@ export function mapOfferDetail(raw: any): Offer {
   if (mapped.status) {
     mapped.status = mapOfferStatus(mapped.status)
   }
+  mapped.reviewStatus = mapReviewStatus(mapped.reviewStatus)
+  mapped.contentRevision = mapped.contentRevision ?? 1
+  mapped.isReleased = Boolean(mapped.isReleased || mapped.releasedAt)
+  mapped.issuedWithoutApproval = Boolean(mapped.issuedWithoutApproval)
+  mapped.canPrint = Boolean(mapped.canPrint)
+  mapped.canReview = Boolean(mapped.canReview)
   if (mapped.documentLanguage && typeof mapped.documentLanguage === "string") {
     mapped.documentLanguage = mapped.documentLanguage.toLowerCase()
   }

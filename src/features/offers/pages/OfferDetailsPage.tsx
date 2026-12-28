@@ -18,6 +18,12 @@ import { useToast } from "../../../components/ui/ToastProvider"
 
 import { useTranslation } from "../../../i18n/I18nProvider"
 
+import ReviewBadge from "../../reviews/components/ReviewBadge"
+
+import ReviewCard from "../../reviews/components/ReviewCard"
+
+import OfferDetailsActions from "../components/OfferDetailsActions"
+
 import {
   findPaymentTerm,
   paymentTermConditions,
@@ -238,7 +244,10 @@ export default function OfferDetailsPage() {
   const { offer, versions, customer } = data
 
   const versionCount = versions?.length ?? (offer.version > 0 ? 1 : 0)
-  const actionButtonClass = "min-h-[44px] w-full md:w-auto"
+  const isLatestVersion =
+    !versions ||
+    versions.length === 0 ||
+    offer.version >= Math.max(...versions.map((v) => v.version))
 
   return (
     <>
@@ -262,6 +271,13 @@ export default function OfferDetailsPage() {
                 <Badge variant={offer.status}>
                   {t(`offers.status.${offer.status}`)}
                 </Badge>
+                <ReviewBadge
+                  reviewStatus={offer.reviewStatus}
+                  issuedWithoutApproval={offer.issuedWithoutApproval}
+                  isReleased={offer.isReleased}
+                  reviewedByName={offer.reviewedByName}
+                  reviewedAt={offer.reviewedAt}
+                />
               </span>
               {(offer.version > 1 || versionCount > 1) && (
                 <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -282,74 +298,29 @@ export default function OfferDetailsPage() {
             </div>
           </div>
 
-          <div className="w-full shrink-0 border-t border-line-soft pt-4 lg:w-auto lg:border-t-0 lg:pt-0">
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3 lg:justify-end lg:gap-4">
-              {canWrite && (
-                <Button
-                  size="sm"
-                  variant="primary"
-                  className={actionButtonClass}
-                  aria-label={t("offers.details.statusTitle")}
-                  title={t("offers.details.statusTitle")}
-                  icon={<Icon name="check" size={16} />}
-                  onClick={() => setStatusOpen(true)}
-                >
-                  {t("offers.details.changeStatus")}
-                </Button>
-              )}
-              <div className="grid grid-cols-3 gap-2 md:flex md:items-center md:gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className={actionButtonClass}
-                  aria-label={t("offers.details.printTitle")}
-                  title={t("offers.details.printTitle")}
-                  icon={<Icon name="print" size={16} />}
-                  onClick={() =>
-                    documentData &&
-                    print({ data: documentData, language: documentLanguage })
-                  }
-                >
-                  {t("common.print")}
-                </Button>
-                {canWrite && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className={actionButtonClass}
-                    aria-label={t("offers.details.editTitle")}
-                    title={t("offers.details.editTitle")}
-                    icon={<Icon name="edit" size={16} />}
-                    onClick={() => navigate(`/offers/new?from=${offer.id}`)}
-                  >
-                    {t("common.edit")}
-                  </Button>
-                )}
-                <span
-                  aria-hidden="true"
-                  className="hidden h-5 w-px bg-line-soft md:block md:me-1"
-                />
-                {canDelete && (
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    className={actionButtonClass}
-                    aria-label={t("offers.details.deleteTitle")}
-                    title={t("offers.details.deleteTitle")}
-                    icon={<Icon name="trash" size={16} />}
-                    onClick={() => deletion.setTarget(offer)}
-                  >
-                    {t("common.delete")}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
+          <OfferDetailsActions
+            canWrite={canWrite}
+            canDelete={canDelete}
+            canPrint={Boolean(offer.canPrint)}
+            onChangeStatus={() => setStatusOpen(true)}
+            onPrint={() =>
+              documentData &&
+              print({ data: documentData, language: documentLanguage })
+            }
+            onEdit={() => navigate(`/offers/new?from=${offer.id}`)}
+            onDelete={() => deletion.setTarget(offer)}
+          />
         </div>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="min-w-0 space-y-4">
+          <ReviewCard
+            offer={offer}
+            isLatestVersion={isLatestVersion}
+            onUpdated={refresh}
+          />
+
           <Card title={t("offers.details.summary")}>
             <dl className="mb-4 grid gap-3 rounded-md border border-line-soft bg-page/50 p-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
               <div>
