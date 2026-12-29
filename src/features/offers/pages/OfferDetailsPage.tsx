@@ -22,6 +22,8 @@ import ReviewBadge from "../../reviews/components/ReviewBadge"
 
 import ReviewCard from "../../reviews/components/ReviewCard"
 
+import OverrideDialog from "../../reviews/components/OverrideDialog"
+
 import { reviewsApi } from "../../reviews/api"
 
 import OfferDetailsActions from "../components/OfferDetailsActions"
@@ -82,11 +84,13 @@ export default function OfferDetailsPage() {
 
   const navigate = useNavigate()
 
-  const { can } = usePermissions()
+  const { can, role } = usePermissions()
 
   const canWrite = can("offers.write")
 
   const canDelete = can("offers.delete")
+
+  const isAdmin = role === "Admin"
 
   const { data, loading, error, reload, refresh, mutate } = useOfferDetails(id)
 
@@ -95,6 +99,12 @@ export default function OfferDetailsPage() {
   const { print } = usePrintOffer()
 
   const [statusOpen, setStatusOpen] = useState(false)
+
+  const [statusOverride, setStatusOverride] = useState<{
+    status: OfferStatus
+    message: string
+    items?: string[]
+  } | null>(null)
 
   const [saving, setSaving] = useState(false)
 
@@ -197,7 +207,10 @@ export default function OfferDetailsPage() {
     success: (name) => t("offers.deleted", { name }),
   })
 
-  const changeStatus = async (status: OfferStatus) => {
+  const changeStatus = async (
+    status: OfferStatus,
+    options?: { override?: boolean; overrideReason?: string },
+  ) => {
     if (!data) return
 
     // Optimistic: show the new status and close the dialog at once, roll back on failure.
@@ -209,11 +222,27 @@ export default function OfferDetailsPage() {
     setSaving(true)
 
     try {
-      await offersApi.setStatus(data.offer.id, status)
+      await offersApi.setStatus(data.offer.id, status, options)
+
+      setStatusOverride(null)
 
       refresh()
     } catch (cause) {
       rollback()
+
+      if (
+        isAdmin &&
+        !options?.override &&
+        isApiError(cause) &&
+        (cause.status === 400 || cause.status === 409)
+      ) {
+        setStatusOverride({
+          status,
+          message: cause.message,
+          items: Array.isArray(cause.errors) ? cause.errors : undefined,
+        })
+        return
+      }
 
       notify(
         cause instanceof Error ? cause.message : t("common.somethingWrong"),
@@ -487,6 +516,22 @@ export default function OfferDetailsPage() {
         saving={saving}
         onSelect={(status) => void changeStatus(status)}
         onClose={() => setStatusOpen(false)}
+      />
+
+      <OverrideDialog
+        open={statusOverride !== null}
+        title={t("reviews.override.statusTitle")}
+        description={statusOverride?.message ?? ""}
+        items={statusOverride?.items}
+        saving={saving}
+        onClose={() => setStatusOverride(null)}
+        onConfirm={(reason) =>
+          statusOverride &&
+          void changeStatus(statusOverride.status, {
+            override: true,
+            overrideReason: reason,
+          })
+        }
       />
     </>
   )

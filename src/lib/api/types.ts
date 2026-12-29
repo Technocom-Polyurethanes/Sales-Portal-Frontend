@@ -49,7 +49,7 @@ export interface ApiClient {
 
   patch<T>(path: string, body?: unknown): Promise<T>
 
-  delete<T>(path: string): Promise<T>
+  delete<T>(path: string, query?: Query): Promise<T>
 }
 
 /** Error thrown when the API layer rejects a request. */

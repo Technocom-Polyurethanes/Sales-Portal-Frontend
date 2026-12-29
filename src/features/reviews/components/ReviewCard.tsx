@@ -1,18 +1,19 @@
 import { useState } from "react"
 
-import Button from "../../../components/ui/Button"
 import Card from "../../../components/ui/Card"
 import { useToast } from "../../../components/ui/ToastProvider"
 import { useTranslation } from "../../../i18n/I18nProvider"
-import { formatDateTime } from "../../../lib/formatters/date"
-import { localeForLanguage } from "../../../lib/formatters/locale"
+import { isApiError } from "../../../lib/api/errors"
 import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 import { usePermissions } from "../../account/hooks/usePermissions"
 import type { Offer } from "../../offers/types"
 import { reviewsApi } from "../api"
 import type { ReviewDecision } from "../types"
+import OverrideDialog from "./OverrideDialog"
 import ReviewActionDialog from "./ReviewActionDialog"
+import ReviewActions from "./ReviewActions"
 import ReviewBadge from "./ReviewBadge"
+import ReviewMetaSummary from "./ReviewMetaSummary"
 import ReviewTimeline from "./ReviewTimeline"
 
 export type ReviewCardProps = {
@@ -26,15 +27,20 @@ export default function ReviewCard({
   isLatestVersion,
   onUpdated,
 }: ReviewCardProps) {
-  const { t, language } = useTranslation()
-  const locale = localeForLanguage(language)
-  const { can } = usePermissions()
+  const { t } = useTranslation()
+  const { role } = usePermissions()
   const { notify } = useToast()
   const [busy, setBusy] = useState(false)
   const [decision, setDecision] = useState<ReviewDecision | null>(null)
+  const [overridePrompt, setOverridePrompt] = useState<
+    | { kind: "release" }
+    | { kind: "review"; decision: ReviewDecision; note?: string; message: string }
+    | null
+  >(null)
 
   const reviewStatus = offer.reviewStatus ?? "NotSubmitted"
   const contentRevision = offer.contentRevision ?? 1
+  const isAdmin = role === "Admin"
 
   const history = useAsyncData(
     () => reviewsApi.listOfferReviews(offer.id),
@@ -42,6 +48,7 @@ export default function ReviewCard({
     { live: ["offers", "reviews"] },
   )
 
+  const { can } = usePermissions()
   const canWrite = can("offers.write")
   const canSubmit =
     canWrite &&
@@ -52,7 +59,9 @@ export default function ReviewCard({
     canWrite && isLatestVersion && reviewStatus === "PendingReview"
   const canApprove =
     Boolean(offer.canReview) &&
-    (reviewStatus === "PendingReview" || Boolean(offer.issuedWithoutApproval))
+    (reviewStatus === "PendingReview" ||
+      Boolean(offer.issuedWithoutApproval) ||
+      (isAdmin && reviewStatus !== "Approved" && reviewStatus !== "Exempt"))
   const canRequestChanges =
     Boolean(offer.canReview) &&
     isLatestVersion &&
@@ -60,7 +69,62 @@ export default function ReviewCard({
   const canRevoke =
     Boolean(offer.canReview) &&
     reviewStatus === "Approved" &&
-    offer.status === "draft"
+    (offer.status === "draft" || isAdmin)
+  const canRelease =
+    isAdmin &&
+    !offer.isReleased &&
+    reviewStatus !== "Approved" &&
+    reviewStatus !== "Exempt"
+  const canWithdrawRelease = isAdmin && Boolean(offer.isReleased)
+
+  const decisionToast = (chosen: ReviewDecision) =>
+    chosen === "Approve"
+      ? t("reviews.messages.approved")
+      : chosen === "RequestChanges"
+        ? t("reviews.messages.changesRequested")
+        : t("reviews.messages.revoked")
+
+  const submitReview = async (
+    chosen: ReviewDecision,
+    note?: string,
+    override?: { flag: true; reason?: string },
+  ) => {
+    setBusy(true)
+    try {
+      await reviewsApi.reviewOffer(offer.id, {
+        decision: chosen,
+        note,
+        contentRevision,
+        ...(override ? { override: true, overrideReason: override.reason } : {}),
+      })
+      notify(decisionToast(chosen), "success")
+      setOverridePrompt(null)
+      onUpdated()
+      history.refresh()
+    } catch (cause) {
+      if (
+        !override &&
+        isAdmin &&
+        isApiError(cause) &&
+        cause.status === 409 &&
+        cause.code !== "review.stale"
+      ) {
+        setOverridePrompt({
+          kind: "review",
+          decision: chosen,
+          note,
+          message: cause.message,
+        })
+        return
+      }
+      notify(
+        cause instanceof Error ? cause.message : t("common.somethingWrong"),
+        "error",
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const runAction = async (
     action: () => Promise<unknown>,
@@ -97,120 +161,38 @@ export default function ReviewCard({
         }
       >
         <div className="space-y-4">
-          {offer.reviewNotes && reviewStatus === "ChangesRequested" ? (
-            <div
-              role="note"
-              className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-ink"
-            >
-              <p className="text-xs font-semibold text-danger">
-                {t("reviews.labels.note")}
-              </p>
-              <p className="mt-1 whitespace-pre-wrap">{offer.reviewNotes}</p>
-            </div>
-          ) : null}
+          <ReviewMetaSummary offer={offer} reviewStatus={reviewStatus} />
 
-          <dl className="grid gap-3 text-xs sm:grid-cols-2">
-            {offer.submittedByName ? (
-              <div>
-                <dt className="text-muted">{t("reviews.labels.submittedBy")}</dt>
-                <dd className="font-medium text-ink">
-                  {offer.submittedByName}
-                  {offer.submittedForReviewAt ? (
-                    <span className="ms-1.5 text-muted tabular-nums">
-                      (<bdi dir="ltr">{formatDateTime(offer.submittedForReviewAt, locale)}</bdi>)
-                    </span>
-                  ) : null}
-                </dd>
-              </div>
-            ) : null}
-            {offer.reviewedByName ? (
-              <div>
-                <dt className="text-muted">{t("reviews.labels.reviewedBy")}</dt>
-                <dd className="font-medium text-ink">
-                  {offer.reviewedByName}
-                  {offer.reviewedAt ? (
-                    <span className="ms-1.5 text-muted tabular-nums">
-                      (<bdi dir="ltr">{formatDateTime(offer.reviewedAt, locale)}</bdi>)
-                    </span>
-                  ) : null}
-                </dd>
-              </div>
-            ) : null}
-            {offer.isReleased && offer.releasedByName ? (
-              <div className="sm:col-span-2">
-                <dt className="text-muted">{t("reviews.labels.releasedBy")}</dt>
-                <dd className="font-medium text-ink">
-                  {offer.releasedByName}
-                  {offer.releaseReason ? ` — ${offer.releaseReason}` : ""}
-                </dd>
-              </div>
-            ) : null}
-          </dl>
-
-          {(canSubmit || canWithdraw || canApprove || canRequestChanges || canRevoke) && (
-            <div className="flex flex-wrap gap-2">
-              {canSubmit && (
-                <Button
-                  size="sm"
-                  variant="primary"
-                  loading={busy}
-                  onClick={() =>
-                    void runAction(
-                      () => reviewsApi.submitOffer(offer.id, contentRevision),
-                      t("reviews.messages.submitted"),
-                    )
-                  }
-                >
-                  {t("reviews.actions.submit")}
-                </Button>
-              )}
-              {canWithdraw && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  loading={busy}
-                  onClick={() =>
-                    void runAction(
-                      () => reviewsApi.withdrawOffer(offer.id, contentRevision),
-                      t("reviews.messages.withdrawn"),
-                    )
-                  }
-                >
-                  {t("reviews.actions.withdraw")}
-                </Button>
-              )}
-              {canApprove && (
-                <Button
-                  size="sm"
-                  variant="primary"
-                  disabled={busy}
-                  onClick={() => setDecision("Approve")}
-                >
-                  {t("reviews.actions.approve")}
-                </Button>
-              )}
-              {canRequestChanges && (
-                <Button
-                  size="sm"
-                  variant="danger"
-                  disabled={busy}
-                  onClick={() => setDecision("RequestChanges")}
-                >
-                  {t("reviews.actions.requestChanges")}
-                </Button>
-              )}
-              {canRevoke && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={busy}
-                  onClick={() => setDecision("Revoke")}
-                >
-                  {t("reviews.actions.revoke")}
-                </Button>
-              )}
-            </div>
-          )}
+          <ReviewActions
+            busy={busy}
+            canSubmit={canSubmit}
+            canWithdraw={canWithdraw}
+            canApprove={canApprove}
+            canRequestChanges={canRequestChanges}
+            canRevoke={canRevoke}
+            canRelease={canRelease}
+            canWithdrawRelease={canWithdrawRelease}
+            onSubmit={() =>
+              void runAction(
+                () => reviewsApi.submitOffer(offer.id, contentRevision),
+                t("reviews.messages.submitted"),
+              )
+            }
+            onWithdraw={() =>
+              void runAction(
+                () => reviewsApi.withdrawOffer(offer.id, contentRevision),
+                t("reviews.messages.withdrawn"),
+              )
+            }
+            onDecision={setDecision}
+            onRelease={() => setOverridePrompt({ kind: "release" })}
+            onWithdrawRelease={() =>
+              void runAction(
+                () => reviewsApi.withdrawOfferRelease(offer.id),
+                t("reviews.messages.releaseWithdrawn"),
+              )
+            }
+          />
 
           <div>
             <h3 className="mb-2 text-xs font-semibold text-muted">
@@ -230,21 +212,43 @@ export default function ReviewCard({
           if (!decision) return
           const chosen = decision
           setDecision(null)
-          const successMsg =
-            chosen === "Approve"
-              ? t("reviews.messages.approved")
-              : chosen === "RequestChanges"
-                ? t("reviews.messages.changesRequested")
-                : t("reviews.messages.revoked")
-          void runAction(
-            () =>
-              reviewsApi.reviewOffer(offer.id, {
-                decision: chosen,
-                note,
-                contentRevision,
-              }),
-            successMsg,
-          )
+          void submitReview(chosen, note)
+        }}
+      />
+
+      <OverrideDialog
+        open={overridePrompt !== null}
+        title={
+          overridePrompt?.kind === "release"
+            ? t("reviews.override.releaseTitle")
+            : t("reviews.override.title")
+        }
+        description={
+          overridePrompt?.kind === "release"
+            ? t("reviews.override.releaseDescription")
+            : (overridePrompt?.message ?? "")
+        }
+        confirmLabel={
+          overridePrompt?.kind === "release"
+            ? t("reviews.override.releaseConfirm")
+            : t("reviews.override.confirm")
+        }
+        saving={busy}
+        onClose={() => setOverridePrompt(null)}
+        onConfirm={(reason) => {
+          if (!overridePrompt) return
+          if (overridePrompt.kind === "release") {
+            setOverridePrompt(null)
+            void runAction(
+              () => reviewsApi.releaseOffer(offer.id, reason),
+              t("reviews.messages.released"),
+            )
+            return
+          }
+          void submitReview(overridePrompt.decision, overridePrompt.note, {
+            flag: true,
+            reason,
+          })
         }}
       />
     </>

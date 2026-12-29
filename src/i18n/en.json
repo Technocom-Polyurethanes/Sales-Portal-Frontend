@@ -417,7 +417,9 @@
       "withdraw": "Withdraw submission",
       "approve": "Approve",
       "requestChanges": "Request changes",
-      "revoke": "Revoke approval"
+      "revoke": "Revoke approval",
+      "release": "Release without review",
+      "withdrawRelease": "Withdraw release"
     },
     "timeline": {
       "title": "Review history",
@@ -452,10 +454,22 @@
       "withdrawn": "Review submission withdrawn.",
       "approved": "Offer approved.",
       "changesRequested": "Changes requested.",
-      "revoked": "Approval revoked."
+      "revoked": "Approval revoked.",
+      "released": "Offer released for printing.",
+      "releaseWithdrawn": "Print release withdrawn."
     },
     "printLocked": "Awaiting review before printing",
-    "previewWatermark": "PREVIEW — NOT APPROVED FOR ISSUE"
+    "previewWatermark": "PREVIEW — NOT APPROVED FOR ISSUE",
+    "override": {
+      "title": "Admin override",
+      "statusTitle": "Override status lock",
+      "releaseTitle": "Release without review",
+      "releaseDescription": "Allow non-admin users to print this unapproved version. Any content edit will revoke this release.",
+      "releaseConfirm": "Release for printing",
+      "reasonLabel": "Reason (optional)",
+      "reasonPlaceholder": "Recorded in the activity log…",
+      "confirm": "Confirm override"
+    }
   },
   "customers": {
     "title": "Customers",
@@ -760,6 +774,11 @@
       "Sales": "Creates offers. Views and creates customers, materials and bank accounts.",
       "Accountant": "Uses data import and the catalogue. Offers are read only.",
       "Reviewer": "Reviews and approves offers and purchase orders before printing or issuing."
+    },
+    "forceDelete": {
+      "title": "Delete {name} and their documents?",
+      "description": "{name} has {count} document(s). Deactivating the account is recommended so past offers remain intact. Confirming will permanently delete the user and their documents.",
+      "confirm": "Force delete user"
     }
   },
   "system": {

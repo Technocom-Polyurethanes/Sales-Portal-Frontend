@@ -18,13 +18,15 @@ import { useToast } from "../../../components/ui/ToastProvider"
 
 import { useTranslation } from "../../../i18n/I18nProvider"
 
-import { useAsyncData } from "../../../lib/hooks/useAsyncData"
+import { isApiError } from "../../../lib/api/errors"
 
-import { useDelete } from "../../../lib/hooks/useDelete"
+import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 
 import { useSession } from "../../account/hooks/useSession"
 
 import { ROLES, type Role } from "../../account/permissions"
+
+import OverrideDialog from "../../reviews/components/OverrideDialog"
 
 import { USERS_PAGE_SIZE, userToFormValues, usersApi } from "../api"
 
@@ -59,6 +61,17 @@ export default function UsersPage() {
 
   const [busyId, setBusyId] = useState<string | undefined>()
 
+  const [deleteTarget, setDeleteTarget] = useState<UserRecord | undefined>()
+
+  const [deleteBusy, setDeleteBusy] = useState(false)
+
+  const [forceDelete, setForceDelete] = useState<{
+    user: UserRecord
+    count: number
+  } | null>(null)
+
+  const [forceBusy, setForceBusy] = useState(false)
+
   const { data, loading, error, reload, refresh, mutate } = useAsyncData(
     () => usersApi.list({ search, role, status, page }),
 
@@ -66,13 +79,54 @@ export default function UsersPage() {
     { live: ["users"] },
   )
 
-  const deletion = useDelete({
-    remove: (user: UserRecord) => usersApi.delete(user.id),
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setDeleteBusy(true)
+    try {
+      await usersApi.delete(deleteTarget.id)
+      notify(t("common.deleted", { name: deleteTarget.fullName }))
+      setDeleteTarget(undefined)
+      refresh()
+    } catch (cause) {
+      if (
+        isApiError(cause) &&
+        cause.status === 409 &&
+        cause.code === "user.has_documents"
+      ) {
+        const target = deleteTarget
+        setDeleteTarget(undefined)
+        setForceDelete({ user: target, count: cause.documentCount ?? 1 })
+        return
+      }
+      notify(
+        cause instanceof Error ? cause.message : t("common.somethingWrong"),
+        "error",
+      )
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
 
-    name: (user: UserRecord) => user.fullName,
-
-    onDeleted: refresh,
-  })
+  const confirmForceDelete = async (reason?: string) => {
+    if (!forceDelete) return
+    setForceBusy(true)
+    try {
+      await usersApi.delete(forceDelete.user.id, {
+        override: true,
+        overrideReason: reason,
+      })
+      notify(t("common.deleted", { name: forceDelete.user.fullName }))
+      setForceDelete(null)
+      refresh()
+    } catch (cause) {
+      notify(
+        cause instanceof Error ? cause.message : t("common.somethingWrong"),
+        "error",
+      )
+    } finally {
+      setForceBusy(false)
+    }
+  }
 
   const hasFilters = search.trim() !== "" || role !== "all" || status !== "all"
 
@@ -197,7 +251,7 @@ export default function UsersPage() {
             onEdit={setEditing}
             onResetPassword={setResetting}
             onToggleActive={toggleActive}
-            onDelete={user.id === me?.id ? undefined : deletion.setTarget}
+            onDelete={user.id === me?.id ? undefined : setDeleteTarget}
           />
         )}
         onPageChange={setPage}
@@ -233,12 +287,42 @@ export default function UsersPage() {
       )}
 
       <ConfirmDialog
-        open={deletion.target !== undefined}
-        title={deletion.title}
-        message={deletion.message}
-        loading={deletion.busy}
-        onConfirm={deletion.confirm}
-        onClose={() => deletion.setTarget(undefined)}
+        open={deleteTarget !== undefined}
+        title={
+          deleteTarget
+            ? t("common.deleteTitle", { name: deleteTarget.fullName })
+            : ""
+        }
+        message={
+          deleteTarget
+            ? t("common.deleteMessage", { name: deleteTarget.fullName })
+            : ""
+        }
+        loading={deleteBusy}
+        onConfirm={() => void confirmDelete()}
+        onClose={() => setDeleteTarget(undefined)}
+      />
+
+      <OverrideDialog
+        open={forceDelete !== null}
+        title={
+          forceDelete
+            ? t("users.forceDelete.title", { name: forceDelete.user.fullName })
+            : ""
+        }
+        description={
+          forceDelete
+            ? t("users.forceDelete.description", {
+                name: forceDelete.user.fullName,
+                count: forceDelete.count,
+              })
+            : ""
+        }
+        confirmLabel={t("users.forceDelete.confirm")}
+        variant="danger"
+        saving={forceBusy}
+        onClose={() => setForceDelete(null)}
+        onConfirm={(reason) => void confirmForceDelete(reason)}
       />
     </>
   )

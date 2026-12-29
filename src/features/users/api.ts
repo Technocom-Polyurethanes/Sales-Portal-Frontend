@@ -94,7 +94,20 @@ export const usersApi = {
     return api.post<void>(`/users/${id}/reset-password`, { newPassword })
   },
 
-  delete(id: string): Promise<void> {
-    return api.delete<void>(`/users/${id}`)
+  delete(
+    id: string,
+    options?: { override?: boolean; overrideReason?: string },
+  ): Promise<void> {
+    return api.delete<void>(
+      `/users/${id}`,
+      options?.override
+        ? {
+            override: true,
+            ...(options.overrideReason
+              ? { overrideReason: options.overrideReason }
+              : {}),
+          }
+        : undefined,
+    )
   },
 }

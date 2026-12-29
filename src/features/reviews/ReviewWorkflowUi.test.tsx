@@ -10,6 +10,7 @@ import { live } from "../../lib/live"
 import { cacheTagsFor, type LiveTopic } from "../../lib/live/topics"
 import { db } from "../../mock/db"
 import { offers as initialOffers } from "../../mock/data/offers"
+import { invalidateOfferReviewOnEdit } from "../../mock/reviews"
 
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
@@ -38,6 +39,13 @@ const pause = (ms: number) =>
   act(async () => {
     await new Promise((resolve) => setTimeout(resolve, ms))
   })
+
+const waitForText = async (target: () => string | null, expected: string) => {
+  for (let i = 0; i < 30; i += 1) {
+    if (target()?.includes(expected)) return
+    await pause(60)
+  }
+}
 
 describe("Offer review card and live unlock", () => {
   let container: HTMLDivElement
@@ -181,5 +189,102 @@ describe("Offer review card and live unlock", () => {
     })
     await pause(150)
     expect(printRoot?.querySelector(".offer-document")).toBeNull()
+  })
+
+  it("lets Admin release an offer so Sales can print, and relocks Sales print after a content edit", async () => {
+    const draft = db.offers[1]
+    await openOffer(draft.id, "acct-admin")
+
+    await act(async () => {
+      buttonByText("Release without review")?.click()
+    })
+    await pause(80)
+
+    const reasonBox = document.getElementById("override-reason") as HTMLTextAreaElement
+    expect(reasonBox).not.toBeNull()
+    await act(async () => {
+      reasonBox.value = "Urgent client meeting"
+      reasonBox.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await act(async () => {
+      buttonByText("Release for printing")?.click()
+    })
+    await waitForText(() => container.textContent, "Issued without approval")
+
+    expect(draft.releasedAt).toBeTruthy()
+    expect(container.textContent).toContain("Issued without approval")
+
+    // Sales can now print the released draft without a watermark.
+    await openOffer(draft.id, "acct-sales")
+    expect(container.querySelector(".offer-preview .doc-watermark")).toBeNull()
+    const salesPrint = buttonByText("Print")
+    expect(salesPrint?.disabled).toBe(false)
+    await act(async () => {
+      salesPrint!.click()
+    })
+    await pause(200)
+    expect(window.print).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      window.dispatchEvent(new Event("afterprint"))
+    })
+
+    // Editing the content invalidates the release and relocks Sales printing live.
+    invalidateOfferReviewOnEdit(draft)
+    await emitLive(["offers", "reviews"])
+    await waitForText(() => container.textContent, "Awaiting review before printing")
+
+    expect(buttonByText("Print")?.disabled).toBe(true)
+    expect(container.textContent).toContain("Awaiting review before printing")
+    expect(container.querySelector(".offer-preview .doc-watermark")).not.toBeNull()
+  })
+
+  it("prompts Admin to override issue-without-approval and self-approval locks", async () => {
+    const draft = db.offers[1]
+    await openOffer(draft.id, "acct-admin")
+
+    await act(async () => {
+      buttonByText("Change status")?.click()
+    })
+    await pause(80)
+    await act(async () => {
+      buttonByText("Issued")?.click()
+    })
+    await waitForText(() => document.body.textContent, "Override status lock")
+
+    expect(document.body.textContent).toContain("Override status lock")
+    await act(async () => {
+      buttonByText("Confirm override")?.click()
+    })
+    await waitForText(() => container.textContent, "Issued without approval")
+
+    expect(draft.status).toBe("issued")
+    expect(container.textContent).toContain("Issued without approval")
+
+    // Now test Admin self-approval override on a draft owned by the Admin.
+    draft.status = "draft"
+    draft.reviewStatus = "PendingReview"
+    draft.createdByName = "Amgad Anwar"
+    await emitLive(["offers", "reviews"])
+    await pause(300)
+
+    await act(async () => {
+      buttonByText("Approve")?.click()
+    })
+    await pause(80)
+    const approveConfirm = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'),
+    ).find((b) => b.textContent?.trim() === "Approve")
+    await act(async () => {
+      approveConfirm?.click()
+    })
+    await waitForText(() => document.body.textContent, "Admin override")
+
+    expect(document.body.textContent).toContain("Admin override")
+    await act(async () => {
+      buttonByText("Confirm override")?.click()
+    })
+    await waitForText(() => String(draft.reviewStatus), "Approved")
+
+    expect(draft.reviewStatus).toBe("Approved")
   })
 })
