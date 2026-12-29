@@ -6,7 +6,13 @@ export type OfferDetailsActionsProps = {
   canWrite: boolean
   canDelete: boolean
   canPrint: boolean
+  canSubmit?: boolean
+  canWithdraw?: boolean
+  canChangeStatus?: boolean
   printing?: boolean
+  submitting?: boolean
+  onSubmitReview?: () => void
+  onWithdrawReview?: () => void
   onChangeStatus: () => void
   onPrint: () => void
   onEdit: () => void
@@ -17,7 +23,13 @@ export default function OfferDetailsActions({
   canWrite,
   canDelete,
   canPrint,
+  canSubmit = false,
+  canWithdraw = false,
+  canChangeStatus = canWrite,
   printing = false,
+  submitting = false,
+  onSubmitReview,
+  onWithdrawReview,
   onChangeStatus,
   onPrint,
   onEdit,
@@ -29,10 +41,33 @@ export default function OfferDetailsActions({
   return (
     <div className="w-full shrink-0 border-t border-line-soft pt-4 lg:w-auto lg:border-t-0 lg:pt-0">
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3 lg:justify-end lg:gap-4">
-        {canWrite && (
+        {canSubmit && onSubmitReview && (
           <Button
             size="sm"
             variant="primary"
+            className={actionButtonClass}
+            loading={submitting}
+            icon={<Icon name="check" size={16} />}
+            onClick={onSubmitReview}
+          >
+            {t("reviews.actions.submit")}
+          </Button>
+        )}
+        {canWithdraw && onWithdrawReview && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className={actionButtonClass}
+            loading={submitting}
+            onClick={onWithdrawReview}
+          >
+            {t("reviews.actions.withdraw")}
+          </Button>
+        )}
+        {canChangeStatus && (
+          <Button
+            size="sm"
+            variant={canSubmit ? "secondary" : "primary"}
             className={actionButtonClass}
             aria-label={t("offers.details.statusTitle")}
             title={t("offers.details.statusTitle")}

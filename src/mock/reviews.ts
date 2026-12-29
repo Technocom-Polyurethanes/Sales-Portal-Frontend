@@ -52,7 +52,7 @@ export function offerReviewFields(offer: Offer) {
   const creatorId = ownerUserId(offer)
   const submittedById = (offer as MockOfferMeta).submittedByUserId
   const canReview =
-    isLatestInChain(offer) &&
+    (isLatestInChain(offer) || issuedWithoutApproval) &&
     (account.role === "Admin" || account.role === "Reviewer") &&
     (account.role === "Admin" ||
       (account.id !== creatorId && account.id !== submittedById))

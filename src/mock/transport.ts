@@ -805,6 +805,29 @@ const routes: Route[] = [
         })
       }
 
+      if (Array.isArray(input.lines)) {
+        input.lines = input.lines.map((line: any) => {
+          const uom = normalizeUom(line.uom)
+          const quantityKg = totalQuantityKg(line.packaging ?? [])
+          const packages = totalPackages(line.packaging ?? [])
+          const qty = Number.isFinite(line.quantity)
+            ? line.quantity
+            : billedQuantity(uom, quantityKg, packages)
+          const rate = Number(line.ratePerKg ?? 0)
+          const disc = Number(line.discountPercent ?? 0)
+          return {
+            ...line,
+            productId: line.productId ?? line.materialId,
+            uom,
+            quantityKg,
+            quantity: qty,
+            amount: Number.isFinite(line.amount)
+              ? line.amount
+              : qty * rate * (1 - disc / 100),
+          }
+        })
+      }
+
       Object.assign(offer, input, {
         id: offer.id,
         status: offer.status,

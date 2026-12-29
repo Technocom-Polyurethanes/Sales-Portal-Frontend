@@ -72,10 +72,14 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 
 /** The role named by the API, or undefined for a missing or unknown value. */
 export function normalizeRole(
-  value: string | undefined | null,
+  value: string | number | undefined | null,
 ): Role | undefined {
+  if (typeof value === "number" && Number.isInteger(value)) {
+    return ROLES[value]
+  }
+  if (typeof value !== "string") return undefined
   return ROLES.find(
-    (role) => role.toLowerCase() === value?.trim().toLowerCase(),
+    (role) => role.toLowerCase() === value.trim().toLowerCase(),
   )
 }
 

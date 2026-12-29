@@ -186,6 +186,7 @@
     },
     "builder": {
       "title": "New Offer",
+      "editTitle": "Edit Offer",
       "subtitle": "Fill in the details. Your document updates as you go.",
       "step": "Step {step} of {total}",
       "saveDraft": "Save as draft",
@@ -459,6 +460,8 @@
       "releaseWithdrawn": "Print release withdrawn."
     },
     "printLocked": "Awaiting review before printing",
+    "filterLabel": "Review status",
+    "filterAll": "All review states",
     "override": {
       "title": "Admin override",
       "statusTitle": "Override status lock",

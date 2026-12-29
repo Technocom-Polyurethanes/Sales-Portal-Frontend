@@ -8,6 +8,7 @@ import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 import { usePermissions } from "../../account/hooks/usePermissions"
 import type { Offer } from "../../offers/types"
 import { reviewsApi } from "../api"
+import { formatReviewError } from "../errors"
 import type { ReviewDecision } from "../types"
 import OverrideDialog from "./OverrideDialog"
 import ReviewActionDialog from "./ReviewActionDialog"
@@ -117,10 +118,7 @@ export default function ReviewCard({
         })
         return
       }
-      notify(
-        cause instanceof Error ? cause.message : t("common.somethingWrong"),
-        "error",
-      )
+      notify(formatReviewError(cause, t("common.somethingWrong")), "error")
     } finally {
       setBusy(false)
     }
@@ -137,10 +135,7 @@ export default function ReviewCard({
       onUpdated()
       history.refresh()
     } catch (cause) {
-      notify(
-        cause instanceof Error ? cause.message : t("common.somethingWrong"),
-        "error",
-      )
+      notify(formatReviewError(cause, t("common.somethingWrong")), "error")
     } finally {
       setBusy(false)
     }

@@ -282,4 +282,92 @@ describe("Offer review card and live unlock", () => {
 
     expect(draft.reviewStatus).toBe("Approved")
   })
+
+  it("shows Submit/Withdraw in the details header on a saved draft and hides Change status until approved for Sales", async () => {
+    const draft = db.offers[1]
+    await openOffer(draft.id, "acct-sales")
+
+    // Offer details header (<main> <section>) has Submit for review directly beside Print/Edit/Delete.
+    const header = container.querySelector("main section")!
+    const headerSubmit = Array.from(header.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Submit for review",
+    )
+    expect(headerSubmit).toBeDefined()
+    expect(
+      Array.from(header.querySelectorAll("button")).find(
+        (b) => b.textContent?.trim() === "Change status",
+      ),
+    ).toBeUndefined()
+
+    await act(async () => {
+      headerSubmit!.click()
+    })
+    await waitForText(() => container.textContent, "Withdraw submission")
+
+    expect(draft.reviewStatus).toBe("PendingReview")
+    const headerWithdraw = Array.from(
+      container.querySelector("main section")!.querySelectorAll("button"),
+    ).find((b) => b.textContent?.trim() === "Withdraw submission")
+    expect(headerWithdraw).toBeDefined()
+
+    await act(async () => {
+      headerWithdraw!.click()
+    })
+    await waitForText(() => String(draft.reviewStatus), "NotSubmitted")
+    expect(draft.reviewStatus).toBe("NotSubmitted")
+  })
+
+  it("edits a saved draft in place at /offers/:id/edit and offers Step 1 Submit for review", async () => {
+    const draft = db.offers[1]
+    draft.releasedAt = new Date().toISOString()
+    draft.releasedByName = "Amgad Anwar"
+    const countBefore = db.offers.length
+
+    await openOffer(draft.id, "acct-sales")
+    await act(async () => {
+      buttonByText("Edit")?.click()
+    })
+    await waitForText(() => container.textContent, "Customer & basics")
+
+    expect(window.location.pathname).toBe(`/offers/${draft.id}/edit`)
+
+    // Since all 5 steps are complete on this saved draft, Submit for review appears on Step 1.
+    const step1Submit = buttonByText("Submit for review")
+    expect(step1Submit).toBeDefined()
+
+    await act(async () => {
+      step1Submit!.click()
+    })
+    await waitForText(() => window.location.pathname, `/offers/${draft.id}`)
+    await pause(250)
+
+    expect(db.offers.length).toBe(countBefore)
+    expect(draft.version).toBe(1)
+    expect(draft.contentRevision).toBe(2)
+    expect(draft.releasedAt).toBeUndefined()
+    expect(draft.reviewStatus).toBe("PendingReview")
+  })
+
+  it("filters offers list by reviewStatus", async () => {
+    db.offers[1].reviewStatus = "PendingReview"
+    await openOffer(db.offers[1].id, "acct-sales")
+    const backLink = container.querySelector<HTMLAnchorElement>('a[href="/offers"]')
+    await act(async () => {
+      backLink?.click()
+    })
+    await waitForText(() => container.textContent, "Review status")
+
+    const reviewSelect = container.querySelector<HTMLSelectElement>(
+      'select[aria-label="Review status"]',
+    )!
+    expect(reviewSelect).not.toBeNull()
+    await act(async () => {
+      reviewSelect.value = "PendingReview"
+      reviewSelect.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+    await pause(250)
+
+    expect(container.textContent).toContain(db.offers[1].reference)
+    expect(container.textContent).not.toContain(db.offers[0].reference)
+  })
 })

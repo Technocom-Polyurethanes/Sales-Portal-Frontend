@@ -24,6 +24,8 @@ import ReviewCard from "../../reviews/components/ReviewCard"
 
 import OverrideDialog from "../../reviews/components/OverrideDialog"
 
+import { formatReviewError } from "../../reviews/errors"
+
 import { reviewsApi } from "../../reviews/api"
 
 import OfferDetailsActions from "../components/OfferDetailsActions"
@@ -109,6 +111,8 @@ export default function OfferDetailsPage() {
   const [saving, setSaving] = useState(false)
 
   const [printing, setPrinting] = useState(false)
+
+  const [submittingReview, setSubmittingReview] = useState(false)
 
   const handlePrint = async () => {
     if (!data || !documentData || printing) return
@@ -298,6 +302,48 @@ export default function OfferDetailsPage() {
     !versions ||
     versions.length === 0 ||
     offer.version >= Math.max(...versions.map((v) => v.version))
+  const reviewStatus = offer.reviewStatus ?? "NotSubmitted"
+  const canSubmitReview =
+    canWrite &&
+    isLatestVersion &&
+    offer.status === "draft" &&
+    (reviewStatus === "NotSubmitted" || reviewStatus === "ChangesRequested")
+  const canWithdrawReview =
+    canWrite && isLatestVersion && reviewStatus === "PendingReview"
+  const canChangeStatus =
+    canWrite &&
+    (isAdmin ||
+      offer.status !== "draft" ||
+      reviewStatus === "Approved" ||
+      reviewStatus === "Exempt")
+
+  const handleSubmitReview = async () => {
+    if (submittingReview) return
+    setSubmittingReview(true)
+    try {
+      await reviewsApi.submitOffer(offer.id, offer.contentRevision ?? 1)
+      notify(t("reviews.messages.submitted"), "success")
+      refresh()
+    } catch (cause) {
+      notify(formatReviewError(cause, t("common.somethingWrong")), "error")
+    } finally {
+      setSubmittingReview(false)
+    }
+  }
+
+  const handleWithdrawReview = async () => {
+    if (submittingReview) return
+    setSubmittingReview(true)
+    try {
+      await reviewsApi.withdrawOffer(offer.id, offer.contentRevision ?? 1)
+      notify(t("reviews.messages.withdrawn"), "success")
+      refresh()
+    } catch (cause) {
+      notify(formatReviewError(cause, t("common.somethingWrong")), "error")
+    } finally {
+      setSubmittingReview(false)
+    }
+  }
 
   return (
     <>
@@ -352,10 +398,22 @@ export default function OfferDetailsPage() {
             canWrite={canWrite}
             canDelete={canDelete}
             canPrint={Boolean(offer.canPrint)}
+            canSubmit={canSubmitReview}
+            canWithdraw={canWithdrawReview}
+            canChangeStatus={canChangeStatus}
             printing={printing}
+            submitting={submittingReview}
+            onSubmitReview={() => void handleSubmitReview()}
+            onWithdrawReview={() => void handleWithdrawReview()}
             onChangeStatus={() => setStatusOpen(true)}
             onPrint={() => void handlePrint()}
-            onEdit={() => navigate(`/offers/new?from=${offer.id}`)}
+            onEdit={() =>
+              navigate(
+                offer.status === "draft"
+                  ? `/offers/${offer.id}/edit`
+                  : `/offers/new?from=${offer.id}`,
+              )
+            }
             onDelete={() => deletion.setTarget(offer)}
           />
         </div>
@@ -506,6 +564,8 @@ export default function OfferDetailsPage() {
       <StatusDialog
         open={statusOpen}
         status={offer.status}
+        reviewStatus={reviewStatus}
+        isAdmin={isAdmin}
         saving={saving}
         onSelect={(status) => void changeStatus(status)}
         onClose={() => setStatusOpen(false)}

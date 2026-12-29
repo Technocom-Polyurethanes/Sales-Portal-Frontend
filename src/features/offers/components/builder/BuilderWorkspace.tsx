@@ -11,6 +11,7 @@ import { settingsApi } from "../../../settings/api"
 import { usePdfLanguage } from "../../../../pdf/PdfLanguageProvider"
 import { normalizeRole } from "../../../account/permissions"
 import { reviewsApi } from "../../../reviews/api"
+import { formatReviewError } from "../../../reviews/errors"
 import { offersApi } from "../../api"
 import { banksForOffer } from "../../bankSelection"
 import { buildDocumentData } from "../../document"
@@ -39,6 +40,7 @@ export type BuilderWorkspaceProps = {
   initialDraft?: OfferDraft
   version: number
   parentOfferId?: string
+  editingOfferId?: string
   user?: AccountUser | undefined
 }
 
@@ -48,6 +50,7 @@ export default function BuilderWorkspace({
   initialDraft,
   version,
   parentOfferId,
+  editingOfferId,
   user,
 }: BuilderWorkspaceProps) {
   const { t } = useTranslation()
@@ -73,14 +76,19 @@ export default function BuilderWorkspace({
   // The form is kept in the browser until it is saved, one slot per user and source offer.
   const persistence = useMemo(
     () => ({
-      key: builderDraftKey(user?.id, parentOfferId),
-      isRevision: Boolean(parentOfferId),
-      sequenceEditable: catalog.isFirstDocument && !parentOfferId,
+      key: builderDraftKey(
+        user?.id,
+        editingOfferId ? `edit-${editingOfferId}` : parentOfferId,
+      ),
+      isRevision: Boolean(editingOfferId ? version > 1 : parentOfferId),
+      isEditing: Boolean(editingOfferId),
+      sequenceEditable:
+        catalog.isFirstDocument && !parentOfferId && !editingOfferId,
       customers: catalog.customers,
       banks: catalog.banks,
       paymentTerms: catalog.paymentTerms,
     }),
-    [user?.id, parentOfferId, catalog],
+    [user?.id, parentOfferId, editingOfferId, version, catalog],
   )
 
   const controller = useOfferBuilder({
@@ -207,6 +215,7 @@ export default function BuilderWorkspace({
   )
   const furthestStep = furthestOpenStep(issuesByStep)
   const stepComplete = issuesByStep.map((issues) => issues.length === 0)
+  const allStepsComplete = stepComplete.every(Boolean)
 
   // A restored form can reopen on a step the stepper would still lock (a customer that no
   // longer exists, say), so it lands on the furthest step that is open instead.
@@ -300,10 +309,10 @@ export default function BuilderWorkspace({
     setSaving(mode)
     let saved
     try {
-      saved = await offersApi.create(
-        draftToPayload(draft, { version, parentOfferId }),
-        draft.idempotencyKey,
-      )
+      const payload = draftToPayload(draft, { version, parentOfferId })
+      saved = editingOfferId
+        ? await offersApi.update(editingOfferId, payload)
+        : await offersApi.create(payload, draft.idempotencyKey)
     } catch (e) {
       // The draft stays in storage and keeps its Idempotency-Key, so saving again is safe.
       // A cross-year server refusal is shown on the date field (Admin may override).
@@ -334,8 +343,11 @@ export default function BuilderWorkspace({
       try {
         await reviewsApi.submitOffer(saved.id, saved.contentRevision ?? 1)
         notify(t("offers.builder.submitted"))
-      } catch {
-        notify(t("offers.builder.submitFailed"), "warning")
+      } catch (submitError) {
+        notify(
+          formatReviewError(submitError, t("offers.builder.submitFailed")),
+          "warning",
+        )
       }
     } else if (mode === "issued") {
       try {
@@ -486,9 +498,21 @@ export default function BuilderWorkspace({
             </Button>
 
             {controller.step < steps.length - 1 ? (
-              <Button variant="primary" onClick={goNext}>
-                {t("common.next")}
-              </Button>
+              <>
+                {allStepsComplete && (
+                  <Button
+                    variant="secondary"
+                    loading={saving === "submit"}
+                    disabled={saving !== null}
+                    onClick={() => void save("submit")}
+                  >
+                    {t("offers.builder.submitReview")}
+                  </Button>
+                )}
+                <Button variant="primary" onClick={goNext}>
+                  {t("common.next")}
+                </Button>
+              </>
             ) : isAdmin ? (
               <>
                 <Button

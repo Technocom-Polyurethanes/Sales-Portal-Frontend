@@ -52,6 +52,8 @@ export type BuilderPersistence = RestoreContext & {
   key: string
   /** A new version of an existing offer: its reference comes from the source and is kept. */
   isRevision: boolean
+  /** Editing an existing saved draft in place: keeps its reference without bumping version. */
+  isEditing?: boolean
   /** Only the very first document of this kind lets the user choose the starting sequence number. */
   sequenceEditable: boolean
 }
@@ -79,7 +81,7 @@ export function restoreBuilderDraft(
 
   const clean = sanitizeRestoredDraft(stored.draft, persistence)
 
-  if (persistence.isRevision) {
+  if (persistence.isRevision || persistence.isEditing) {
     return {
       draft: prepareBuilderDraft(clean, currentSequence, user),
       step: stored.step,
