@@ -459,7 +459,6 @@
       "releaseWithdrawn": "Print release withdrawn."
     },
     "printLocked": "Awaiting review before printing",
-    "previewWatermark": "PREVIEW — NOT APPROVED FOR ISSUE",
     "override": {
       "title": "Admin override",
       "statusTitle": "Override status lock",

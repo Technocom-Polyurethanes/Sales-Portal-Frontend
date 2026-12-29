@@ -488,13 +488,6 @@ export default function OfferDetailsPage() {
               <OfferDocumentPreview
                 data={documentData}
                 language={documentLanguage}
-                watermark={
-                  offer.reviewStatus !== "Approved" &&
-                  offer.reviewStatus !== "Exempt" &&
-                  !offer.isReleased
-                    ? t("reviews.previewWatermark")
-                    : undefined
-                }
               />
             )}
           </div>

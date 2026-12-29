@@ -7,17 +7,8 @@ import {
   resetDocumentTitleStateForTests,
   setUnreadTitleCount,
 } from "../lib/documentTitle"
-import OfferDocumentPreview from "./OfferDocumentPreview"
 import { PrintProvider, usePrintOffer } from "./PrintProvider"
 import type { OfferDocumentData } from "./templates/types"
-
-if (!("ResizeObserver" in globalThis)) {
-  globalThis.ResizeObserver = (class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as unknown as typeof ResizeObserver)
-}
 
 const data: OfferDocumentData = {
   companyName: "TECHNOCOM",
@@ -223,32 +214,5 @@ describe("print provider", () => {
       window.dispatchEvent(new PopStateEvent("popstate"))
     })
     expect(printRoot?.querySelector(".offer-document")).toBeNull()
-  })
-
-  it("renders a watermark only in OfferDocumentPreview and never inside #print-root", async () => {
-    const root = createRoot(container)
-    await act(async () => {
-      root.render(
-        <PrintProvider>
-          <OfferDocumentPreview
-            data={data}
-            language="en"
-            watermark="PREVIEW — NOT APPROVED FOR ISSUE"
-          />
-          <PrintButton />
-        </PrintProvider>,
-      )
-    })
-
-    const previewWatermarks = container.querySelectorAll(".offer-preview .doc-watermark")
-    expect(previewWatermarks.length).toBeGreaterThan(0)
-    expect(previewWatermarks[0].textContent).toBe("PREVIEW — NOT APPROVED FOR ISSUE")
-
-    await act(async () => {
-      container.querySelector("button")?.click()
-    })
-    const printRoot = document.getElementById("print-root")
-    expect(printRoot?.querySelector(".offer-document")).not.toBeNull()
-    expect(printRoot?.querySelector(".doc-watermark")).toBeNull()
   })
 })

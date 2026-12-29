@@ -149,13 +149,11 @@ describe("Offer review card and live unlock", () => {
     expect(container.textContent).not.toContain("Awaiting review before printing")
   })
 
-  it("shows preview watermark when unapproved, gates print by role, and clears #print-root on navigation", async () => {
+  it("gates print by role and clears #print-root after printing and on navigation", async () => {
     const draft = db.offers[1]
     await openOffer(draft.id, "acct-sales")
 
-    const watermark = container.querySelector(".offer-preview .doc-watermark")
-    expect(watermark?.textContent).toBe("PREVIEW — NOT APPROVED FOR ISSUE")
-    expect(document.querySelector("#print-root .doc-watermark")).toBeNull()
+    expect(buttonByText("Print")?.disabled).toBe(true)
     expect(window.print).not.toHaveBeenCalled()
 
     await openOffer(draft.id, "acct-admin")
@@ -169,7 +167,6 @@ describe("Offer review card and live unlock", () => {
     expect(window.print).toHaveBeenCalledTimes(1)
     const printRoot = document.getElementById("print-root")
     expect(printRoot?.querySelector(".offer-document")).not.toBeNull()
-    expect(printRoot?.querySelector(".doc-watermark")).toBeNull()
 
     await act(async () => {
       window.dispatchEvent(new Event("afterprint"))
@@ -214,9 +211,8 @@ describe("Offer review card and live unlock", () => {
     expect(draft.releasedAt).toBeTruthy()
     expect(container.textContent).toContain("Issued without approval")
 
-    // Sales can now print the released draft without a watermark.
+    // Sales can now print the released draft.
     await openOffer(draft.id, "acct-sales")
-    expect(container.querySelector(".offer-preview .doc-watermark")).toBeNull()
     const salesPrint = buttonByText("Print")
     expect(salesPrint?.disabled).toBe(false)
     await act(async () => {
@@ -235,7 +231,6 @@ describe("Offer review card and live unlock", () => {
 
     expect(buttonByText("Print")?.disabled).toBe(true)
     expect(container.textContent).toContain("Awaiting review before printing")
-    expect(container.querySelector(".offer-preview .doc-watermark")).not.toBeNull()
   })
 
   it("prompts Admin to override issue-without-approval and self-approval locks", async () => {
