@@ -177,6 +177,22 @@
       "updatedAt": "Last modified",
       "unknownUser": "Unknown user"
     },
+    "card": {
+      "review": "Review",
+      "updatedBy": "Updated by",
+      "noCustomerYet": "No customer yet",
+      "noItemsYet": "No items yet",
+      "noDate": "—",
+      "deleteLabel": "Delete {reference}",
+      "reviewLabels": {
+        "NotSubmitted": "Not submitted",
+        "PendingReview": "Pending",
+        "ChangesRequested": "Changes requested",
+        "Approved": "Approved",
+        "Exempt": "Issued before review",
+        "IssuedWithoutApproval": "Issued without approval"
+      }
+    },
     "status": {
       "draft": "Draft",
       "issued": "Issued",

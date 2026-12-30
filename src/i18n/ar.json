@@ -177,6 +177,22 @@
       "updatedAt": "آخر تعديل",
       "unknownUser": "مستخدم غير معروف"
     },
+    "card": {
+      "review": "المراجعة",
+      "updatedBy": "آخر تحديث بواسطة",
+      "noCustomerYet": "لا يوجد عميل بعد",
+      "noItemsYet": "لا توجد بنود بعد",
+      "noDate": "—",
+      "deleteLabel": "حذف {reference}",
+      "reviewLabels": {
+        "NotSubmitted": "لم تُرسل",
+        "PendingReview": "قيد المراجعة",
+        "ChangesRequested": "مطلوب تعديلات",
+        "Approved": "تمت الموافقة",
+        "Exempt": "صدر قبل نظام المراجعة",
+        "IssuedWithoutApproval": "صدر دون موافقة"
+      }
+    },
     "status": {
       "draft": "مسودة",
       "issued": "صادر",

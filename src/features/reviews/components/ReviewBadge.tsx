@@ -10,6 +10,8 @@ export type ReviewBadgeProps = {
   reviewedByName?: string | null
   reviewedAt?: string | null
   className?: string
+  compact?: boolean
+  testId?: string
 }
 
 const STYLES: Record<ReviewStatus | "IssuedWithoutApproval", string> = {
@@ -37,6 +39,8 @@ export default function ReviewBadge({
   reviewedByName,
   reviewedAt,
   className = "",
+  compact = false,
+  testId,
 }: ReviewBadgeProps) {
   const { t, language } = useTranslation()
   const locale = localeForLanguage(language)
@@ -57,6 +61,7 @@ export default function ReviewBadge({
 
   return (
     <span
+      data-testid={testId}
       title={tooltip || undefined}
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${STYLES[key]} ${className}`}
     >
@@ -64,7 +69,9 @@ export default function ReviewBadge({
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-full ${DOTS[key]}`}
       />
-      {t(`reviews.badges.${key}`)}
+      {t(
+        compact ? `offers.card.reviewLabels.${key}` : `reviews.badges.${key}`,
+      )}
     </span>
   )
 }
