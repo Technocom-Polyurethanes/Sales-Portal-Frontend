@@ -10,26 +10,16 @@ export type ReviewBadgeProps = {
   reviewedByName?: string | null
   reviewedAt?: string | null
   className?: string
-  compact?: boolean
   testId?: string
 }
 
 const STYLES: Record<ReviewStatus | "IssuedWithoutApproval", string> = {
-  NotSubmitted: "bg-surface-soft text-muted border-line-soft",
-  PendingReview: "bg-warning/10 text-warning border-warning/30",
-  ChangesRequested: "bg-danger/10 text-danger border-danger/30",
-  Approved: "bg-success/10 text-success border-success/30",
-  Exempt: "bg-surface-soft text-muted border-line-soft",
-  IssuedWithoutApproval: "bg-warning/15 text-warning border-warning/40",
-}
-
-const DOTS: Record<ReviewStatus | "IssuedWithoutApproval", string> = {
-  NotSubmitted: "bg-muted",
-  PendingReview: "bg-warning",
-  ChangesRequested: "bg-danger",
-  Approved: "bg-success",
-  Exempt: "bg-muted",
-  IssuedWithoutApproval: "bg-warning",
+  NotSubmitted: "bg-neutral-200 text-neutral-700",
+  PendingReview: "bg-warning/10 text-warning",
+  ChangesRequested: "bg-danger/10 text-danger",
+  Approved: "bg-success/10 text-success",
+  Exempt: "bg-sky-100 text-sky-800",
+  IssuedWithoutApproval: "bg-sky-100 text-sky-800",
 }
 
 export default function ReviewBadge({
@@ -39,7 +29,6 @@ export default function ReviewBadge({
   reviewedByName,
   reviewedAt,
   className = "",
-  compact = false,
   testId,
 }: ReviewBadgeProps) {
   const { t, language } = useTranslation()
@@ -63,15 +52,9 @@ export default function ReviewBadge({
     <span
       data-testid={testId}
       title={tooltip || undefined}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${STYLES[key]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${STYLES[key]} ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ${DOTS[key]}`}
-      />
-      {t(
-        compact ? `offers.card.reviewLabels.${key}` : `reviews.badges.${key}`,
-      )}
+      {t(`reviews.badges.${key}`)}
     </span>
   )
 }

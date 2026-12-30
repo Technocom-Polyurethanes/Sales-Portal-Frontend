@@ -85,7 +85,6 @@ describe("OfferCard", () => {
     expect(byTestId("total").textContent).toBe(
       formatCurrency(100, "EGP", "en-US"),
     )
-    expect(container!.textContent).toContain("Review")
     expect(byTestId("review-badge").textContent).toBe("Not submitted")
     expect(container!.textContent).toContain("Created by")
     expect(byTestId("created-by").textContent).toBe("Amgad Anwar")
@@ -126,11 +125,9 @@ describe("OfferCard", () => {
 
     render(offer)
     expect(byTestId("review-badge").textContent).toBe(en)
-    expect(container!.textContent).toContain("Review")
 
     render(offer, {}, "ar")
     expect(byTestId("review-badge").textContent).toBe(ar)
-    expect(container!.textContent).toContain("المراجعة")
   })
 
   it("includes reviewer name and date in the badge tooltip when present", () => {

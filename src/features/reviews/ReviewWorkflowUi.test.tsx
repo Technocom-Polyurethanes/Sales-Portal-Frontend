@@ -132,9 +132,8 @@ describe("Offer review card and live unlock", () => {
     await act(async () => {
       submitBtn!.click()
     })
-    await pause(250)
-
-    expect(container.textContent).toContain("Awaiting review")
+    await waitForText(() => container.textContent, "Pending")
+    expect(container.textContent).toContain("Pending")
     expect(buttonByText("Print")?.disabled).toBe(true)
 
     // Simulate approval occurring in another browser and arriving via live SSE "reviews" topic.

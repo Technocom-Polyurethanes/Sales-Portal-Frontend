@@ -28,7 +28,7 @@ export default function OfferCard({ offer, onOpen, onDelete }: OfferCardProps) {
     <article
       dir={getDirection(language)}
       onClick={() => onOpen(offer)}
-      className="flex h-full w-full flex-col gap-3 rounded-card border border-line bg-surface px-[18px] pt-4 pb-3 hover-fine:border-primary/40"
+      className="flex h-full w-full flex-col gap-3 rounded-card border border-line bg-surface px-4.5 pt-4 pb-3 cursor-pointer"
     >
       <div className="flex items-start justify-between gap-3">
         <bdi
@@ -39,13 +39,13 @@ export default function OfferCard({ offer, onOpen, onDelete }: OfferCardProps) {
           {customer}
         </bdi>
         <span data-testid="status-chip" className="shrink-0">
-          <Badge variant={offer.status} className="h-[26px] py-0">
+          <Badge variant={offer.status} className="h-6.5 py-0">
             {t(`offers.status.${offer.status}`)}
           </Badge>
         </span>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[13px]">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           data-testid="reference"
@@ -54,7 +54,7 @@ export default function OfferCard({ offer, onOpen, onDelete }: OfferCardProps) {
             event.stopPropagation()
             onOpen(offer)
           }}
-          className="min-w-0 truncate font-semibold text-primary hover-fine:text-primary-hover"
+          className="min-w-0 truncate font-semibold text-primary"
         >
           <bdi>{offer.reference}</bdi>
         </button>
@@ -84,11 +84,9 @@ export default function OfferCard({ offer, onOpen, onDelete }: OfferCardProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="text-muted">{t("offers.card.review")}</span>
         <ReviewBadge
-          compact
           testId="review-badge"
-          className="text-[13px]"
+          className="text-sm"
           reviewStatus={offer.reviewStatus}
           issuedWithoutApproval={offer.issuedWithoutApproval}
           isReleased={offer.isReleased}
@@ -151,7 +149,7 @@ export default function OfferCard({ offer, onOpen, onDelete }: OfferCardProps) {
               event.stopPropagation()
               onDelete(offer)
             }}
-            className="activity-press flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line-soft text-deduction hover-fine:border-danger/40 hover-fine:bg-danger/5"
+            className="activity-press flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-deduction border-danger/40 bg-danger/5 hover:bg-danger hover:text-white transition-all"
           >
             <Icon name="trash" size={18} />
           </button>

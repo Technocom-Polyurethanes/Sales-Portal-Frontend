@@ -178,20 +178,11 @@
       "unknownUser": "Unknown user"
     },
     "card": {
-      "review": "Review",
       "updatedBy": "Updated by",
       "noCustomerYet": "No customer yet",
       "noItemsYet": "No items yet",
       "noDate": "—",
-      "deleteLabel": "Delete {reference}",
-      "reviewLabels": {
-        "NotSubmitted": "Not submitted",
-        "PendingReview": "Pending",
-        "ChangesRequested": "Changes requested",
-        "Approved": "Approved",
-        "Exempt": "Issued before review",
-        "IssuedWithoutApproval": "Issued without approval"
-      }
+      "deleteLabel": "Delete {reference}"
     },
     "status": {
       "draft": "Draft",
@@ -422,8 +413,8 @@
   "reviews": {
     "cardTitle": "Review status",
     "badges": {
-      "NotSubmitted": "Draft, not submitted",
-      "PendingReview": "Awaiting review",
+      "NotSubmitted": "Not submitted",
+      "PendingReview": "Pending",
       "ChangesRequested": "Changes requested",
       "Approved": "Approved",
       "Exempt": "Issued before review",
