@@ -12,11 +12,15 @@ import PageHeader from "../../../app/layout/PageHeader"
 
 import PagedCards from "../../../components/PagedCards"
 
+import Select from "../../../components/ui/Select"
+
 import { useTranslation } from "../../../i18n/I18nProvider"
 
 import { useDelete } from "../../../lib/hooks/useDelete"
 
 import { usePermissions } from "../../account/hooks/usePermissions"
+
+import type { ReviewStatus } from "../../reviews/types"
 
 import { offersApi } from "../api"
 
@@ -44,6 +48,14 @@ const STATUS_FILTERS: (OfferStatus | "all")[] = [
   "rejected",
 ]
 
+const REVIEW_STATUS_FILTERS: ReviewStatus[] = [
+  "NotSubmitted",
+  "PendingReview",
+  "ChangesRequested",
+  "Approved",
+  "Exempt",
+]
+
 export default function OffersListPage() {
   const { t } = useTranslation()
 
@@ -64,6 +76,17 @@ export default function OffersListPage() {
 
   const [status, setStatus] = useState<OfferStatus | "all">(initialStatus)
 
+  const reviewParam = searchParams.get("reviewStatus") as ReviewStatus | null
+
+  const initialReview =
+    reviewParam && REVIEW_STATUS_FILTERS.includes(reviewParam)
+      ? reviewParam
+      : "all"
+
+  const [reviewStatus, setReviewStatus] = useState<ReviewStatus | "all">(
+    initialReview,
+  )
+
   useEffect(() => {
     const sp = searchParams.get("status") as OfferStatus | null
 
@@ -72,7 +95,14 @@ export default function OffersListPage() {
     } else if (!sp && status !== "all") {
       setStatus("all")
     }
-  }, [searchParams, status])
+
+    const rp = searchParams.get("reviewStatus") as ReviewStatus | null
+    if (rp && REVIEW_STATUS_FILTERS.includes(rp)) {
+      if (rp !== reviewStatus) setReviewStatus(rp)
+    } else if (!rp && reviewStatus !== "all") {
+      setReviewStatus("all")
+    }
+  }, [searchParams, status, reviewStatus])
 
   const handleStatusChange = (value: OfferStatus | "all") => {
     setStatus(value)
@@ -85,12 +115,25 @@ export default function OffersListPage() {
     setSearchParams(next, { replace: true })
   }
 
+  const handleReviewStatusChange = (value: ReviewStatus | "all") => {
+    setReviewStatus(value)
+
+    const next = new URLSearchParams(searchParams)
+
+    if (value === "all") next.delete("reviewStatus")
+    else next.set("reviewStatus", value)
+
+    setSearchParams(next, { replace: true })
+  }
+
   const search = searchParams.get("search") ?? ""
 
   const [page, setPage] = useState(1)
 
   const { data, loading, error, reload, refresh } = useOffers({
     status,
+
+    reviewStatus: reviewStatus === "all" ? undefined : reviewStatus,
 
     search,
 
@@ -126,7 +169,7 @@ export default function OffersListPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [status, search])
+  }, [status, reviewStatus, search])
 
   const setSearch = (value: string) => {
     const next = new URLSearchParams(searchParams)
@@ -137,7 +180,8 @@ export default function OffersListPage() {
     setSearchParams(next, { replace: true })
   }
 
-  const hasActiveFilters = search.trim() !== "" || status !== "all"
+  const hasActiveFilters =
+    search.trim() !== "" || status !== "all" || reviewStatus !== "all"
 
   return (
     <>
@@ -183,6 +227,25 @@ export default function OffersListPage() {
             </span>
           </button>
         ))}
+
+        <div className="w-full sm:ms-auto sm:w-52">
+          <Select
+            aria-label={t("reviews.filterLabel")}
+            value={reviewStatus}
+            onChange={(event) =>
+              handleReviewStatusChange(
+                event.target.value as ReviewStatus | "all",
+              )
+            }
+          >
+            <option value="all">{t("reviews.filterAll")}</option>
+            {REVIEW_STATUS_FILTERS.map((value) => (
+              <option key={value} value={value}>
+                {t(`reviews.badges.${value}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
       </div>
 
       <PagedCards
@@ -201,7 +264,14 @@ export default function OffersListPage() {
         onRetry={reload}
         query={search}
         onClearSearch={() => setSearch("")}
-        onClearFilters={() => handleStatusChange("all")}
+        onClearFilters={() => {
+          setStatus("all")
+          setReviewStatus("all")
+          const next = new URLSearchParams(searchParams)
+          next.delete("status")
+          next.delete("reviewStatus")
+          setSearchParams(next, { replace: true })
+        }}
         hasFilters={hasActiveFilters}
         createLabel={canWrite ? t("offers.list.create") : undefined}
         onCreate={canWrite ? () => navigate("/offers/new") : undefined}

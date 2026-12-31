@@ -1,22 +1,61 @@
 import { normalizeUom } from "../../lib/calculations/uom"
+import type { ReviewStatus } from "../reviews/types"
 import type { Offer, OfferListItem, OfferStatus } from "./types"
 
 export type RawOfferListItem = Omit<OfferListItem, "status"> & { status: string }
 export type RawOfferListPage = { items: RawOfferListItem[]; page: number; pageSize: number; totalCount: number; totalPages: number }
 
-export function mapOfferStatus(status: string): OfferStatus {
-  if (!status) return "draft"
-  const s = status.toString().toLowerCase()
-  if (s === "issued") return "issued"
-  if (s === "accepted") return "accepted"
-  if (s === "rejected") return "rejected"
+export function mapReviewStatus(status: unknown): ReviewStatus {
+  if (typeof status === "number" && Number.isInteger(status)) {
+    const byIndex: readonly ReviewStatus[] = [
+      "NotSubmitted",
+      "PendingReview",
+      "Approved",
+      "ChangesRequested",
+      "Exempt",
+    ]
+    return byIndex[status] ?? "NotSubmitted"
+  }
+  const s = String(status ?? "").trim().toLowerCase()
+  if (s === "pendingreview" || s === "pending_review" || s === "1")
+    return "PendingReview"
+  if (s === "approved" || s === "2") return "Approved"
+  if (s === "changesrequested" || s === "changes_requested" || s === "3")
+    return "ChangesRequested"
+  if (s === "exempt" || s === "4") return "Exempt"
+  return "NotSubmitted"
+}
+
+export function mapOfferStatus(status: unknown): OfferStatus {
+  if (typeof status === "number" && Number.isInteger(status)) {
+    const byIndex: readonly OfferStatus[] = [
+      "draft",
+      "issued",
+      "accepted",
+      "rejected",
+    ]
+    return byIndex[status] ?? "draft"
+  }
+  if (status === null || status === undefined || status === "") return "draft"
+  const s = String(status).trim().toLowerCase()
+  if (s === "issued" || s === "1") return "issued"
+  if (s === "accepted" || s === "2") return "accepted"
+  if (s === "rejected" || s === "3") return "rejected"
   return "draft"
 }
 
 export function mapListItem(raw: RawOfferListItem): OfferListItem {
+  const reviewStatus = mapReviewStatus(raw.reviewStatus)
+  const isReleased = Boolean(raw.isReleased || raw.releasedAt)
   return {
     ...raw,
     status: mapOfferStatus(raw.status),
+    reviewStatus,
+    contentRevision: raw.contentRevision ?? 1,
+    isReleased,
+    issuedWithoutApproval: Boolean(raw.issuedWithoutApproval),
+    canPrint: Boolean(raw.canPrint),
+    canReview: Boolean(raw.canReview),
   } as OfferListItem
 }
 
@@ -30,9 +69,15 @@ export function mapListPage(raw: RawOfferListPage) {
 export function mapOfferDetail(raw: any): Offer {
   if (!raw) return raw
   const mapped: any = { ...raw }
-  if (mapped.status) {
+  if (mapped.status !== undefined && mapped.status !== null) {
     mapped.status = mapOfferStatus(mapped.status)
   }
+  mapped.reviewStatus = mapReviewStatus(mapped.reviewStatus)
+  mapped.contentRevision = mapped.contentRevision ?? 1
+  mapped.isReleased = Boolean(mapped.isReleased || mapped.releasedAt)
+  mapped.issuedWithoutApproval = Boolean(mapped.issuedWithoutApproval)
+  mapped.canPrint = Boolean(mapped.canPrint)
+  mapped.canReview = Boolean(mapped.canReview)
   if (mapped.documentLanguage && typeof mapped.documentLanguage === "string") {
     mapped.documentLanguage = mapped.documentLanguage.toLowerCase()
   }

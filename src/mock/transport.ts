@@ -57,6 +57,12 @@ import {
 } from "./jobs"
 
 import { userRoutes } from "./users"
+import {
+  invalidateOfferReviewOnEdit,
+  offerReviewFields,
+  reviewRoutes,
+  type MockOfferMeta,
+} from "./reviews"
 
 import { auditRoutes } from "./audit"
 import { systemRoutes } from "./system"
@@ -69,11 +75,15 @@ function removeOfferChains(ids: string[]) {
     ids.flatMap((id) => offerVersions(id).map((version) => version.id)),
   )
   db.offers = db.offers.filter((offer) => !versionIds.has(offer.id))
+  db.documentReviews = db.documentReviews.filter(
+    (review) => !versionIds.has(review.documentId),
+  )
 }
 
 /** Offer to the list-row shape the real API returns. */
 
 function toListItem(offer: Offer): OfferListItem {
+  const review = offerReviewFields(offer)
   return {
     id: offer.id,
 
@@ -96,6 +106,8 @@ function toListItem(offer: Offer): OfferListItem {
     currency: offer.currency,
 
     status: offer.status,
+
+    ...review,
 
     total: offer.totals.total,
 
@@ -542,6 +554,9 @@ const routes: Route[] = [
 
     handle: ({ query }) => {
       const status = query.status ? String(query.status) : undefined
+      const reviewStatus = query.reviewStatus
+        ? String(query.reviewStatus)
+        : undefined
 
       const search = String(query.search ?? "").toLowerCase()
 
@@ -558,6 +573,9 @@ const routes: Route[] = [
       let matches = db.offers.filter((offer) => {
         const matchesStatus =
           !status || status === "all" || offer.status === status
+        const matchesReviewStatus =
+          !reviewStatus ||
+          offerReviewFields(offer).reviewStatus === reviewStatus
 
         const matchesSearch =
           !search ||
@@ -567,7 +585,7 @@ const routes: Route[] = [
 
             .includes(search)
 
-        return matchesStatus && matchesSearch
+        return matchesStatus && matchesReviewStatus && matchesSearch
       })
 
       if (latestOnly) {
@@ -695,6 +713,7 @@ const routes: Route[] = [
 
       return {
         ...offer,
+        ...offerReviewFields(offer),
         customerName: findCustomer(offer.customerId)?.name ?? offer.customerName,
         rootCreatedAt: offerRootCreatedAt(offer.id) ?? offer.createdAt,
       }
@@ -728,23 +747,99 @@ const routes: Route[] = [
         }
       }
 
-      if (offer.reference) {
+      const parent = offer.parentOfferId
+        ? findOffer(offer.parentOfferId)
+        : undefined
+      if (offer.reference && !parent) {
         const exists = db.offers.some((o) => o.reference === offer.reference)
 
         if (exists) {
           throw new ApiError("Reference already exists", 409)
         }
       }
+      if (parent) {
+        offer.rootOfferId = parent.rootOfferId ?? parent.id
+        offer.reference = parent.reference
+      }
 
       offer.id = `offer-${Date.now()}`
 
       offer.createdAt = new Date().toISOString()
 
-      offer.createdByName = sessionAccount().fullName
+      const account = sessionAccount()
+      offer.createdByName = account.fullName
+      ;(offer as MockOfferMeta).createdByUserId = account.id
+      offer.status = "draft"
+      offer.reviewStatus = "NotSubmitted"
+      offer.contentRevision = 1
 
       db.offers.unshift(offer)
 
-      return offer
+      return { ...offer, ...offerReviewFields(offer) }
+    },
+  },
+
+  {
+    method: "PUT",
+
+    segments: ["offers", ":id"],
+
+    handle: ({ params, body }) => {
+      assertCan("offers.write")
+
+      const offer = findOffer(params[0])
+      if (!offer) throw new ApiError("Offer not found", 404)
+
+      const input = (body ?? {}) as Partial<Offer> & {
+        override?: boolean
+        overrideReason?: string
+      }
+      if (input.override && sessionAccount().role !== "Admin") {
+        throw new ApiError("Admin override required.", 403, {
+          code: "admin.override_required",
+        })
+      }
+      if (offer.status !== "draft" && !input.override) {
+        throw new ApiError("Only draft offers can be updated.", 409, {
+          code: "status.locked",
+        })
+      }
+
+      if (Array.isArray(input.lines)) {
+        input.lines = input.lines.map((line: any) => {
+          const uom = normalizeUom(line.uom)
+          const quantityKg = totalQuantityKg(line.packaging ?? [])
+          const packages = totalPackages(line.packaging ?? [])
+          const qty = Number.isFinite(line.quantity)
+            ? line.quantity
+            : billedQuantity(uom, quantityKg, packages)
+          const rate = Number(line.ratePerKg ?? 0)
+          const disc = Number(line.discountPercent ?? 0)
+          return {
+            ...line,
+            productId: line.productId ?? line.materialId,
+            uom,
+            quantityKg,
+            quantity: qty,
+            amount: Number.isFinite(line.amount)
+              ? line.amount
+              : qty * rate * (1 - disc / 100),
+          }
+        })
+      }
+
+      Object.assign(offer, input, {
+        id: offer.id,
+        status: offer.status,
+        updatedAt: new Date().toISOString(),
+        updatedByName: sessionAccount().fullName,
+      })
+      invalidateOfferReviewOnEdit(offer)
+
+      return {
+        ...offer,
+        ...offerReviewFields(offer),
+      }
     },
   },
 
@@ -770,13 +865,45 @@ const routes: Route[] = [
     segments: ["offers", ":id", "status"],
 
     handle: ({ params, body }) => {
-      const status = (body as { status: OfferStatus }).status
+      assertCan("offers.write")
 
-      const offer = updateOfferStatus(params[0], status)
+      const payload = (body ?? {}) as {
+        status: OfferStatus
+        override?: boolean
+        overrideReason?: string
+      }
+      const account = sessionAccount()
+      if (payload.override && account.role !== "Admin") {
+        throw new ApiError("Only administrators can override workflow locks.", 403, {
+          code: "admin.override_required",
+        })
+      }
 
-      if (!offer) throw new ApiError("Offer not found")
+      const existing = findOffer(params[0])
+      if (!existing) throw new ApiError("Offer not found", 404)
 
-      return offer
+      if (payload.status === "issued" && existing.status !== "issued") {
+        if ((!existing.lines || existing.lines.length === 0) && !payload.override) {
+          throw new ApiError("At least one line is required to issue an offer.", 400, {
+            errors: ["At least one line is required to issue an offer."],
+          })
+        }
+        const rs = existing.reviewStatus ?? (existing.status === "draft" ? "NotSubmitted" : "Exempt")
+        if (rs !== "Approved" && rs !== "Exempt" && !payload.override) {
+          throw new ApiError("Offer must be approved before it can be issued.", 409, {
+            code: "review.required",
+          })
+        }
+      }
+
+      const offer = updateOfferStatus(params[0], payload.status)
+
+      if (!offer) throw new ApiError("Offer not found", 404)
+
+      return {
+        ...offer,
+        ...offerReviewFields(offer),
+      }
     },
   },
 
@@ -984,7 +1111,7 @@ const routes: Route[] = [
   },
 
   ...userRoutes,
-
+  ...reviewRoutes,
   ...auditRoutes,
   ...systemRoutes,
   ...chatRoutes,

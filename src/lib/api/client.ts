@@ -21,8 +21,8 @@ export const api: ApiClient = {
   patch<T,>(path: string, body?: unknown): Promise<T> {
     return api.request<T>(path, { method: "PATCH", body })
   },
-  delete<T,>(path: string): Promise<T> {
-    return api.request<T>(path, { method: "DELETE" })
+  delete<T,>(path: string, query?: Query): Promise<T> {
+    return api.request<T>(path, { method: "DELETE", query })
   },
 }
 

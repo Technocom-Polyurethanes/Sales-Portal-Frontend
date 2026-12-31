@@ -5,6 +5,7 @@ import { useTranslation } from "../../../i18n/I18nProvider"
 import { formatDateTime } from "../../../lib/formatters/date"
 import { localeForLanguage } from "../../../lib/formatters/locale"
 import { formatCurrency } from "../../../lib/formatters/number"
+import ReviewBadge from "../../reviews/components/ReviewBadge"
 import type { OfferListItem } from "../types"
 
 export type VersionHistoryProps = {
@@ -57,13 +58,20 @@ export default function VersionHistory({
                   </span>
                 </span>
 
-                <span className="flex items-center gap-3">
+                <span className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-muted tabular-nums">
                     {formatCurrency(version.total, version.currency, locale)}
                   </span>
                   <Badge variant={version.status}>
                     {t(`offers.status.${version.status}`)}
                   </Badge>
+                  <ReviewBadge
+                    reviewStatus={version.reviewStatus}
+                    issuedWithoutApproval={version.issuedWithoutApproval}
+                    isReleased={version.isReleased}
+                    reviewedByName={version.reviewedByName}
+                    reviewedAt={version.reviewedAt}
+                  />
                 </span>
               </span>
 

@@ -1,14 +1,25 @@
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 import { BrowserRouter } from "react-router-dom"
 
 import { ToastProvider } from "../../components/ui/ToastProvider"
 import { I18nProvider } from "../../i18n/I18nProvider"
 import { PdfLanguageProvider } from "../../pdf/PdfLanguageProvider"
-import { PrintProvider } from "../../pdf/PrintProvider"
-import { SessionProvider } from "../../features/account/SessionProvider"
+import { PrintProvider, usePrintOffer } from "../../pdf/PrintProvider"
+import { SessionProvider, useSession } from "../../features/account/SessionProvider"
 import { ChatProvider } from "../../features/chat/ChatProvider"
 import { NotificationsProvider } from "../../features/notifications/NotificationsProvider"
 import { LiveUpdates } from "./LiveUpdates"
+
+function PrintSessionCleaner() {
+  const { user } = useSession()
+  const { clear } = usePrintOffer()
+
+  useEffect(() => {
+    clear()
+  }, [clear, user?.id])
+
+  return null
+}
 
 export type AppProvidersProps = {
   children: ReactNode
@@ -24,6 +35,7 @@ export function AppProviders({ children }: AppProvidersProps) {
             <LiveUpdates />
             <ChatProvider>
               <PrintProvider>
+                <PrintSessionCleaner />
                 <BrowserRouter>
                   <NotificationsProvider>{children}</NotificationsProvider>
                 </BrowserRouter>

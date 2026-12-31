@@ -30,6 +30,7 @@ export type PrintTarget = {
 
 type PrintContextValue = {
   print: (target: PrintTarget) => void
+  clear: () => void
 }
 
 const PrintContext = createContext<PrintContextValue | null>(null)
@@ -55,6 +56,24 @@ export function PrintProvider({ children }: { children: ReactNode }) {
     setTarget(next)
   }, [])
 
+  const clear = useCallback(() => {
+    pending.current = false
+
+    restoreTitle.current?.()
+
+    restoreTitle.current = null
+
+    setTarget(null)
+  }, [])
+
+  useEffect(() => {
+    window.addEventListener("popstate", clear)
+
+    return () => {
+      window.removeEventListener("popstate", clear)
+    }
+  }, [clear])
+
   useEffect(() => {
     if (!pending.current || !target) return
 
@@ -72,6 +91,8 @@ export function PrintProvider({ children }: { children: ReactNode }) {
       restoreTitle.current?.()
 
       restoreTitle.current = null
+
+      setTarget(null)
     }
 
     window.addEventListener("afterprint", onAfterPrint, { once: true })
@@ -91,7 +112,7 @@ export function PrintProvider({ children }: { children: ReactNode }) {
     }
   }, [target])
 
-  const value = useMemo(() => ({ print }), [print])
+  const value = useMemo(() => ({ print, clear }), [print, clear])
 
   return (
     <PrintContext.Provider value={value}>

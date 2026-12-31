@@ -49,6 +49,36 @@ const TYPE_KEYS: Record<NotificationType, {
     description: "notifications.types.offerDeleted.description",
   },
 
+  "offer.review_submitted": {
+    title: "notifications.types.offerReviewSubmitted.title",
+
+    description: "notifications.types.offerReviewSubmitted.description",
+  },
+
+  "offer.review_approved": {
+    title: "notifications.types.offerReviewApproved.title",
+
+    description: "notifications.types.offerReviewApproved.description",
+  },
+
+  "offer.review_changes_requested": {
+    title: "notifications.types.offerReviewChangesRequested.title",
+
+    description: "notifications.types.offerReviewChangesRequested.description",
+  },
+
+  "offer.review_revoked": {
+    title: "notifications.types.offerReviewRevoked.title",
+
+    description: "notifications.types.offerReviewRevoked.description",
+  },
+
+  "offer.admin_override": {
+    title: "notifications.types.offerAdminOverride.title",
+
+    description: "notifications.types.offerAdminOverride.description",
+  },
+
   "customer.created": {
     title: "notifications.types.customerCreated.title",
 
@@ -166,6 +196,20 @@ function routeFor(notification: Notification): string | undefined {
     case "offer.revised":
 
     case "offer.status_changed":
+
+    case "offer.review_submitted":
+
+    case "offer.review_approved":
+
+    case "offer.review_changes_requested":
+
+    case "offer.review_revoked":
+      return notification.entityId
+        ? `/offers/${notification.entityId}`
+        : "/offers"
+
+    case "offer.admin_override":
+      if (notification.entityType === "user") return "/users"
       return notification.entityId
         ? `/offers/${notification.entityId}`
         : "/offers"
@@ -224,6 +268,12 @@ function paramsFor(
     materials: Number(meta.materials ?? 0),
 
     banks: Number(meta.banks ?? 0),
+
+    note: meta.note ? ` (${String(meta.note)})` : "",
+
+    lock: String(meta.lock ?? ""),
+
+    reason: meta.reason ? ` (${String(meta.reason)})` : "",
   }
 }
 

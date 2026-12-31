@@ -8,6 +8,7 @@ export const LIVE_TOPICS = [
   "banks",
   "catalog",
   "offers",
+  "reviews",
   "imports",
   "jobs",
 
@@ -31,6 +32,7 @@ const TAGS_BY_TOPIC: Record<LiveTopic, readonly CacheTag[]> = {
   banks: ["banks", "catalog"],
   catalog: ["catalog"],
   offers: ["customers"],
+  reviews: [],
   imports: [],
   jobs: [],
 

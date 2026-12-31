@@ -8,6 +8,7 @@ import Skeleton from "../../components/ui/Skeleton"
 import { useTranslation } from "../../i18n/I18nProvider"
 import type { TranslationKey } from "../../i18n/types"
 import { useFocusTrap } from "../../lib/hooks/useFocusTrap"
+import { usePrintOffer } from "../../pdf/PrintProvider"
 import RouteErrorBoundary from "../RouteErrorBoundary"
 import AppFooter from "./AppFooter"
 import ChatLauncher from "../../features/chat/ChatLauncher"
@@ -26,6 +27,7 @@ const SIDEBAR_STORAGE_KEY = "sales_portal_sidebar_collapsed"
 export default function AppShell() {
   const { t } = useTranslation()
   const location = useLocation()
+  const { clear: clearPrint } = usePrintOffer()
   // The chat is an app-like workspace: it fills the canvas edge to edge, no page padding.
   const flush = location.pathname.startsWith("/chats")
   const [menuOpen, setMenuOpen] = useState(false)
@@ -36,6 +38,10 @@ export default function AppShell() {
   )
   const drawerRef = useRef<HTMLDivElement>(null)
   useFocusTrap(menuOpen, drawerRef)
+
+  useEffect(() => {
+    clearPrint()
+  }, [clearPrint, location.pathname, location.search])
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarCollapsed))

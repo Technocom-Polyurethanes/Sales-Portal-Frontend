@@ -16,6 +16,7 @@ import { formatCurrency } from "../../../lib/formatters/number"
 import { useAsyncData } from "../../../lib/hooks/useAsyncData"
 import type { OfferListItem } from "../../offers/types"
 import { usePermissions } from "../../account/hooks/usePermissions"
+import ReviewBadge from "../../reviews/components/ReviewBadge"
 import { customersApi } from "../api"
 import CustomerDialog from "../components/CustomerDialog"
 import type { Customer } from "../types"
@@ -90,11 +91,18 @@ export default function CustomerHistoryPage() {
       {
         key: "status",
         header: t("common.status"),
-        width: 120,
+        width: 240,
         render: (offer) => (
-          <Badge variant={offer.status} className="text-xs">
-            {t(`offers.status.${offer.status}`)}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant={offer.status} className="text-xs">
+              {t(`offers.status.${offer.status}`)}
+            </Badge>
+            <ReviewBadge
+              reviewStatus={offer.reviewStatus}
+              issuedWithoutApproval={offer.issuedWithoutApproval}
+              isReleased={offer.isReleased}
+            />
+          </div>
         ),
       },
     ],

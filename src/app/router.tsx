@@ -101,6 +101,14 @@ export function AppRouter() {
             </RequirePermission>
           }
         />
+        <Route
+          path="offers/:id/edit"
+          element={
+            <RequirePermission permission="offers.write">
+              <OfferBuilderPage />
+            </RequirePermission>
+          }
+        />
         <Route path="offers/:id" element={<OfferDetailsPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/:id" element={<CustomerHistoryPage />} />

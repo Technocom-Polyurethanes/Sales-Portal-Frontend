@@ -16,7 +16,6 @@ export default function PageHeader({
   return (
     <div className="no-print mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1 text-xs font-semibold text-muted">{eyebrow}</p>}
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           {title}
         </h1>

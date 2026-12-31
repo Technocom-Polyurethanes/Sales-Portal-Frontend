@@ -11,7 +11,7 @@ export default function CardGridSkeleton({ count = 6 }: CardGridSkeletonProps) {
       role="status"
       aria-busy="true"
       aria-label="Loading"
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
     >
       {Array.from({ length: count }, (_, index) => (
         <div

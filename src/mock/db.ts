@@ -2,6 +2,7 @@ import { referenceSequence, referenceYear } from "../lib/calculations/reference"
 import type { Customer } from "../features/customers/types"
 import type { Offer, OfferStatus } from "../features/offers/types"
 import type { Product } from "../features/products/types"
+import type { DocumentReviewRecord } from "../features/reviews/types"
 import type { UserRecord } from "../features/users/types"
 import type {
   BankAccount,
@@ -25,6 +26,7 @@ export type Database = {
   customers: Customer[]
   products: Product[]
   offers: Offer[]
+  documentReviews: DocumentReviewRecord[]
   banks: BankAccount[]
   packageTypes: PackageType[]
   paymentTerms: PaymentTerm[]
@@ -41,6 +43,7 @@ export const db: Database = {
   customers: clone(customers),
   products: clone(products),
   offers: clone(offers),
+  documentReviews: [],
   banks: clone(banks),
   packageTypes: clone(packageTypes),
   paymentTerms: clone(paymentTerms),

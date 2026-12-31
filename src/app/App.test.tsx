@@ -141,7 +141,7 @@ describe("application shell", () => {
       expect.objectContaining({
         pageSize: 200,
         latestOnly: true,
-        sortBy: "updatedAt",
+        sortBy: "serialNumber",
         sortDir: "desc",
       }),
     )

@@ -47,6 +47,20 @@ const ACTIONS = [
 
   "offer.document_opened",
 
+  "offer.submitted_for_review",
+
+  "offer.review_withdrawn",
+
+  "offer.review_approved",
+
+  "offer.review_changes_requested",
+
+  "offer.review_revoked",
+
+  "offer.printed",
+
+  "offer.admin_override",
+
   "customer.created",
 
   "customer.updated",

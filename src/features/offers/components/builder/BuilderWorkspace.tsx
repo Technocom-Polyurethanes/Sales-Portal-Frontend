@@ -9,7 +9,9 @@ import { ApiError } from "../../../../lib/api/types"
 import { findPaymentTerm, nextPaymentTermsText, paymentTermLabel } from "../../paymentTerm"
 import { settingsApi } from "../../../settings/api"
 import { usePdfLanguage } from "../../../../pdf/PdfLanguageProvider"
-import { usePrintOffer } from "../../../../pdf/PrintProvider"
+import { normalizeRole } from "../../../account/permissions"
+import { reviewsApi } from "../../../reviews/api"
+import { formatReviewError } from "../../../reviews/errors"
 import { offersApi } from "../../api"
 import { banksForOffer } from "../../bankSelection"
 import { buildDocumentData } from "../../document"
@@ -21,13 +23,12 @@ import type { AccountUser } from "../../../account/api"
 import type { PaymentTerm } from "../../../settings/types"
 import type { BuilderCatalog } from "../../hooks/useBuilderCatalog"
 import { furthestOpenStep, SUMMARY_FIELD, validateAllSteps, type StepValidationContext} from "../../stepValidation"
-import type { OfferStatus } from "../../types"
 import type { OfferDraft } from "../../types"
 import BankAccountsStep from "./BankAccountsStep"
 import BuilderStepper from "./BuilderStepper"
+import ConfirmIssueDialog from "./ConfirmIssueDialog"
 import LivePreview from "./LivePreview"
 import RestoredNotice from "./RestoredNotice"
-import ReviewDialog from "./ReviewDialog"
 import StepBasics from "./StepBasics"
 import StepDelivery from "./StepDelivery"
 import StepNotes from "./StepNotes"
@@ -39,6 +40,7 @@ export type BuilderWorkspaceProps = {
   initialDraft?: OfferDraft
   version: number
   parentOfferId?: string
+  editingOfferId?: string
   user?: AccountUser | undefined
 }
 
@@ -48,14 +50,15 @@ export default function BuilderWorkspace({
   initialDraft,
   version,
   parentOfferId,
+  editingOfferId,
   user,
 }: BuilderWorkspaceProps) {
   const { t } = useTranslation()
   const { notify } = useToast()
   const navigate = useNavigate()
   const { language: defaultDocumentLanguage } = usePdfLanguage()
-  const { print } = usePrintOffer()
-  const [saving, setSaving] = useState<OfferStatus | null>(null)
+  const isAdmin = normalizeRole(user?.role) === "Admin"
+  const [saving, setSaving] = useState<"draft" | "submit" | "issued" | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   // Terms created while building this offer; the catalogue lists them after the next load.
   const [createdTerms, setCreatedTerms] = useState<PaymentTerm[]>([])
@@ -73,14 +76,19 @@ export default function BuilderWorkspace({
   // The form is kept in the browser until it is saved, one slot per user and source offer.
   const persistence = useMemo(
     () => ({
-      key: builderDraftKey(user?.id, parentOfferId),
-      isRevision: Boolean(parentOfferId),
-      sequenceEditable: catalog.isFirstDocument && !parentOfferId,
+      key: builderDraftKey(
+        user?.id,
+        editingOfferId ? `edit-${editingOfferId}` : parentOfferId,
+      ),
+      isRevision: Boolean(editingOfferId ? version > 1 : parentOfferId),
+      isEditing: Boolean(editingOfferId),
+      sequenceEditable:
+        catalog.isFirstDocument && !parentOfferId && !editingOfferId,
       customers: catalog.customers,
       banks: catalog.banks,
       paymentTerms: catalog.paymentTerms,
     }),
-    [user?.id, parentOfferId, catalog],
+    [user?.id, parentOfferId, editingOfferId, version, catalog],
   )
 
   const controller = useOfferBuilder({
@@ -207,6 +215,7 @@ export default function BuilderWorkspace({
   )
   const furthestStep = furthestOpenStep(issuesByStep)
   const stepComplete = issuesByStep.map((issues) => issues.length === 0)
+  const allStepsComplete = stepComplete.every(Boolean)
 
   // A restored form can reopen on a step the stepper would still lock (a customer that no
   // longer exists, say), so it lands on the furthest step that is open instead.
@@ -293,17 +302,17 @@ export default function BuilderWorkspace({
     return true
   }
 
-  // The API always creates a draft, so issuing is a second call on the saved offer.
-  const save = async (status: OfferStatus) => {
-    if (saving || !validate(status === "issued" ? "issue" : "draft")) return
+  // The API always creates a draft, so submitting for review or issuing is a second call on the saved offer.
+  const save = async (mode: "draft" | "submit" | "issued") => {
+    if (saving || !validate(mode === "draft" ? "draft" : "issue")) return
 
-    setSaving(status)
+    setSaving(mode)
     let saved
     try {
-      saved = await offersApi.create(
-        draftToPayload(draft, { version, parentOfferId }),
-        draft.idempotencyKey,
-      )
+      const payload = draftToPayload(draft, { version, parentOfferId })
+      saved = editingOfferId
+        ? await offersApi.update(editingOfferId, payload)
+        : await offersApi.create(payload, draft.idempotencyKey)
     } catch (e) {
       // The draft stays in storage and keeps its Idempotency-Key, so saving again is safe.
       // A cross-year server refusal is shown on the date field (Admin may override).
@@ -330,9 +339,19 @@ export default function BuilderWorkspace({
     // The offer exists now: the temporary copy must not come back as "unsaved work".
     controller.saved.discard()
 
-    if (status === "issued") {
+    if (mode === "submit") {
       try {
-        await offersApi.setStatus(saved.id, "issued")
+        await reviewsApi.submitOffer(saved.id, saved.contentRevision ?? 1)
+        notify(t("offers.builder.submitted"))
+      } catch (submitError) {
+        notify(
+          formatReviewError(submitError, t("offers.builder.submitFailed")),
+          "warning",
+        )
+      }
+    } else if (mode === "issued") {
+      try {
+        await offersApi.setStatus(saved.id, "issued", { override: true })
         notify(t("offers.builder.issued"))
       } catch {
         notify(t("offers.builder.issueFailed"), "warning")
@@ -471,16 +490,6 @@ export default function BuilderWorkspace({
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="secondary"
-              icon={<Icon name="print" size={16} />}
-              onClick={() =>
-                print({ data: documentData, language: draft.documentLanguage })
-              }
-            >
-              {t("offers.builder.printExport")}
-            </Button>
-
-            <Button
-              variant="secondary"
               onClick={() => void save("draft")}
               loading={saving === "draft"}
               disabled={saving !== null}
@@ -489,18 +498,51 @@ export default function BuilderWorkspace({
             </Button>
 
             {controller.step < steps.length - 1 ? (
-              <Button variant="primary" onClick={goNext}>
-                {t("common.next")}
-              </Button>
+              <>
+                {allStepsComplete && (
+                  <Button
+                    variant="secondary"
+                    loading={saving === "submit"}
+                    disabled={saving !== null}
+                    onClick={() => void save("submit")}
+                  >
+                    {t("offers.builder.submitReview")}
+                  </Button>
+                )}
+                <Button variant="primary" onClick={goNext}>
+                  {t("common.next")}
+                </Button>
+              </>
+            ) : isAdmin ? (
+              <>
+                <Button
+                  variant="secondary"
+                  loading={saving === "submit"}
+                  disabled={saving !== null}
+                  onClick={() => void save("submit")}
+                >
+                  {t("offers.builder.submitReview")}
+                </Button>
+                <Button
+                  variant="primary"
+                  icon={<Icon name="check" size={16} />}
+                  disabled={saving !== null}
+                  onClick={() => {
+                    if (validate("issue")) setReviewOpen(true)
+                  }}
+                >
+                  {t("offers.builder.saveIssue")}
+                </Button>
+              </>
             ) : (
               <Button
                 variant="primary"
                 icon={<Icon name="check" size={16} />}
-                onClick={() => {
-                  if (validate("issue")) setReviewOpen(true)
-                }}
+                loading={saving === "submit"}
+                disabled={saving !== null}
+                onClick={() => void save("submit")}
               >
-                {t("offers.builder.saveIssue")}
+                {t("offers.builder.submitReview")}
               </Button>
             )}
           </div>
@@ -524,7 +566,7 @@ export default function BuilderWorkspace({
         }
       />
 
-      <ReviewDialog
+      <ConfirmIssueDialog
         open={reviewOpen}
         reference={serverCalculations?.reference || calculations.reference}
         customerName={customer?.name ?? ""}

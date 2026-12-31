@@ -49,7 +49,7 @@ export interface ApiClient {
 
   patch<T>(path: string, body?: unknown): Promise<T>
 
-  delete<T>(path: string): Promise<T>
+  delete<T>(path: string, query?: Query): Promise<T>
 }
 
 /** Error thrown when the API layer rejects a request. */
@@ -61,10 +61,13 @@ export class ApiError extends Error {
 
   detail?: string
 
-  errors?: Record<string, string[]>
+  errors?: Record<string, string[]> | string[]
 
   /** The stable machine readable code of a ProblemDetails response (e.g. `chat.storage_full`). */
   code?: string
+
+  /** Document count returned on `user.has_documents` conflicts. */
+  documentCount?: number
 
   constructor(message: string, status = 404, extra?: Partial<ApiError>) {
     super(message)
@@ -81,6 +84,8 @@ export class ApiError extends Error {
       this.errors = extra.errors
 
       this.code = extra.code
+
+      this.documentCount = extra.documentCount
     }
   }
 }

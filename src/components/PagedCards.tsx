@@ -83,7 +83,7 @@ export default function PagedCards<T>({
     <div className="flex flex-col gap-4">
       <ul
         aria-busy={loading}
-        className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${
+        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 ${
           loading ? "opacity-60 transition-opacity" : ""
         }`}
       >

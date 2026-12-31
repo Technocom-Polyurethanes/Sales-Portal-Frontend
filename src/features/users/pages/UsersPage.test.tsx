@@ -7,6 +7,7 @@ import "@/mock"
 import App from "../../../app/App"
 import { clearCache } from "../../../lib/cache/queryCache"
 import { accounts } from "../../../mock/data/accounts"
+import { offers as initialOffers } from "../../../mock/data/offers"
 import { db } from "../../../mock/db"
 
 // Sileo reads the system theme; jsdom has no matchMedia.
@@ -95,6 +96,7 @@ describe("Users screen", () => {
   beforeEach(async () => {
     clearCache()
     db.accounts.splice(0, db.accounts.length, ...structuredClone(accounts))
+    db.offers = structuredClone(initialOffers)
     db.session.userId = "acct-admin"
     localStorage.setItem("technocom.session", "active")
     localStorage.setItem("sales_portal_jwt", "test-token")
@@ -206,5 +208,28 @@ describe("Users screen", () => {
     await click(button("Reset password"))
     await idle()
     expect(document.getElementById("reset-password")).toBeNull()
+  })
+
+  it("prompts for Admin force-delete confirmation when deleting a user who owns documents", async () => {
+    const deleteYoussef = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="Delete Youssef Ali?"]',
+    )
+    expect(deleteYoussef).not.toBeNull()
+    await click(deleteYoussef!)
+    await pause(80)
+
+    await click(button("Delete"))
+    await idle()
+
+    expect(document.body.textContent).toContain(
+      "Delete Youssef Ali and their documents?",
+    )
+    expect(document.body.textContent).toContain("has 4 document(s)")
+    expect(db.accounts.some((u) => u.fullName === "Youssef Ali")).toBe(true)
+
+    await click(button("Force delete user"))
+    await idle()
+
+    expect(db.accounts.some((u) => u.fullName === "Youssef Ali")).toBe(false)
   })
 })

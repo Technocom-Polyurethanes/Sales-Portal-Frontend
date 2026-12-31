@@ -1,14 +1,12 @@
 import { ApiError, type Query } from "../lib/api/types"
 
-import { roleCan, type Role } from "../features/account/permissions"
+import { ROLES, roleCan } from "../features/account/permissions"
 
 import type { UserRecord } from "../features/users/types"
 
 import { db, sessionAccount } from "./db"
 
 import type { Route } from "./transport"
-
-const ROLE_VALUES: Role[] = ["Admin", "Sales", "Accountant"]
 
 type UserBody = Partial<UserRecord> & { password?: string; newPassword?: string }
 
@@ -28,7 +26,7 @@ function validate(body: UserBody, creating: boolean): Record<string, string[]> {
   if (!/^[A-Za-z0-9]{1,6}$/.test(text(body.initials) ?? ""))
     errors.initials = ["Initials are required: 1-6 letters or digits."]
 
-  if (!body.role || !ROLE_VALUES.includes(body.role))
+  if (!body.role || !ROLES.includes(body.role))
     errors.role = ["Choose a role."]
 
   if (creating) {
@@ -249,7 +247,7 @@ export const userRoutes: Route[] = [
 
     segments: ["users", ":id"],
 
-    handle: ({ params }) => {
+    handle: ({ params, query }) => {
       if (!roleCan(sessionAccount().role, "users.manage")) {
         throw new ApiError("You do not have permission to do that.", 403)
       }
@@ -278,6 +276,25 @@ export const userRoutes: Route[] = [
           "At least one active administrator is required.",
           409,
         )
+      }
+
+      const linkedOffers = db.offers.filter(
+        (offer) =>
+          (offer as { createdByUserId?: string }).createdByUserId === user.id ||
+          offer.createdByName === user.fullName ||
+          offer.updatedByName === user.fullName,
+      )
+      if (linkedOffers.length > 0) {
+        const isOverride = String(query.override ?? "").toLowerCase() === "true"
+        if (!isOverride) {
+          throw new ApiError(
+            `This user has ${linkedOffers.length} document(s) and cannot be deleted. Deactivate the user instead.`,
+            409,
+            { code: "user.has_documents", documentCount: linkedOffers.length },
+          )
+        }
+        const ids = new Set(linkedOffers.map((o) => o.id))
+        db.offers = db.offers.filter((o) => !ids.has(o.id))
       }
 
       db.accounts.splice(index, 1)

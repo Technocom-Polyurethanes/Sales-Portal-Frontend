@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 
 import PageHeader from "../../../app/layout/PageHeader"
 import { useTranslation } from "../../../i18n/I18nProvider"
@@ -14,13 +14,15 @@ import { useOffer } from "../hooks/useOffer"
 export default function OfferBuilderPage() {
   const { t } = useTranslation()
   const { user } = useSession()
+  const { id: editId } = useParams()
   const [searchParams] = useSearchParams()
   const sourceId = searchParams.get("from")
   const customerId = searchParams.get("customerId")
+  const isEdit = Boolean(editId)
 
   const { data: catalog, loading, error } = useBuilderCatalog()
   const { data: source, loading: sourceLoading } = useOffer(
-    sourceId ?? undefined,
+    editId ?? sourceId ?? undefined,
   )
 
   const initialDraft = useMemo(
@@ -54,14 +56,14 @@ export default function OfferBuilderPage() {
 
   // The backend numbers a new version itself (highest version of the offer + 1) and keeps it in
   // the chain of parentOfferId even when the reference is changed, this value is only a hint.
-  const version = source ? source.version + 1 : 1
-  const parentOfferId = source?.id
+  const version = isEdit ? (source?.version ?? 1) : source ? source.version + 1 : 1
+  const parentOfferId = isEdit ? source?.parentOfferId : source?.id
 
-  if (loading || (sourceId && sourceLoading)) {
+  if (loading || ((editId || sourceId) && sourceLoading)) {
     return (
       <>
         <PageHeader
-          title={t("offers.builder.title")}
+          title={t(isEdit ? "offers.builder.editTitle" : "offers.builder.title")}
           subtitle={t("offers.builder.subtitle")}
         />
         <BuilderSkeleton />
@@ -72,7 +74,7 @@ export default function OfferBuilderPage() {
   return (
     <>
       <PageHeader
-        title={t("offers.builder.title")}
+        title={t(isEdit ? "offers.builder.editTitle" : "offers.builder.title")}
         subtitle={t("offers.builder.subtitle")}
       />
 
@@ -88,6 +90,7 @@ export default function OfferBuilderPage() {
           initialDraft={initialDraft}
           version={version}
           parentOfferId={parentOfferId}
+          editingOfferId={editId}
           user={user}
         />
       )}

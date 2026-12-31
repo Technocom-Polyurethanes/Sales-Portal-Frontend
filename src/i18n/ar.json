@@ -177,6 +177,13 @@
       "updatedAt": "آخر تعديل",
       "unknownUser": "مستخدم غير معروف"
     },
+    "card": {
+      "updatedBy": "آخر تحديث بواسطة",
+      "noCustomerYet": "لا يوجد عميل بعد",
+      "noItemsYet": "لا توجد بنود بعد",
+      "noDate": "—",
+      "deleteLabel": "حذف {reference}"
+    },
     "status": {
       "draft": "مسودة",
       "issued": "صادر",
@@ -186,11 +193,15 @@
     },
     "builder": {
       "title": "عرض سعر جديد",
+      "editTitle": "تعديل عرض السعر",
       "subtitle": "أدخل التفاصيل. يتم تحديث المستند تلقائياً.",
       "step": "الخطوة {step} من {total}",
       "saveDraft": "حفظ مسودة",
       "printExport": "طباعة / تصدير PDF",
       "saveIssue": "حفظ وإصدار العرض",
+      "submitReview": "إرسال للمراجعة",
+      "submitted": "تم حفظ العرض وإرساله للمراجعة",
+      "submitFailed": "تم الحفظ كمسودة، لكن تعذّر الإرسال للمراجعة. افتح العرض لإرساله.",
       "issued": "تم إصدار العرض",
       "issueFailed": "تم الحفظ كمسودة لكن تعذر الإصدار. افتح العرض وغيّر حالته.",
       "saveUnconfirmed": "تعذّر التأكد من حفظ العرض. مسودتك محفوظة هنا. اضغط حفظ مرة أخرى، ولن يتم إنشاء نسخة مكررة.",
@@ -397,6 +408,76 @@
       "createdAt": "تاريخ الإنشاء",
       "lastModifiedBy": "آخر تعديل بواسطة",
       "lastModifiedAt": "تاريخ آخر تعديل"
+    }
+  },
+  "reviews": {
+    "cardTitle": "حالة المراجعة",
+    "badges": {
+      "NotSubmitted": "لم تُرسل",
+      "PendingReview": "قيد المراجعة",
+      "ChangesRequested": "مطلوب تعديلات",
+      "Approved": "تمت الموافقة",
+      "Exempt": "صدر قبل نظام المراجعة",
+      "IssuedWithoutApproval": "صدر دون موافقة"
+    },
+    "actions": {
+      "submit": "إرسال للمراجعة",
+      "withdraw": "سحب الطلب",
+      "approve": "موافقة",
+      "requestChanges": "طلب تعديلات",
+      "revoke": "إلغاء الموافقة",
+      "release": "إتاحة الطباعة دون مراجعة",
+      "withdrawRelease": "سحب الإتاحة"
+    },
+    "timeline": {
+      "title": "سجل المراجعة",
+      "empty": "لا يوجد سجل مراجعة بعد.",
+      "submitted": "تم الإرسال للمراجعة",
+      "withdrawn": "تم سحب طلب المراجعة",
+      "approved": "تمت الموافقة",
+      "changes_requested": "تم طلب تعديلات",
+      "revoked": "تم إلغاء الموافقة",
+      "invalidated": "أُلغيت الموافقة بعد تعديل المحتوى"
+    },
+    "dialog": {
+      "approveTitle": "الموافقة على عرض السعر",
+      "requestChangesTitle": "طلب تعديلات",
+      "revokeTitle": "إلغاء الموافقة",
+      "noteLabel": "ملاحظات المراجعة",
+      "noteOptionalHint": "ملاحظة اختيارية لمُعدّ العرض.",
+      "noteRequiredHint": "اشرح ما يجب تعديله قبل اعتماد هذا العرض.",
+      "noteRequiredError": "أدخل ملاحظة المراجعة.",
+      "notePlaceholder": "اكتب ملاحظاتك…"
+    },
+    "labels": {
+      "submittedBy": "أُرسل بواسطة",
+      "reviewedBy": "راجعه",
+      "note": "ملاحظات المراجعة",
+      "releasedBy": "تم الإتاحة بواسطة",
+      "releaseReason": "سبب الإتاحة",
+      "versionTag": "الإصدار {version}"
+    },
+    "messages": {
+      "submitted": "تم إرسال العرض للمراجعة.",
+      "withdrawn": "تم سحب طلب المراجعة.",
+      "approved": "تمت الموافقة على العرض.",
+      "changesRequested": "تم إرسال طلب التعديلات.",
+      "revoked": "تم إلغاء الموافقة.",
+      "released": "تمت إتاحة العرض للطباعة.",
+      "releaseWithdrawn": "تم سحب إتاحة الطباعة."
+    },
+    "printLocked": "في انتظار المراجعة قبل الطباعة",
+    "filterLabel": "حالة المراجعة",
+    "filterAll": "كل حالات المراجعة",
+    "override": {
+      "title": "تجاوز إداري",
+      "statusTitle": "تجاوز قيد الحالة",
+      "releaseTitle": "إتاحة الطباعة دون مراجعة",
+      "releaseDescription": "السماح لغير المسؤولين بطباعة هذا الإصدار غير المعتمد. أي تعديل على المحتوى سيلغي هذه الإتاحة.",
+      "releaseConfirm": "إتاحة للطباعة",
+      "reasonLabel": "السبب (اختياري)",
+      "reasonPlaceholder": "يُسجَّل في سجل النشاط…",
+      "confirm": "تأكيد التجاوز"
     }
   },
   "customers": {
@@ -694,12 +775,19 @@
     "role": {
       "Admin": "مسؤول",
       "Sales": "مبيعات",
-      "Accountant": "محاسب"
+      "Accountant": "محاسب",
+      "Reviewer": "مراجع"
     },
     "roleHint": {
       "Admin": "صلاحية كاملة على كل شيء، بما في ذلك المستخدمون.",
       "Sales": "ينشئ العروض. يعرض وينشئ العملاء والخامات والحسابات البنكية.",
-      "Accountant": "يستخدم استيراد البيانات والكتالوج. العروض للقراءة فقط."
+      "Accountant": "يستخدم استيراد البيانات والكتالوج. العروض للقراءة فقط.",
+      "Reviewer": "يراجع ويعتمد عروض الأسعار وأوامر الشراء قبل الطباعة أو الإصدار."
+    },
+    "forceDelete": {
+      "title": "حذف {name} ومستنداته؟",
+      "description": "يمتلك {name} عدد {count} مستند. يُنصح بإيقاف الحساب للحفاظ على العروض السابقة. التأكيد سيحذف المستخدم ومستنداته نهائياً.",
+      "confirm": "حذف المستخدم إجبارياً"
     }
   },
   "system": {
@@ -978,7 +1066,14 @@
         "revised": "مراجعة عرض",
         "status_changed": "تغيير حالة العرض",
         "deleted": "حذف عرض",
-        "document_opened": "فتح مستند العرض"
+        "document_opened": "فتح مستند العرض",
+        "submitted_for_review": "إرسال العرض للمراجعة",
+        "review_withdrawn": "سحب طلب المراجعة",
+        "review_approved": "الموافقة على العرض",
+        "review_changes_requested": "طلب تعديلات على العرض",
+        "review_revoked": "إلغاء الموافقة على العرض",
+        "printed": "طباعة العرض",
+        "admin_override": "تجاوز قيد سير العمل من المدير"
       },
       "customer": {
         "created": "إنشاء عميل",
@@ -1058,6 +1153,26 @@
       "offerDeleted": {
         "title": "حذف عرض",
         "description": "حذف {actorName} العرض {entityLabel}."
+      },
+      "offerReviewSubmitted": {
+        "title": "عرض جاهز للمراجعة",
+        "description": "أرسل {actorName} العرض {entityLabel} للمراجعة."
+      },
+      "offerReviewApproved": {
+        "title": "تمت الموافقة على العرض",
+        "description": "وافق {actorName} على العرض {entityLabel}{note}."
+      },
+      "offerReviewChangesRequested": {
+        "title": "مطلوب تعديلات",
+        "description": "طلب {actorName} تعديلات على العرض {entityLabel}{note}."
+      },
+      "offerReviewRevoked": {
+        "title": "تم إلغاء الموافقة",
+        "description": "ألغى {actorName} الموافقة على العرض {entityLabel}{note}."
+      },
+      "offerAdminOverride": {
+        "title": "تجاوز إداري",
+        "description": "تجاوز {actorName} قيد {lock} على {entityLabel}{reason}."
       },
       "customerCreated": {
         "title": "عميل جديد",

@@ -53,8 +53,8 @@ describe("offer builder", () => {
   let root: Root | undefined
   let errors: unknown[][]
 
-  const open = async (path: string) => {
-    db.session.userId = "acct-admin"
+  const open = async (path: string, userId = "acct-admin") => {
+    db.session.userId = userId
     window.history.pushState({}, "", path)
     root = createRoot(container)
     await act(async () => {
@@ -113,6 +113,7 @@ describe("offer builder", () => {
     container.remove()
     localStorage.clear()
     window.history.pushState({}, "", "/")
+    db.session.userId = "acct-admin"
     vi.restoreAllMocks()
   })
 
@@ -242,6 +243,50 @@ describe("offer builder", () => {
     await open(`/offers/new?from=${offer.id}`)
 
     expect(paymentTermsText().value).toBe(saved)
+    expect(errors).toEqual([])
+  })
+
+  it("removes the Print / Export PDF button and replaces Save & issue with Submit for review for Sales", async () => {
+    const baseOffer = db.offers[0]
+    const beforeCount = db.offers.length
+    await open(`/offers/new?from=${baseOffer.id}`, "acct-sales")
+
+    expect(button("Print / Export PDF")).toBeUndefined()
+
+    for (let step = 0; step < 4; step += 1) {
+      await act(async () => button("Next")?.click())
+      await pause(80)
+    }
+
+    expect(button("Print / Export PDF")).toBeUndefined()
+    expect(button("Save & issue offer")).toBeUndefined()
+
+    const submitBtn = button("Submit for review")
+    expect(submitBtn).toBeDefined()
+    await act(async () => submitBtn!.click())
+    await pause(300)
+
+    expect(db.offers.length).toBe(beforeCount + 1)
+    expect(db.offers[0].status).toBe("draft")
+    expect(db.offers[0].reviewStatus).toBe("PendingReview")
+    expect(window.location.pathname).toBe(`/offers/${db.offers[0].id}`)
+    expect(errors).toEqual([])
+  })
+
+  it("shows both Submit for review and Save & issue offer on the last step for Admin without a Print button", async () => {
+    const baseOffer = db.offers[0]
+    await open(`/offers/new?from=${baseOffer.id}`, "acct-admin")
+
+    expect(button("Print / Export PDF")).toBeUndefined()
+
+    for (let step = 0; step < 4; step += 1) {
+      await act(async () => button("Next")?.click())
+      await pause(80)
+    }
+
+    expect(button("Print / Export PDF")).toBeUndefined()
+    expect(button("Submit for review")).toBeDefined()
+    expect(button("Save & issue offer")).toBeDefined()
     expect(errors).toEqual([])
   })
 }, 15000)

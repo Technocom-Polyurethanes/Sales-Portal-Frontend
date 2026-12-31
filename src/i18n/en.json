@@ -177,6 +177,13 @@
       "updatedAt": "Last modified",
       "unknownUser": "Unknown user"
     },
+    "card": {
+      "updatedBy": "Updated by",
+      "noCustomerYet": "No customer yet",
+      "noItemsYet": "No items yet",
+      "noDate": "—",
+      "deleteLabel": "Delete {reference}"
+    },
     "status": {
       "draft": "Draft",
       "issued": "Issued",
@@ -186,11 +193,15 @@
     },
     "builder": {
       "title": "New Offer",
+      "editTitle": "Edit Offer",
       "subtitle": "Fill in the details. Your document updates as you go.",
       "step": "Step {step} of {total}",
       "saveDraft": "Save as draft",
       "printExport": "Print / Export PDF",
       "saveIssue": "Save & issue offer",
+      "submitReview": "Submit for review",
+      "submitted": "Offer saved and submitted for review",
+      "submitFailed": "Saved as a draft, but could not submit for review. Open the offer to submit it.",
       "issued": "Offer issued",
       "issueFailed": "Saved as a draft, but it could not be issued. Open the offer and change its status.",
       "saveUnconfirmed": "We couldn't confirm that the offer was saved. Your draft is kept here. Press save again; it won't create a duplicate.",
@@ -397,6 +408,76 @@
       "createdAt": "Created on",
       "lastModifiedBy": "Last modified by",
       "lastModifiedAt": "Last modified on"
+    }
+  },
+  "reviews": {
+    "cardTitle": "Review status",
+    "badges": {
+      "NotSubmitted": "Not submitted",
+      "PendingReview": "Pending",
+      "ChangesRequested": "Changes requested",
+      "Approved": "Approved",
+      "Exempt": "Issued before review",
+      "IssuedWithoutApproval": "Issued without approval"
+    },
+    "actions": {
+      "submit": "Submit for review",
+      "withdraw": "Withdraw submission",
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "revoke": "Revoke approval",
+      "release": "Release without review",
+      "withdrawRelease": "Withdraw release"
+    },
+    "timeline": {
+      "title": "Review history",
+      "empty": "No review activity yet.",
+      "submitted": "Submitted for review",
+      "withdrawn": "Withdrew submission",
+      "approved": "Approved",
+      "changes_requested": "Requested changes",
+      "revoked": "Revoked approval",
+      "invalidated": "Approval invalidated by content edit"
+    },
+    "dialog": {
+      "approveTitle": "Approve offer",
+      "requestChangesTitle": "Request changes",
+      "revokeTitle": "Revoke approval",
+      "noteLabel": "Review note",
+      "noteOptionalHint": "Optional comment for the author.",
+      "noteRequiredHint": "Explain what needs to change before this offer can be approved.",
+      "noteRequiredError": "Enter a review note.",
+      "notePlaceholder": "Write your feedback…"
+    },
+    "labels": {
+      "submittedBy": "Submitted by",
+      "reviewedBy": "Reviewed by",
+      "note": "Review feedback",
+      "releasedBy": "Released by",
+      "releaseReason": "Release reason",
+      "versionTag": "v{version}"
+    },
+    "messages": {
+      "submitted": "Offer submitted for review.",
+      "withdrawn": "Review submission withdrawn.",
+      "approved": "Offer approved.",
+      "changesRequested": "Changes requested.",
+      "revoked": "Approval revoked.",
+      "released": "Offer released for printing.",
+      "releaseWithdrawn": "Print release withdrawn."
+    },
+    "printLocked": "Awaiting review before printing",
+    "filterLabel": "Review status",
+    "filterAll": "All review states",
+    "override": {
+      "title": "Admin override",
+      "statusTitle": "Override status lock",
+      "releaseTitle": "Release without review",
+      "releaseDescription": "Allow non-admin users to print this unapproved version. Any content edit will revoke this release.",
+      "releaseConfirm": "Release for printing",
+      "reasonLabel": "Reason (optional)",
+      "reasonPlaceholder": "Recorded in the activity log…",
+      "confirm": "Confirm override"
     }
   },
   "customers": {
@@ -694,12 +775,19 @@
     "role": {
       "Admin": "Admin",
       "Sales": "Sales",
-      "Accountant": "Accountant"
+      "Accountant": "Accountant",
+      "Reviewer": "Reviewer"
     },
     "roleHint": {
       "Admin": "Full access to everything, including Users.",
       "Sales": "Creates offers. Views and creates customers, materials and bank accounts.",
-      "Accountant": "Uses data import and the catalogue. Offers are read only."
+      "Accountant": "Uses data import and the catalogue. Offers are read only.",
+      "Reviewer": "Reviews and approves offers and purchase orders before printing or issuing."
+    },
+    "forceDelete": {
+      "title": "Delete {name} and their documents?",
+      "description": "{name} has {count} document(s). Deactivating the account is recommended so past offers remain intact. Confirming will permanently delete the user and their documents.",
+      "confirm": "Force delete user"
     }
   },
   "system": {
@@ -978,7 +1066,14 @@
         "revised": "Revised offer",
         "status_changed": "Changed offer status",
         "deleted": "Deleted offer",
-        "document_opened": "Opened offer document"
+        "document_opened": "Opened offer document",
+        "submitted_for_review": "Submitted offer for review",
+        "review_withdrawn": "Withdrew offer review",
+        "review_approved": "Approved offer",
+        "review_changes_requested": "Requested changes on offer",
+        "review_revoked": "Revoked offer approval",
+        "printed": "Printed offer",
+        "admin_override": "Admin workflow override"
       },
       "customer": {
         "created": "Created customer",
@@ -1058,6 +1153,26 @@
       "offerDeleted": {
         "title": "Offer deleted",
         "description": "{actorName} deleted {entityLabel}."
+      },
+      "offerReviewSubmitted": {
+        "title": "Offer ready for review",
+        "description": "{actorName} submitted {entityLabel} for review."
+      },
+      "offerReviewApproved": {
+        "title": "Offer approved",
+        "description": "{actorName} approved {entityLabel}{note}."
+      },
+      "offerReviewChangesRequested": {
+        "title": "Changes requested",
+        "description": "{actorName} requested changes on {entityLabel}{note}."
+      },
+      "offerReviewRevoked": {
+        "title": "Approval revoked",
+        "description": "{actorName} revoked approval for {entityLabel}{note}."
+      },
+      "offerAdminOverride": {
+        "title": "Admin override",
+        "description": "{actorName} overrode {lock} on {entityLabel}{reason}."
       },
       "customerCreated": {
         "title": "New customer",

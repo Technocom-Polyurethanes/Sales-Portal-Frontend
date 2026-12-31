@@ -41,11 +41,16 @@ const data: OfferDocumentData = {
 }
 
 function PrintButton() {
-  const { print } = usePrintOffer()
+  const { print, clear } = usePrintOffer()
   return (
-    <button type="button" onClick={() => print({ data, language: "en" })}>
-      print
-    </button>
+    <>
+      <button type="button" onClick={() => print({ data, language: "en" })}>
+        print
+      </button>
+      <button type="button" onClick={clear}>
+        clear
+      </button>
+    </>
   )
 }
 
@@ -166,5 +171,48 @@ describe("print provider", () => {
       window.dispatchEvent(new Event("afterprint"))
     })
     expect(document.title).toBe("(3) Technocom Portal")
+  })
+
+  it("clears #print-root on afterprint, clear(), and popstate", async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <PrintProvider>
+          <PrintButton />
+        </PrintProvider>,
+      )
+    })
+
+    const buttons = container.querySelectorAll("button")
+    await act(async () => {
+      buttons[0]?.click()
+    })
+    const printRoot = document.getElementById("print-root")
+    expect(printRoot?.querySelector(".offer-document")).not.toBeNull()
+
+    await act(async () => {
+      window.dispatchEvent(new Event("afterprint"))
+    })
+    expect(printRoot?.querySelector(".offer-document")).toBeNull()
+
+    await act(async () => {
+      buttons[0]?.click()
+    })
+    expect(printRoot?.querySelector(".offer-document")).not.toBeNull()
+
+    await act(async () => {
+      buttons[1]?.click()
+    })
+    expect(printRoot?.querySelector(".offer-document")).toBeNull()
+
+    await act(async () => {
+      buttons[0]?.click()
+    })
+    expect(printRoot?.querySelector(".offer-document")).not.toBeNull()
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent("popstate"))
+    })
+    expect(printRoot?.querySelector(".offer-document")).toBeNull()
   })
 })

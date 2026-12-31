@@ -243,21 +243,20 @@ function OfferDocument({ data, language }: OfferDocumentProps) {
   const pagesRef = useRef<HTMLDivElement>(null)
 
   const layoutPages = useCallback(() => {
-    if (!pagesRef.current) return
+    const pages = pagesRef.current
+    if (!pages) return
 
     if (!arabic) {
-      paginate(source, pagesRef.current)
-
+      paginate(source, pages)
       return
     }
 
     // React owns the nodes of `source`, so the Arabic digits are written into a copy.
-
     const localized = source.cloneNode(true) as HTMLElement
 
     localizeDigits(localized)
 
-    paginate(localized, pagesRef.current)
+    paginate(localized, pages)
   }, [source, arabic])
 
   // The source has just been updated by React: lay the pages out again.

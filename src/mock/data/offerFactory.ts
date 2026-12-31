@@ -174,6 +174,8 @@ export function buildOffer(spec: OfferSpec): Offer {
     advancePayment: spec.advancePayment ?? 0,
     notes: spec.notes ?? "",
     status: spec.status,
+    reviewStatus: spec.status === "draft" ? "NotSubmitted" : "Exempt",
+    contentRevision: 1,
     version: spec.version,
     attention: customer.contactPerson ?? "",
     totals,
