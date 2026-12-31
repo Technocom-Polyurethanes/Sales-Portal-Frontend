@@ -65,7 +65,7 @@ export default function DashboardPage() {
   } = useOffers({
     pageSize: 200,
     latestOnly: true,
-    sortBy: "updatedAt",
+    sortBy: "serialNumber",
     sortDir: "desc",
   })
 
